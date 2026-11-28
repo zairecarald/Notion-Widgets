@@ -33,8 +33,10 @@ $("f-music").src = BASE + "music.html?v=" + V;
 $("f-habits").src = BASE + "habitos.html?v=" + V;
 
 const CSS = {
-  base: "main{padding:0 !important;max-width:none !important}html,body{overflow:hidden}",
-  habits: "html,body{height:100%}main{min-height:100%;display:flex;flex-direction:column}#list{flex:1;display:flex;flex-direction:column;gap:12px}#list>.card{flex:1}"
+  base: "main{padding:0 !important;max-width:none !important}",
+  left: "html,body{overflow:hidden}",
+  /* habits: fills the column when there is room, scrolls when there are many cards */
+  habits: "html,body{height:100%}html{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a3a38 transparent}body{overflow:visible}main{min-height:100%;display:flex;flex-direction:column}#list{flex:1;display:flex;flex-direction:column;gap:10px}#list>.card{flex:1 0 auto;padding:12px 14px}.heat{margin:10px 0 8px}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#3a3a38;border-radius:3px}"
 };
 const wide = () => !matchMedia("(max-width:760px)").matches;
 const mainH = f => { try { return Math.ceil(f.contentDocument.querySelector("main").getBoundingClientRect().height); } catch(e){ return 0; } };
@@ -46,7 +48,6 @@ function fit(){
   if (hm) m.style.height = hm + "px";
   if (wide()){
     if (hp && hm) h.style.height = (hp + hm + 22) + "px";
-    h.contentDocument && h.contentDocument.documentElement && (h.contentDocument.documentElement.style.overflowY = "auto");
   } else {
     const hh = mainH(h); if (hh) h.style.height = hh + "px";
   }
@@ -63,8 +64,8 @@ function wire(f, extra, watch){
     fit();
   });
 }
-wire($("f-pomo"), "", true);
-wire($("f-music"), "", true);
+wire($("f-pomo"), CSS.left, true);
+wire($("f-music"), CSS.left, true);
 wire($("f-habits"), CSS.habits, false);
 addEventListener("resize", fit);
 setTimeout(fit, 800); setTimeout(fit, 2500);

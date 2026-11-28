@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>home · pomodoro</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ====== PALETTE (same as the other widgets) ====== */
   :root{--bg:#191919;--panel:#202020;--line:#3a3a38;--text:#e8e6df;--muted:#8d8b84;--bar:#c4c2ac;--accent:#529cca;--pf:var(--bar);--pt:var(--text);--pb:var(--bg)}
@@ -44,12 +44,51 @@
   .sp input:focus{border-color:var(--accent)}
   .sp small{font-size:10px;color:var(--muted)}
   .meta{margin-top:14px;font-size:11px;color:var(--muted);letter-spacing:1px}
+
+  /* ====== THEME v2: soft, borderless, Notion-like ====== */
+  :root{--bg:#191919;--panel:#252525;--panel2:#2f2f2f;--hover:#383838;--line:transparent;--text:#ebebeb;--muted:#9b9b9b;--bar:#d2d2d2;--accent:#d2d2d2;--warn:#b8b8b8;--r:16px}
+  html,body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  button,select,input,textarea{font-family:inherit}
+  h2{text-transform:lowercase;font-size:14px!important;letter-spacing:0!important;font-weight:600!important;color:var(--muted)}
+  .card,.quick,.group,.goal,.form,.set,.qedit,.scroll,.sun,.age{border:0!important;border-radius:var(--r)!important}
+  .card,.quick,.group,.form,.set,.qedit,.scroll,.sun,.age{background:var(--panel)}
+  button,select,input[type=text],input[type=time],input[type=number],textarea{border:0!important;border-radius:10px!important}
+  .pill,.gear,.btn.ghost,.nav button,.qe button,.g-edit button,.ctrl button,.seg button,.acbtns button,.ib,.ibtn,.dbtn,.mbtn,.modes button,#reset,select,.form input[type=text],.form input[type=time],.form select,textarea,.qe input,.g-edit input,.g-edit select,.set input[type=number],.sp input,.day:hover{background:var(--panel2)}
+  .pill:hover,.gear:hover,.btn.ghost:hover,.nav button:hover,.qe button:hover,.g-edit button:hover,.ctrl button:hover,.seg button:hover,.acbtns button:hover,.ib:hover,.ibtn:hover,.dbtn:hover,.mbtn:hover,.modes button:hover,#reset:hover{background:var(--hover);color:var(--text)}
+  .pill,.gear{border-radius:999px!important}
+  .gear{width:34px;height:28px;color:var(--muted)}
+  .gear.on{background:var(--text);color:var(--bg)}
+  .modes button{border-radius:999px!important}
+  .sw{border:0!important}
+  .sw.on{outline:2px solid var(--text);outline-offset:2px}
+  .seg button.on,.ctrl button.on,.dbtn.on,.mbtn.on,.ibtn.on{background:var(--pa,var(--text))!important;color:var(--bg)!important}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,255,255,.18)}
+  .btn{border-radius:10px}
+  button,.pill,.btn,#wk{text-transform:lowercase;letter-spacing:0!important}
+  .pill{font-size:12px!important;padding:5px 13px!important}
+  .hint,.hintm,small{letter-spacing:0!important}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:3px}
+  .fl{position:absolute;pointer-events:none;z-index:2;overflow:visible}
+  .flh{width:22px;height:22px;position:static;flex:none}
+  .ttl{display:flex;align-items:center;gap:7px}
+
+  .top{margin-bottom:14px}
+  .card{position:relative;overflow:hidden;padding:20px 18px 18px}
+  #time{font-weight:600;letter-spacing:-3px}
+  .track{border:0!important;background:var(--panel2);height:8px;border-radius:999px;margin:18px 0}
+  .track i{border-radius:999px}
+  #go{border-radius:12px!important;font-weight:600}
+  #reset{border-radius:12px!important}
+  .modes button.on{font-weight:600}
+  .sp label,.meta{letter-spacing:0!important;text-transform:lowercase}
+  .meta{font-size:12px}
+
 </style>
 </head>
 <body>
 <main>
   <div class="top"><h2>POMODORO</h2><button class="gear" id="gear" title="settings"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
-  <div class="card" id="card">
+  <div class="card" id="card"><svg class="fl" viewBox="0 0 100 150" width="42" height="63" style="left:14px;bottom:-3px;transform:rotate(-9deg)" aria-hidden="true"><path d="M50 62 C46 95 56 122 50 150" stroke="#7c7c78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 108 C36 104 28 94 26 84 C40 86 48 94 50 108z" fill="#8d8d88"/><path d="M52 122 C64 120 72 112 74 103 C62 104 54 111 52 122z" fill="#8d8d88"/><circle cx="50.0" cy="26.0" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="68.1" cy="39.1" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="61.2" cy="60.4" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="38.8" cy="60.4" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="31.9" cy="39.1" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="6" fill="#cfcfc6"/></svg><svg class="fl" viewBox="0 0 100 150" width="38" height="57" style="right:16px;bottom:-3px;transform:rotate(11deg)" aria-hidden="true"><path d="M50 62 C46 95 56 122 50 150" stroke="#7c7c78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 108 C36 104 28 94 26 84 C40 86 48 94 50 108z" fill="#8d8d88"/><path d="M52 122 C64 120 72 112 74 103 C62 104 54 111 52 122z" fill="#8d8d88"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(0 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(30 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(60 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(90 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(120 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(150 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(180 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(210 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(240 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(270 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(300 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(330 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="9" fill="#cfcfc6"/></svg>
     <div class="sp" id="sp"><label>TIME OPTIONS (MINUTES)</label><div class="r" id="dlist"></div><label>COLOR</label><div class="r" id="colsw"></div></div>
     <div class="modes" id="modes"></div>
     <div id="time">20:00</div>
@@ -128,7 +167,7 @@ function start(){
   }, 250);
   render();
 }
-const PCOL = { default: null, rose: "#d4907c", cyan: "#5cc4dc" };
+const PCOL = { default: null, rose: "#a8a8a8", cyan: "#757575" };
 function applyColor(){
   const n = get("pomo-color") || "default", hex = PCOL[n] || null, r = document.documentElement.style;
   r.setProperty("--pf", hex || "var(--bar)"); r.setProperty("--pt", hex || "var(--text)");

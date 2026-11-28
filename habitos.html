@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>home · habits</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ====== PALETTE (same as the other widgets) ====== */
   :root{--bg:#191919;--panel:#202020;--line:#3a3a38;--text:#e8e6df;--muted:#8d8b84;--bar:#c4c2ac;--accent:#529cca;--warn:#d4907c;color-scheme:dark}
@@ -93,11 +93,54 @@
   .backup.open{display:flex}
   .backup textarea{height:90px;resize:vertical;font-size:10px}
   #warn{display:none;font-size:10px;color:var(--warn);margin-top:10px}
+
+  /* ====== THEME v2: soft, borderless, Notion-like ====== */
+  :root{--bg:#191919;--panel:#252525;--panel2:#2f2f2f;--hover:#383838;--line:transparent;--text:#ebebeb;--muted:#9b9b9b;--bar:#d2d2d2;--accent:#d2d2d2;--warn:#b8b8b8;--r:16px}
+  html,body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  button,select,input,textarea{font-family:inherit}
+  h2{text-transform:lowercase;font-size:14px!important;letter-spacing:0!important;font-weight:600!important;color:var(--muted)}
+  .card,.quick,.group,.goal,.form,.set,.qedit,.scroll,.sun,.age{border:0!important;border-radius:var(--r)!important}
+  .card,.quick,.group,.form,.set,.qedit,.scroll,.sun,.age{background:var(--panel)}
+  button,select,input[type=text],input[type=time],input[type=number],textarea{border:0!important;border-radius:10px!important}
+  .pill,.gear,.btn.ghost,.nav button,.qe button,.g-edit button,.ctrl button,.seg button,.acbtns button,.ib,.ibtn,.dbtn,.mbtn,.modes button,#reset,select,.form input[type=text],.form input[type=time],.form select,textarea,.qe input,.g-edit input,.g-edit select,.set input[type=number],.sp input,.day:hover{background:var(--panel2)}
+  .pill:hover,.gear:hover,.btn.ghost:hover,.nav button:hover,.qe button:hover,.g-edit button:hover,.ctrl button:hover,.seg button:hover,.acbtns button:hover,.ib:hover,.ibtn:hover,.dbtn:hover,.mbtn:hover,.modes button:hover,#reset:hover{background:var(--hover);color:var(--text)}
+  .pill,.gear{border-radius:999px!important}
+  .gear{width:34px;height:28px;color:var(--muted)}
+  .gear.on{background:var(--text);color:var(--bg)}
+  .modes button{border-radius:999px!important}
+  .sw{border:0!important}
+  .sw.on{outline:2px solid var(--text);outline-offset:2px}
+  .seg button.on,.ctrl button.on,.dbtn.on,.mbtn.on,.ibtn.on{background:var(--pa,var(--text))!important;color:var(--bg)!important}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,255,255,.18)}
+  .btn{border-radius:10px}
+  button,.pill,.btn,#wk{text-transform:lowercase;letter-spacing:0!important}
+  .pill{font-size:12px!important;padding:5px 13px!important}
+  .hint,.hintm,small{letter-spacing:0!important}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:3px}
+  .fl{position:absolute;pointer-events:none;z-index:2;overflow:visible}
+  .flh{width:22px;height:22px;position:static;flex:none}
+  .ttl{display:flex;align-items:center;gap:7px}
+
+  .top{margin-bottom:14px}
+  .card{background:color-mix(in srgb,var(--c) 7%,var(--panel))}
+  .check{border:0!important;background:var(--panel2)}
+  .check:hover{background:var(--hover)}
+  .check.on{background:var(--c)}
+  .detail{border-top:0!important}
+  .day{border:0!important}
+  .day.today{outline:1.5px solid var(--c)}
+  .cell{border-radius:4px}
+  .chip{border-radius:999px}
+  .cal-head b,.dow,.form label{letter-spacing:0!important}
+  .form label{text-transform:lowercase;font-size:12px}
+  .meta b{font-weight:600}
+  .pill.danger{background:var(--panel2);color:var(--text)}
+
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><h2>HABITS</h2><div class="rt"><button class="gear" id="gear" title="settings (backup)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="pill" id="new">+ NEW</button></div></div>
+  <div class="top"><div class="ttl"><h2>HABITS</h2><svg class="fl" viewBox="14 9 72 72" width="22" height="22" style="position:static" aria-hidden="true"><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(0 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(30 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(60 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(90 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(120 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(150 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(180 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(210 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(240 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(270 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(300 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(330 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="9" fill="#cfcfc6"/></svg><svg class="fl" viewBox="14 9 72 72" width="22" height="22" style="position:static;transform:rotate(14deg)" aria-hidden="true"><circle cx="50.0" cy="26.0" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="68.1" cy="39.1" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="61.2" cy="60.4" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="38.8" cy="60.4" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="31.9" cy="39.1" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="6" fill="#cfcfc6"/></svg></div><div class="rt"><button class="gear" id="gear" title="settings (backup)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="pill" id="new">+ NEW</button></div></div>
 
   <form class="form" id="form" autocomplete="off">
     <div class="row">
@@ -125,7 +168,7 @@
 <script>
 /* ===== CONFIG ===== */
 /* Only two colours for now, to test the palette. Add more here later. */
-const COLORS = { rose:"#d4907c", cyan:"#5cc4dc" };
+const COLORS = { rose:"#d9d9d9", cyan:"#8f8f8f" };
 const LEGACY_COLORS = { violeta:"cyan", ambar:"rose", cian:"cyan", verde:"cyan", rosa:"rose", violet:"cyan", amber:"rose", green:"cyan", beige:"rose" };  // older names / removed colours
 /* Icons: simple 24x24 line drawings. Add your own by adding a line (name: svg inner markup). */
 const ICONS = {

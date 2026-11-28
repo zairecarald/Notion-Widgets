@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>home · sidebar</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ====== PALETTE (same as the other widgets) ====== */
   :root{--bg:#191919;--panel:#202020;--line:#3a3a38;--text:#e8e6df;--muted:#8d8b84;--bar:#c4c2ac;--accent:#529cca;--warn:#d4907c;color-scheme:dark}
@@ -83,6 +83,49 @@
   .item i{width:5px;height:5px;border-radius:50%;background:var(--c);flex:none;opacity:.8}
   .none{font-size:11px;color:var(--muted);padding:5px 8px}
   #warn{display:none;font-size:10px;color:var(--warn)}
+
+  /* ====== THEME v2: soft, borderless, Notion-like ====== */
+  :root{--bg:#191919;--panel:#252525;--panel2:#2f2f2f;--hover:#383838;--line:transparent;--text:#ebebeb;--muted:#9b9b9b;--bar:#d2d2d2;--accent:#d2d2d2;--warn:#b8b8b8;--r:16px}
+  html,body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  button,select,input,textarea{font-family:inherit}
+  h2{text-transform:lowercase;font-size:14px!important;letter-spacing:0!important;font-weight:600!important;color:var(--muted)}
+  .card,.quick,.group,.goal,.form,.set,.qedit,.scroll,.sun,.age{border:0!important;border-radius:var(--r)!important}
+  .card,.quick,.group,.form,.set,.qedit,.scroll,.sun,.age{background:var(--panel)}
+  button,select,input[type=text],input[type=time],input[type=number],textarea{border:0!important;border-radius:10px!important}
+  .pill,.gear,.btn.ghost,.nav button,.qe button,.g-edit button,.ctrl button,.seg button,.acbtns button,.ib,.ibtn,.dbtn,.mbtn,.modes button,#reset,select,.form input[type=text],.form input[type=time],.form select,textarea,.qe input,.g-edit input,.g-edit select,.set input[type=number],.sp input,.day:hover{background:var(--panel2)}
+  .pill:hover,.gear:hover,.btn.ghost:hover,.nav button:hover,.qe button:hover,.g-edit button:hover,.ctrl button:hover,.seg button:hover,.acbtns button:hover,.ib:hover,.ibtn:hover,.dbtn:hover,.mbtn:hover,.modes button:hover,#reset:hover{background:var(--hover);color:var(--text)}
+  .pill,.gear{border-radius:999px!important}
+  .gear{width:34px;height:28px;color:var(--muted)}
+  .gear.on{background:var(--text);color:var(--bg)}
+  .modes button{border-radius:999px!important}
+  .sw{border:0!important}
+  .sw.on{outline:2px solid var(--text);outline-offset:2px}
+  .seg button.on,.ctrl button.on,.dbtn.on,.mbtn.on,.ibtn.on{background:var(--pa,var(--text))!important;color:var(--bg)!important}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,255,255,.18)}
+  .btn{border-radius:10px}
+  button,.pill,.btn,#wk{text-transform:lowercase;letter-spacing:0!important}
+  .pill{font-size:12px!important;padding:5px 13px!important}
+  .hint,.hintm,small{letter-spacing:0!important}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:3px}
+  .fl{position:absolute;pointer-events:none;z-index:2;overflow:visible}
+  .flh{width:22px;height:22px;position:static;flex:none}
+  .ttl{display:flex;align-items:center;gap:7px}
+
+  .quick{padding:6px}
+  .qrow{border-radius:10px}
+  .goal{background:color-mix(in srgb,var(--c) 8%,var(--panel))}
+  .goal:hover{background:color-mix(in srgb,var(--c) 12%,var(--panel))}
+  .g-edit{border-top:0!important}
+  .g-head b{font-weight:600}
+  .track{background:var(--panel2);border-radius:999px}
+  .track i{border-radius:999px}
+  .group{padding:12px 8px 8px}
+  .group h3{letter-spacing:0!important;text-transform:lowercase;font-size:13px;font-weight:600}
+  .item{border-radius:10px}
+  .g-goal,.g-info{letter-spacing:0}
+  .bq{position:relative;height:84px;flex:none;margin-top:-4px}
+  main{padding-bottom:0}
+
 </style>
 </head>
 <body>
@@ -90,6 +133,7 @@
   <section class="sec"><div class="sech"><h2>QUICK-ACTION</h2><button class="gear" id="gear" title="edit quick actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div><div class="quick" id="quick"></div></section>
   <section class="sec"><h2>GOAL TRACKER</h2><div id="goals" class="sec"></div></section>
   <section id="groups"></section>
+  <div class="bq"><svg class="fl" viewBox="0 0 100 150" width="52" height="78" style="left:calc(50% - 64px);bottom:0;transform:rotate(-8deg)" aria-hidden="true"><path d="M50 62 C46 95 56 122 50 150" stroke="#7c7c78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 108 C36 104 28 94 26 84 C40 86 48 94 50 108z" fill="#8d8d88"/><path d="M52 122 C64 120 72 112 74 103 C62 104 54 111 52 122z" fill="#8d8d88"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(0 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(30 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(60 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(90 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(120 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(150 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(180 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(210 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(240 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(270 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(300 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="26" rx="7" ry="19" transform="rotate(330 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="9" fill="#cfcfc6"/></svg><svg class="fl" viewBox="0 0 100 150" width="60" height="90" style="left:calc(50% - 26px);bottom:0;transform:rotate(3deg)" aria-hidden="true"><path d="M50 62 C46 95 56 122 50 150" stroke="#7c7c78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 108 C36 104 28 94 26 84 C40 86 48 94 50 108z" fill="#8d8d88"/><path d="M52 122 C64 120 72 112 74 103 C62 104 54 111 52 122z" fill="#8d8d88"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(0 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(45 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(90 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(135 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(180 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(225 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(270 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><ellipse cx="50" cy="27" rx="10.5" ry="18" transform="rotate(315 50 45)" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="7" fill="#cfcfc6"/></svg><svg class="fl" viewBox="0 0 100 150" width="46" height="69" style="left:calc(50% + 28px);bottom:0;transform:rotate(11deg)" aria-hidden="true"><path d="M50 62 C46 95 56 122 50 150" stroke="#7c7c78" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 108 C36 104 28 94 26 84 C40 86 48 94 50 108z" fill="#8d8d88"/><path d="M52 122 C64 120 72 112 74 103 C62 104 54 111 52 122z" fill="#8d8d88"/><circle cx="50.0" cy="26.0" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="68.1" cy="39.1" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="61.2" cy="60.4" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="38.8" cy="60.4" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="31.9" cy="39.1" r="14.5" fill="#f7f7f4" stroke="#dcdcd6" stroke-width=".6"/><circle cx="50" cy="45" r="6" fill="#cfcfc6"/></svg></div>
   <div id="ov">
     <div class="ovh"><h2>SETTINGS</h2><button class="pill" id="close">CLOSE</button></div>
     <h2>QUICK ACTIONS</h2><div class="qedit" id="qedit"></div>
@@ -143,7 +187,7 @@ const GROUPS = [
   ]}
 ];
 
-const COLORS = { violet:"#8e8bf0", amber:"#e0a35a", cyan:"#5cc4dc", green:"#7fbf8a", rose:"#d4907c", beige:"#c4c2ac" };
+const COLORS = { violet:"#ececec", amber:"#cfcfcf", cyan:"#9a9a9a", green:"#b5b5b5", rose:"#d9d9d9", beige:"#c4c4c4" };
 const STORE = "home-goals";
 
 /* ============================ CODE ============================ */
@@ -275,7 +319,7 @@ function renderQEdit(){
   box.appendChild(el("div", { class: "qhint", text: "Links must start with https://" }));
 }
 /* colours: one per goal card and per page group (default, rose or cyan) */
-const PAL = { default: "#c4c2ac", rose: "#d4907c", cyan: "#5cc4dc" };
+const PAL = { default: "#c9c9c9", rose: "#ececec", cyan: "#8f8f8f" };
 let ccol = {};
 try { ccol = JSON.parse(localStorage.getItem("home-colors")) || {}; } catch(e){}
 function renderCEdit(){

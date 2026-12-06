@@ -56,6 +56,16 @@
   html:not(.big) .lower .moves { display: grid; grid-template-columns: 30px 1fr 1fr; align-content: start; gap: 1px 0; }
   html:not(.big) .lower .moves .n { padding: 0 0 0 6px; }
   html:not(.big) .lower .moves .mv { padding: 4px 6px; }
+  html.sandbox .top, html.sandbox #tags, html.sandbox #pTop, html.sandbox #pBot, html.sandbox #evalbar, html.sandbox .lower, html.sandbox .graph { display: none; }
+  html.sandbox .subrow { justify-content: flex-end; margin-bottom: 6px; }
+  html.sandbox .row { display: block; }
+  html.sandbox .stage { width: 100%; max-width: max(300px, calc(100vh - 62px)); margin: 0 auto; }
+  html.sandbox .boardwrap { grid-template-columns: 1fr; }
+  html.sandbox #boardbox { grid-column: 1; }
+  #pal { position: fixed; z-index: 60; display: grid; grid-template-columns: repeat(6, 44px); gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  #pal button { background: var(--input); border: 0; border-radius: 6px; padding: 3px; cursor: pointer; }
+  #pal button:hover { background: var(--hover); }
+  #pal img { width: 100%; display: block; }
   html.big .row { display: block; }
   html.big .stage { width: 100%; max-width: max(300px, calc(100vh - 185px)); margin: 0 auto; }
   html.big .lower { position: static; }
@@ -149,6 +159,9 @@
   .ophint { color: var(--muted); font-size: 11px; padding: 0 2px; }
 
   .graph { margin-top: 8px; background: var(--panel); border-radius: 8px; padding: 6px 8px; }
+  .gwrap { position: relative; }
+  #gdots { position: absolute; inset: 0; pointer-events: none; }
+  .gdot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); }
   #graph { width: 100%; height: 58px; display: block; cursor: pointer; }
   .legend { display: flex; gap: 12px; font-size: 10px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
@@ -203,7 +216,7 @@
   </div>
 </div>
 <div class="graph">
-  <svg id="graph" viewBox="0 0 400 76" preserveAspectRatio="none"></svg>
+  <div class="gwrap"><svg id="graph" viewBox="0 0 400 76" preserveAspectRatio="none"></svg><div id="gdots"></div></div>
   <div class="legend">
     <span><i style="background:var(--inacc)"></i>inaccuracy</span>
     <span><i style="background:var(--mist)"></i>mistake</span>
@@ -246,7 +259,7 @@ const ACCENTS = {
   brown:  { name: "Brown",  color: "#a27763" },
   gray:   { name: "Gray",   color: "#9b9b9b" },
 };
-const LAYOUTS = { fit: { name: "Fit all", reserve: "80px" }, big: { name: "Bigger board", reserve: "0px" } };
+const LAYOUTS = { fit: { name: "Fit all", reserve: "80px" }, big: { name: "Bigger board", reserve: "0px" }, sandbox: { name: "Sandbox", reserve: "0px" } };
 let style = { pieces: "gray", board: "gray", accent: "green", layout: "fit" };
 try { Object.assign(style, JSON.parse(localStorage.getItem("chessStyle") || "{}")); } catch (e) {}
 if (!PIECE_SETS[style.pieces]) style.pieces = "gray";
@@ -259,6 +272,7 @@ const RESULT = { W: "WIN", L: "LOSS", D: "DRAW" };
 
 /* ---------- estado ---------- */
 let games = [], game = null, idx = -1, flip = false, isDemo = false;
+let SBX = null;         // sandbox: { b:[64], last }
 let vr = null;          // variacion: { base, moves:[{san,uci,fen}], i, name }
 let sel = null, legalNow = [], drag = null, ghost = null, promoOpen = false;
 const $ = (id) => document.getElementById(id);
@@ -446,7 +460,7 @@ async function loadGame(id, demo) {
 /* ---------- interfaz ---------- */
 function gameLabel(g) {
   const d = g.date.slice(8, 10) + "/" + g.date.slice(5, 7) + " " + g.date.slice(11, 16);
-  return d + "  ·  " + g.moves + " moves  ·  " + (g.opponent.rating || "?") + " " + (g.opponent.name || "");
+  return (PLATFORM[g.platform] || g.platform) + "  ·  " + d + "  ·  " + g.moves + " moves  ·  " + (g.opponent.rating || "?") + " " + (g.opponent.name || "");
 }
 function fillSelect(demo) {
   const sel = $("sel");
@@ -507,13 +521,15 @@ function buildGraph() {
   let html = `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#444" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   html += `<path d="${d} L${W},${H} L0,${H} Z" fill="${hexA(.16)}"/>`;
   html += `<path d="${d}" fill="none" stroke="${ACCENTS[style.accent].color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  let dots = "";
   game.plies.forEach((p, i) => {
     if (p.by !== "user" || !SYM[p.cls]) return;
     const c = p.cls === "blunder" ? "#d08888" : p.cls === "mistake" ? "#e0a070" : "#d8c27a";
-    html += `<ellipse cx="${x(i + 1)}" cy="${y(evalUser(p.eval))}" rx="3" ry="3.4" fill="${c}"/>`;
+    dots += `<i class="gdot" style="left:${(x(i + 1) / W * 100).toFixed(2)}%;top:${(y(evalUser(p.eval)) / H * 100).toFixed(2)}%;background:${c}"></i>`;
   });
   html += `<line id="cursor" x1="0" y1="0" x2="0" y2="${H}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
   svg.innerHTML = html;
+  $("gdots").innerHTML = dots;
   svg.onclick = (ev) => {
     const r = svg.getBoundingClientRect();
     go(Math.round(((ev.clientX - r.left) / r.width) * n) - 1);
@@ -523,12 +539,12 @@ function buildGraph() {
 function render() {
   renderTags();
   const g = game, n = g.plies.length;
-  const fen = curFen();
+  const fen = SBX ? sbFen() : curFen();
   // casillas
   boardbox.querySelectorAll(".sq,.piece,.dot,.coord").forEach((e) => e.remove());
-  const lastUci = curLastUci(), last = vr ? null : (idx >= 0 ? g.plies[idx] : null);
+  const lastUci = SBX ? SBX.last : curLastUci(), last = (vr || SBX) ? null : (idx >= 0 ? g.plies[idx] : null);
   const lastSq = lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : [];
-  legalNow = legalMoves(stFromFen(fen));
+  legalNow = SBX ? [] : legalMoves(stFromFen(fen));
   const bad = last && last.by === "user" && (last.cls === "blunder" || last.cls === "mistake");
   for (let c = 0; c < 8; c++) for (let r = 0; r < 8; r++) {
     const f = flip ? 7 - c : c, rank = flip ? r : 7 - r;
@@ -573,7 +589,7 @@ function render() {
       `<line x1="${ax}" y1="${ay}" x2="${bx - ux * head}" y2="${by - uy * head}" stroke="#8ea6dc" stroke-width=".17" stroke-linecap="round" opacity=".9"/>` +
       `<polygon points="${bx},${by} ${bx - ux * head - uy * .2},${by - uy * head + ux * .2} ${bx - ux * head + uy * .2},${by - uy * head - ux * .2}" fill="#8ea6dc" opacity=".9"/>`;
   }
-  updateEval();
+  if (!SBX) updateEval();
   // jugadores y relojes
   const clocks = { w: game.base_seconds, b: game.base_seconds };
   const ci = vr ? vr.base : idx;
@@ -592,7 +608,7 @@ function render() {
   renderVar();
   // informacion de la jugada
   renderInfo();
-  if (vr) sfRequest();
+  if (vr && !SBX) sfRequest();
   // cursor de la grafica
   const cx = (((vr ? vr.base : idx) + 1) / n) * 400;
   const c = $("cursor"); if (c) { c.setAttribute("x1", cx); c.setAttribute("x2", cx); }
@@ -736,6 +752,7 @@ function doMove(m) {
 }
 boardbox.addEventListener("pointerdown", (e) => {
   if (!game || promoOpen || e.button > 0) return;
+  if (SBX) { sbDown(e); return; }
   const sq = evSq(e); if (sq < 0) return;
   if (sel != null) {
     const m = pickMove(sel, sq);
@@ -753,12 +770,68 @@ boardbox.addEventListener("pointerdown", (e) => {
     render();
   } else { sel = null; render(); }
 });
+/* ---------- sandbox: tablero libre ---------- */
+function sbFen() {
+  const rows = [];
+  for (let r = 7; r >= 0; r--) { let row = "", e = 0; for (let f = 0; f < 8; f++) { const p = SBX.b[r * 8 + f]; if (!p) e++; else { if (e) { row += e; e = 0; } row += p; } } if (e) row += e; rows.push(row); }
+  return rows.join("/") + " w - - 0 1";
+}
+function sbMove(from, to) {
+  SBX.b[to] = SBX.b[from]; SBX.b[from] = "";      // la pieza que estaba en la casilla de destino se captura
+  SBX.last = sqName(from) + sqName(to); sel = null; render();
+}
+function sbDown(e) {
+  hidePal();
+  const sq = evSq(e); if (sq < 0) return;
+  const p = SBX.b[sq];
+  if (sel != null && sel !== sq) {
+    const q = SBX.b[sel];
+    if (!p || isWhite(p) !== isWhite(q)) { sbMove(sel, sq); return; }
+  }
+  if (p) {
+    sel = sq; drag = { sq, wasSel: false };
+    ghost = new Image(); ghost.className = "ghost"; ghost.draggable = false;
+    ghost.src = PIECE_SETS[style.pieces].pieces[(isWhite(p) ? "w" : "b") + p.toUpperCase()];
+    ghost.style.width = (boardbox.getBoundingClientRect().width / 8) * 0.88 + "px";
+    document.body.appendChild(ghost); moveGhost(e);
+  } else sel = null;
+  render();
+}
+function hidePal() { const o = $("pal"); if (o) o.remove(); }
+function showPal(e, sq) {
+  hidePal();
+  const d = document.createElement("div"); d.id = "pal";
+  "KQRBNPkqrbnp".split("").forEach((ch) => {
+    const b = document.createElement("button"), img = new Image();
+    img.src = PIECE_SETS[style.pieces].pieces[(isWhite(ch) ? "w" : "b") + ch.toUpperCase()]; img.alt = ""; img.draggable = false;
+    b.appendChild(img);
+    b.onclick = () => { SBX.b[sq] = ch; hidePal(); render(); };
+    d.appendChild(b);
+  });
+  d.style.left = Math.max(4, Math.min(e.clientX, innerWidth - 6 * 46 - 20)) + "px";
+  d.style.top = Math.max(4, Math.min(e.clientY, innerHeight - 2 * 46 - 20)) + "px";
+  document.body.appendChild(d);
+}
+boardbox.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  if (!SBX) return;
+  const sq = evSq(e); if (sq < 0) return;
+  sel = null;
+  if (SBX.b[sq]) { SBX.b[sq] = ""; hidePal(); render(); } else { render(); showPal(e, sq); }
+});
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#pal")) hidePal(); }, true);
+
 function moveGhost(e) { if (ghost) { ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px"; } }
 window.addEventListener("pointermove", moveGhost);
 function endDrag(e, cancel) {
   if (!drag) return;
   const d = drag, sq = cancel ? -1 : evSq(e);
   drag = null; if (ghost) { ghost.remove(); ghost = null; }
+  if (SBX) {
+    if (sq >= 0 && sq !== d.sq) { const p = SBX.b[sq], q = SBX.b[d.sq]; if (!p || isWhite(p) !== isWhite(q)) { sbMove(d.sq, sq); return; } }
+    else if (sq === d.sq && d.wasSel) sel = null;
+    render(); return;
+  }
   if (sq >= 0 && sq !== d.sq) {
     const m = pickMove(d.sq, sq);
     if (m === "promo") return;
@@ -855,7 +928,16 @@ function applyAccent() {
   r.setProperty("--accent-rgb", [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(","));
   if (game) buildGraph();
 }
-function applyLayout() { document.documentElement.style.setProperty("--reserve", LAYOUTS[style.layout].reserve); document.documentElement.classList.toggle("big", style.layout === "big"); }
+function applyLayout() {
+  const L = style.layout, de = document.documentElement;
+  de.style.setProperty("--reserve", LAYOUTS[L].reserve);
+  de.classList.toggle("big", L === "big");
+  de.classList.toggle("sandbox", L === "sandbox");
+  if (L === "sandbox") { if (!SBX && game) { SBX = { b: curState().b.slice(), last: curLastUci() }; sel = null; } }
+  else SBX = null;
+  hidePal();
+  if (game) render();
+}
 function saveStyle() { try { localStorage.setItem("chessStyle", JSON.stringify(style)); } catch (e) {} }
 function fillStyle() {
   const fill = (id, obj, cur) => { const s = $(id); s.innerHTML = Object.keys(obj).map((k) => `<option value="${k}">${obj[k].name}</option>`).join(""); s.value = cur; };
@@ -879,8 +961,9 @@ $("bNext").onclick = stepFwd;
 $("bEnd").onclick = toEnd;
 $("bFlip").onclick = () => { flip = !flip; render(); };
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { if (!$("opModal").hidden) closeOpModal(); return; }
+  if (e.key === "Escape") { hidePal(); if (!$("opModal").hidden) closeOpModal(); return; }
   if (!game || !$("opModal").hidden || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+  if (SBX) { if (e.key === "f" || e.key === "F") { flip = !flip; render(); } return; }
   if (e.key === "ArrowLeft") { stepBack(); e.preventDefault(); }
   else if (e.key === "ArrowRight") { stepFwd(); e.preventDefault(); }
   else if (e.key === "Home") go(-1);
@@ -900,6 +983,7 @@ document.addEventListener("keydown", (e) => {
     $("sel").value = start.id;
     await loadGame(start.id, demo);
     go(0);
+    applyLayout();
   } catch (e) {
     $("app").innerHTML = `<div class="err">Could not load games: ${escapeHtml(e.message)}<br>Run chess_tracker.py and publish the chess_data folder next to this page (or pass ?data=URL).</div>`;
   }

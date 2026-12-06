@@ -46,28 +46,39 @@
 
   .main { display: flex; flex-direction: column; gap: 0; }
   /* el tablero se adapta a la altura disponible (Notion limita la altura del embed); lo demas queda debajo con scroll */
-  .stage { width: 100%; max-width: max(340px, calc(100vh - 185px)); margin: 0 auto; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .stage { flex: 0 0 auto; width: min(calc(100vh - 142px - var(--reserve, 80px)), calc(100% - 158px)); min-width: 300px; }
+  .lower { flex: 1 1 0; min-width: 0; align-self: stretch; position: relative; }
+  .lower-in { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; }
+  .lower .info { margin-top: 0; flex: none; min-height: 0; }
+  .lower .var { margin-top: 0; flex: none; max-height: 34%; overflow-y: auto; scrollbar-width: none; }
+  .lower .moves { margin-top: 0; flex: 1 1 0; min-height: 0; max-height: none; }
+  html:not(.big) .lower .moves { display: grid; grid-template-columns: 30px 1fr 1fr; align-content: start; gap: 1px 0; }
+  html:not(.big) .lower .moves .n { padding: 0 0 0 6px; }
+  html:not(.big) .lower .moves .mv { padding: 4px 6px; }
+  html.big .row { display: block; }
+  html.big .stage { width: 100%; max-width: max(300px, calc(100vh - 185px)); margin: 0 auto; }
+  html.big .lower { position: static; }
+  html.big .lower-in { position: static; flex-direction: row; flex-wrap: wrap; margin: 8px auto 0; max-width: 900px; }
+  html.big .lower .info { flex: 0 0 34%; }
+  html.big .lower .moves { flex: 1 1 0; max-height: 128px; }
+  html.big .lower .var { flex: 0 0 100%; order: 3; max-height: none; }
+  @media (max-width: 560px) { .row { display: block; } .stage { width: 100%; } .lower { position: static; } .lower-in { position: static; flex-direction: column; margin-top: 8px; } .lower .moves { max-height: 128px; flex: none; display: flex !important; } }
   html { scrollbar-width: none; }
   html::-webkit-scrollbar { display: none; }
-  .lower, .var, .graph { max-width: 900px; margin-left: auto; margin-right: auto; }
-  .lower { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
-  .lower .info { flex: 0 0 34%; margin-top: 0; min-height: 0; }
-  .lower .moves { flex: 1 1 0; min-width: 0; margin-top: 0; }
-  @media (max-width: 520px) { .lower { flex-direction: column; } .lower .info { flex: none; } }
+  .graph { max-width: 900px; margin-left: auto; margin-right: auto; }
 
   .player { display: flex; justify-content: space-between; align-items: center; padding: 5px 4px; font-size: 12px; min-height: 28px; }
   .player .name { display: flex; gap: 8px; align-items: center; color: var(--text); }
   .player .name small { color: var(--muted); font-size: 11px; }
   .clock { background: var(--panel); border-radius: 5px; padding: 3px 8px; font-size: 12px; min-width: 56px; text-align: center; }
 
-  .boardwrap { display: grid; grid-template-columns: 24px 18px 1fr; grid-template-rows: auto 20px; column-gap: 4px; }
+  .boardwrap { display: grid; grid-template-columns: 24px 1fr; column-gap: 4px; }
   #evalbar { grid-column: 1; grid-row: 1; }
-  #ranks { grid-column: 2; grid-row: 1; }
-  #boardbox { grid-column: 3; grid-row: 1; }
-  #files { grid-column: 3; grid-row: 2; }
-  .coords { display: flex; color: var(--muted); font-size: 11px; font-weight: 700; }
-  .coords.v { flex-direction: column; }
-  .coords span { flex: 1; display: flex; align-items: center; justify-content: center; }
+  #boardbox { grid-column: 2; grid-row: 1; }
+  .coord { z-index: 2; position: absolute; width: 12.5%; height: 12.5%; font-size: 11px; font-weight: 700; line-height: 1; pointer-events: none; display: flex; }
+  .coord.r { align-items: flex-start; justify-content: flex-start; padding: 4px 0 0 5px; }
+  .coord.f { align-items: flex-end; justify-content: flex-end; padding: 0 5px 4px 0; }
   #evalbar { width: 24px; border-radius: 4px; overflow: hidden; position: relative; background: #111; }
   #evalbar .w { position: absolute; left: 0; right: 0; background: #ececec; transition: height .25s; }
   #evalbar .lab { position: absolute; left: 0; right: 0; text-align: center; font-size: 9px; font-weight: 700; line-height: 1; }
@@ -81,9 +92,11 @@
   #boardbox.rim .piece.b img { filter: brightness(1.4) contrast(1.2); }   /* tableros oscuros: piezas negras mas claras, sin aro */
   #arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-  .controls { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
-  .controls button { background: var(--panel); border: 0; border-radius: 8px; padding: 9px 0; flex: 1; max-width: 96px; cursor: pointer; color: #cfcfcf; display: flex; justify-content: center; transition: background .15s, color .15s; }
-  .controls button svg { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .controls { display: flex; gap: 4px; justify-content: center; margin: 0; }
+  #pBotL { flex: 1 1 0; min-width: 0; display: flex; }
+  #pBotR { flex: 1 1 0; display: flex; justify-content: flex-end; }
+  .controls button { background: var(--panel); border: 0; border-radius: 8px; padding: 4px 0; width: 42px; flex: none; cursor: pointer; color: #cfcfcf; display: flex; justify-content: center; transition: background .15s, color .15s; }
+  .controls button svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .controls button:hover { background: var(--hover); color: #fff; }
   .controls button:active { background: var(--accent); color: #1a1a1a; }
 
@@ -136,7 +149,7 @@
   .ophint { color: var(--muted); font-size: 11px; padding: 0 2px; }
 
   .graph { margin-top: 8px; background: var(--panel); border-radius: 8px; padding: 6px 8px; }
-  #graph { width: 100%; height: 76px; display: block; cursor: pointer; }
+  #graph { width: 100%; height: 58px; display: block; cursor: pointer; }
   .legend { display: flex; gap: 12px; font-size: 10px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
   .err { color: var(--blun); padding: 20px; }
@@ -157,33 +170,37 @@
     <div id="stylePanel" class="panel" hidden>
       <label>Pieces <select id="selPieces"></select></label>
       <label>Board <select id="selBoard"></select></label>
+      <label>Layout <select id="selLayout"></select></label>
       <label>Accent <select id="selAccent"></select></label>
     </div>
   </div>
 </div>
 <div id="app" class="main">
+  <div class="row">
   <div class="stage">
   <div class="player" id="pTop"></div>
   <div class="boardwrap">
     <div id="evalbar"><div class="w"></div><div class="lab"></div></div>
-    <div id="ranks" class="coords v"></div>
     <div id="boardbox"><svg id="arrows" viewBox="0 0 8 8"></svg></div>
-    <div id="files" class="coords h"></div>
   </div>
-  <div class="player" id="pBot"></div>
-  <div class="controls">
-    <button id="bStart" title="Start (Home)"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="2.4" height="12" rx="1.2" stroke="none"/><polygon points="18,6.5 18,17.5 9.5,12"/></svg></button>
-    <button id="bPrev" title="Previous (Left)"><svg viewBox="0 0 24 24"><polygon points="16,6.5 16,17.5 7.5,12"/></svg></button>
-    <button id="bNext" title="Next (Right)"><svg viewBox="0 0 24 24"><polygon points="8,6.5 8,17.5 16.5,12"/></svg></button>
-    <button id="bEnd" title="End (End)"><svg viewBox="0 0 24 24"><rect x="16.6" y="6" width="2.4" height="12" rx="1.2" stroke="none"/><polygon points="6,6.5 6,17.5 14.5,12"/></svg></button>
-    <button id="bFlip" title="Flip (F)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 19V6M4.5 9.5L8 6l3.5 3.5M16 5v13M12.5 14.5L16 18l3.5-3.5"/></svg></button>
+  <div class="player" id="pBot">
+    <div id="pBotL"></div>
+    <div class="controls">
+      <button id="bStart" title="Start (Home)"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="2.4" height="12" rx="1.2" stroke="none"/><polygon points="18,6.5 18,17.5 9.5,12"/></svg></button>
+      <button id="bPrev" title="Previous (Left)"><svg viewBox="0 0 24 24"><polygon points="16,6.5 16,17.5 7.5,12"/></svg></button>
+      <button id="bNext" title="Next (Right)"><svg viewBox="0 0 24 24"><polygon points="8,6.5 8,17.5 16.5,12"/></svg></button>
+      <button id="bEnd" title="End (End)"><svg viewBox="0 0 24 24"><rect x="16.6" y="6" width="2.4" height="12" rx="1.2" stroke="none"/><polygon points="6,6.5 6,17.5 14.5,12"/></svg></button>
+      <button id="bFlip" title="Flip (F)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 19V6M4.5 9.5L8 6l3.5 3.5M16 5v13M12.5 14.5L16 18l3.5-3.5"/></svg></button>
+    </div>
+    <div id="pBotR"></div>
   </div>
   </div>
-  <div class="lower">
+  <div class="lower"><div class="lower-in">
     <div class="info" id="info"></div>
+    <div class="var" id="var" hidden></div>
     <div class="moves" id="moves"></div>
+  </div></div>
   </div>
-  <div class="var" id="var" hidden></div>
 </div>
 <div class="graph">
   <svg id="graph" viewBox="0 0 400 76" preserveAspectRatio="none"></svg>
@@ -229,11 +246,13 @@ const ACCENTS = {
   brown:  { name: "Brown",  color: "#a27763" },
   gray:   { name: "Gray",   color: "#9b9b9b" },
 };
-let style = { pieces: "gray", board: "gray", accent: "green" };
+const LAYOUTS = { fit: { name: "Fit all", reserve: "80px" }, big: { name: "Bigger board", reserve: "0px" } };
+let style = { pieces: "gray", board: "gray", accent: "green", layout: "fit" };
 try { Object.assign(style, JSON.parse(localStorage.getItem("chessStyle") || "{}")); } catch (e) {}
 if (!PIECE_SETS[style.pieces]) style.pieces = "gray";
 if (!BOARDS[style.board]) style.board = "gray";
 if (!ACCENTS[style.accent]) style.accent = "green";
+if (!LAYOUTS[style.layout]) style.layout = "fit";
 const SYM = { inaccuracy: "?!", mistake: "?", blunder: "??" };
 const PLATFORM = { chesscom: "Chess.com", lichess: "Lichess" };
 const RESULT = { W: "WIN", L: "LOSS", D: "DRAW" };
@@ -505,11 +524,8 @@ function render() {
   renderTags();
   const g = game, n = g.plies.length;
   const fen = curFen();
-  // coordenadas fuera del tablero
-  $("ranks").innerHTML = [...Array(8)].map((_, r) => `<span>${flip ? r + 1 : 8 - r}</span>`).join("");
-  $("files").innerHTML = [...Array(8)].map((_, c) => `<span>${String.fromCharCode(97 + (flip ? 7 - c : c))}</span>`).join("");
   // casillas
-  boardbox.querySelectorAll(".sq,.piece,.dot").forEach((e) => e.remove());
+  boardbox.querySelectorAll(".sq,.piece,.dot,.coord").forEach((e) => e.remove());
   const lastUci = curLastUci(), last = vr ? null : (idx >= 0 ? g.plies[idx] : null);
   const lastSq = lastUci ? [lastUci.slice(0, 2), lastUci.slice(2, 4)] : [];
   legalNow = legalMoves(stFromFen(fen));
@@ -517,6 +533,10 @@ function render() {
   for (let c = 0; c < 8; c++) for (let r = 0; r < 8; r++) {
     const f = flip ? 7 - c : c, rank = flip ? r : 7 - r;
     const sq = String.fromCharCode(97 + f) + (rank + 1);
+    const isLight = (f + rank) % 2 === 1, cc = isLight ? "var(--dark)" : "var(--light)";
+    const addCoord = (cls, txt) => { const k = document.createElement("div"); k.className = "coord " + cls; k.style.left = c * 12.5 + "%"; k.style.top = r * 12.5 + "%"; k.style.color = cc; k.textContent = txt; boardbox.insertBefore(k, $("arrows")); };
+    if (c === 0) addCoord("r", rank + 1);
+    if (r === 7) addCoord("f", FILES[f]);
     const isSel = sel === sqIdx(sq);
     if (!lastSq.includes(sq) && !isSel) continue;
     const el = document.createElement("div");
@@ -561,9 +581,9 @@ function render() {
   const hasClock = g.plies.some((p) => p.clock != null);
   const meSide = userIsWhite() ? "w" : "b", oppSide = userIsWhite() ? "b" : "w";
   const me = { name: escapeHtml((g.me && g.me.name) || "You"), sub: (g.me && g.me.rating) || "", side: meSide }, opp = { name: escapeHtml(g.opponent.name || "?"), sub: g.opponent.rating || "", side: oppSide };
-  const row = (pl) => `<div class="name"><span>${pl.name}</span><small>${pl.sub}</small></div><div class="clock">${hasClock ? fmtClock(clocks[pl.side]) : ""}</div>`;
+  const nm = (pl) => `<div class="name"><span>${pl.name}</span><small>${pl.sub}</small></div>`, ck = (pl) => `<div class="clock">${hasClock ? fmtClock(clocks[pl.side]) : ""}</div>`;
   const top = flip ? me : opp, bot = flip ? opp : me;
-  $("pTop").innerHTML = row(top); $("pBot").innerHTML = row(bot);
+  $("pTop").innerHTML = nm(top) + ck(top); $("pBotL").innerHTML = nm(bot); $("pBotR").innerHTML = ck(bot);
   // lista de jugadas
   document.querySelectorAll("#moves .mv").forEach((b) => { b.classList.toggle("cur", !vr && +b.dataset.i === idx); b.classList.toggle("base", !!vr && +b.dataset.i === vr.base); });
   const cur = document.querySelector("#moves .mv.cur, #moves .mv.base");
@@ -835,18 +855,21 @@ function applyAccent() {
   r.setProperty("--accent-rgb", [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(","));
   if (game) buildGraph();
 }
+function applyLayout() { document.documentElement.style.setProperty("--reserve", LAYOUTS[style.layout].reserve); document.documentElement.classList.toggle("big", style.layout === "big"); }
 function saveStyle() { try { localStorage.setItem("chessStyle", JSON.stringify(style)); } catch (e) {} }
 function fillStyle() {
   const fill = (id, obj, cur) => { const s = $(id); s.innerHTML = Object.keys(obj).map((k) => `<option value="${k}">${obj[k].name}</option>`).join(""); s.value = cur; };
   fill("selPieces", PIECE_SETS, style.pieces);
   fill("selBoard", BOARDS, style.board);
   fill("selAccent", ACCENTS, style.accent);
+  fill("selLayout", LAYOUTS, style.layout);
+  $("selLayout").onchange = (e) => { style.layout = e.target.value; saveStyle(); applyLayout(); };
   $("selPieces").onchange = (e) => { style.pieces = e.target.value; saveStyle(); if (game) render(); };
   $("selBoard").onchange = (e) => { style.board = e.target.value; saveStyle(); applyBoard(); };
   $("selAccent").onchange = (e) => { style.accent = e.target.value; saveStyle(); applyAccent(); };
   $("styleBtn").onclick = (e) => { const p = $("stylePanel"); p.hidden = !p.hidden; $("styleBtn").setAttribute("aria-expanded", String(!p.hidden)); e.stopPropagation(); };
   document.addEventListener("click", (e) => { if (!e.target.closest(".style")) { $("stylePanel").hidden = true; $("styleBtn").setAttribute("aria-expanded", "false"); } });
-  applyBoard(); applyAccent();
+  applyBoard(); applyAccent(); applyLayout();
 }
 
 /* ---------- eventos ---------- */

@@ -67,7 +67,7 @@ input:focus,textarea:focus{background:var(--card3)}
 .card:hover .del{opacity:1}
 .del.arm{opacity:1;background:#4a4a4a;color:#fff}
 .empty{background:var(--card);border-radius:var(--r-card);padding:46px 20px;text-align:center;color:var(--muted)}
-.drag .grid,.drag .empty{outline:2px dashed #5a5a5a;outline-offset:6px;border-radius:var(--r-card)}
+.drag .grid,.drag .groups,.drag .empty{outline:2px dashed #5a5a5a;outline-offset:6px;border-radius:var(--r-card)}
 #lfoot{color:var(--muted);font-size:11px;margin-top:auto}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20}
 .modal .box{background:var(--card);border-radius:18px;padding:18px;width:min(560px,92vw);display:flex;flex-direction:column;gap:10px}
@@ -75,6 +75,30 @@ input:focus,textarea:focus{background:var(--card3)}
 .modal textarea{width:100%;height:180px;resize:vertical;border-radius:12px;padding:10px 12px;font:11px/1.4 ui-monospace,Consolas,monospace}
 .modal p{margin:0;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.row.mid{align-items:center}
+.btnlink{display:inline-block;background:var(--card2);border-radius:var(--r-btn);padding:6px 14px;color:var(--text);text-decoration:none;font-weight:500;text-transform:lowercase;white-space:nowrap}
+.btnlink:hover{background:var(--card3)}
+.bar .btnlink{padding:5px 12px}
+.fl{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+.fl>input,.fl .row{color:var(--text)}
+.fl input[type=text]{width:100%}
+.modal .box.wide{width:min(620px,94vw);max-height:92vh;overflow:auto}
+.thumb{width:54px;height:72px;border-radius:10px;background:#1d1d1d;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none}
+.thumb.round{width:72px;height:72px;border-radius:50%}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.initials{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--muted);font-weight:600}
+.thumb .initials{font-size:18px;background:var(--card2)}
+.cover .initials span{width:96px;height:96px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:32px}
+#pick{display:flex;flex-direction:column;gap:6px}
+#pickList{max-height:180px}
+.item .muted{margin-left:auto;text-align:right}
+.seg{display:flex;gap:6px}
+.sline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.groups{display:flex;flex-direction:column;gap:12px}
+.ghead{color:var(--muted);font-weight:600;margin:6px 2px 0}
+.cauthor{color:var(--muted);font-size:11px;line-height:1.3}
+.edit{position:absolute;top:8px;left:8px;padding:1px 9px;font-size:11px;background:rgba(25,25,25,.85);opacity:0}
+.card:hover .edit{opacity:1}
 /* reader */
 #reader{display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:var(--card)}
@@ -124,7 +148,7 @@ input:focus,textarea:focus{background:var(--card3)}
   <section id="library">
     <header class="lhead">
       <h1>Reader</h1>
-      <div class="stats"><span class="chips" id="chips"></span><button id="backupBtn" title="Export or import your progress">backup</button></div>
+      <div class="stats"><span class="chips" id="chips"></span><button id="backupBtn" title="Export or import your progress">backup</button><button id="settingsBtn" title="Library settings">settings</button></div>
       <div class="spacer"></div>
       <input id="filter" type="text" placeholder="search...">
       <button id="addBtn" class="primary" title="Add PDF" aria-label="Add PDF">+</button>
@@ -136,7 +160,7 @@ input:focus,textarea:focus{background:var(--card3)}
     <div id="backup" class="modal" hidden>
       <div class="box">
         <b>Progress backup</b>
-        <p>Saves your pages, bookmarks and stats (not the PDFs themselves). Press Export, copy the text and keep it somewhere safe. To restore, paste it here and press Import; books are matched by file name and size.</p>
+        <p>Saves your pages, bookmarks, links to works and stats (not the PDFs or custom images). Press Export, copy the text and keep it somewhere safe. To restore, paste it here and press Import; books are matched by file name and size.</p>
         <textarea id="bkText" spellcheck="false"></textarea>
         <div class="row">
           <button id="bkExport" class="primary">Export</button>
@@ -147,12 +171,52 @@ input:focus,textarea:focus{background:var(--card3)}
         </div>
       </div>
     </div>
+    <div id="edit" class="modal" hidden>
+      <div class="box wide">
+        <b>Edit book</b>
+        <label class="fl">Title<input id="eTitle" type="text"></label>
+        <label class="fl">Author<input id="eAuthor" type="text" list="authorList"></label>
+        <datalist id="authorList"></datalist>
+        <div class="fl"><span>Linked work</span>
+          <div class="row mid"><span id="eWork" style="color:var(--text)"></span><span class="spacer"></span>
+            <a id="eOpen" class="btnlink" target="_blank" rel="noopener" hidden>open in notion</a>
+            <button id="eWorkBtn">choose</button><button id="eUnlink">unlink</button></div>
+          <div id="pick" hidden><input id="pickQ" type="text" placeholder="search your Books database..."><div id="pickList" class="list"></div></div>
+        </div>
+        <div class="fl"><span>Cover</span>
+          <div class="row mid"><div class="thumb" id="ePrevCover"></div>
+            <button id="eCoverUp">upload image</button>
+            <button id="eCoverAuto" title="Use the cover from your Books database, or the first page if it has none">auto</button>
+            <button id="eCoverPage" title="Always use the first page of the PDF">first page</button></div>
+          <input id="eCoverUrl" type="text" placeholder="or paste an image URL and press Enter">
+        </div>
+        <div class="fl"><span>Author photo <span id="eAuthName"></span></span>
+          <div class="row mid"><div class="thumb round" id="ePrevPhoto"></div>
+            <button id="ePhotoUp">upload photo</button>
+            <button id="ePhotoWiki">find on wikipedia</button>
+            <button id="ePhotoReset">reset</button></div>
+          <input id="ePhotoUrl" type="text" placeholder="or paste an image URL and press Enter">
+        </div>
+        <div class="row"><button id="eSave" class="primary">Save</button><button id="eCancel">Cancel</button></div>
+      </div>
+    </div>
+    <input type="file" id="imgIn" accept="image/*" hidden>
+    <div id="settings" class="modal" hidden>
+      <div class="box">
+        <b>Settings</b>
+        <div class="sline"><span>Library view</span><div class="seg"><button id="viewCover">cover</button><button id="viewAuthor">author</button></div></div>
+        <div class="sline"><span>Group by author</span><div class="seg"><button id="groupOff">off</button><button id="groupOn">on</button></div></div>
+        <div class="sline"><span>Works list</span><span id="worksStatus" class="muted"></span></div>
+        <div class="row"><button id="worksReload">reload books.json</button><button id="relinkBtn">link unlinked books</button><span class="spacer"></span><button id="setClose">Close</button></div>
+      </div>
+    </div>
   </section>
 
   <section id="reader" hidden>
     <div class="bar">
       <button id="backBtn">&lt; Library</button>
       <span class="t" id="rtitle"></span>
+      <a id="notionLink" class="btnlink" target="_blank" rel="noopener" title="Open this work in Notion" hidden>notion</a>
       <span class="sep"></span>
       <button id="prevBtn" title="Previous page (left arrow)">&lt;</button>
       <input type="number" id="pnum" min="1" value="1">
@@ -253,6 +317,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 /* ---------- state ---------- */
 let books = [];
+let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false };
 let stats = { days: {} };
 let cur = null;
 let pdfDoc = null;
@@ -307,6 +372,83 @@ addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 ['mousemove', 'keydown', 'wheel', 'touchstart', 'click'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, { passive: true }));
 
+/* ---------- works (linked Books database) ---------- */
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const STOP = new Set(['the', 'a', 'an', 'of', 'and', 'de', 'la', 'el', 'los', 'las', 'y', 'del', 'en', 'le', 'les', 'der', 'die', 'das']);
+const toks = s => { const t = norm(s).split(' ').filter(Boolean); const k = t.filter(x => !STOP.has(x)); return k.length ? k : t; };
+function similarity(file, title) {
+  const A = norm(file), B = norm(title);
+  if (!A || !B) return 0;
+  if (A === B) return 1;
+  const ta = new Set(toks(file)), tb = new Set(toks(title));
+  let hit = 0;
+  tb.forEach(t => { if (ta.has(t)) hit++; });
+  let s = (hit / tb.size) * 0.75 + (hit / ta.size) * 0.25;
+  if (B.length >= 4 && (' ' + A + ' ').includes(' ' + B + ' ')) s = Math.max(s, 0.85);
+  return s;
+}
+function bestWork(title) {
+  let best = null, bs = 0, second = 0;
+  for (const w of works) {
+    const s = similarity(title, w.title);
+    if (s > bs) { second = bs; bs = s; best = w; } else if (s > second) second = s;
+  }
+  return { work: best, score: bs, gap: bs - second };
+}
+function linkWork(b, w) {
+  b.workId = w.id;
+  b.title = w.title;
+  b.author = w.authors.join(', ');
+}
+function autoLink(b) {
+  if (b.workId || !works.length) return false;
+  const r = bestWork(b.title);
+  if (r.work && r.score >= 0.7 && r.gap >= 0.04) { linkWork(b, r.work); return true; }
+  return false;
+}
+async function autoLinkAll(force) {
+  let n = 0;
+  for (const b of books) {
+    if (b.workId || (b.linkTried && !force)) continue;
+    b.linkTried = true;
+    if (autoLink(b)) n++;
+    await dbPut('books', b);
+  }
+  return n;
+}
+async function loadWorks() {
+  works = []; jsonPhotos = {}; worksMeta = '';
+  try {
+    const r = await fetch('books.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    works = (d.works || []).filter(w => w && w.id && w.title).map(w => ({
+      id: String(w.id), title: String(w.title), authors: Array.isArray(w.authors) ? w.authors.map(String) : [],
+      format: w.format || '', date: w.date || '', url: /^https?:\/\//i.test(w.url || '') ? w.url : '',
+      cover: w.cover || '', authorPhoto: w.authorPhoto || ''
+    }));
+    works.forEach(w => { const a = w.authors[0]; if (a && w.authorPhoto && !jsonPhotos[a]) jsonPhotos[a] = w.authorPhoto; });
+    if (d.generated) worksMeta = 'generated ' + String(d.generated).slice(0, 10);
+  } catch (e) { works = []; }
+}
+const workOf = b => (b && b.workId) ? works.find(w => w.id === b.workId) : null;
+const authorKey = b => ((b && b.author) || '').split(/\s*[,;]\s*/)[0].trim();
+const initials = n => { const p = (n || '').split(/\s+/).filter(Boolean); return p.length ? ((p[0][0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() : '?'; };
+function coverOf(b) {
+  const w = workOf(b);
+  const mode = b.coverSrc || 'auto';
+  if (mode === 'custom' && b.coverCustom) return b.coverCustom;
+  if (mode === 'page') return b.cover;
+  return (w && w.cover) || b.cover;
+}
+const photoOf = name => name ? (authorPhotos[name] || jsonPhotos[name] || null) : null;
+function imgEl(src, fallback) {
+  const i = el('img', { src, alt: '', referrerpolicy: 'no-referrer' });
+  i.addEventListener('error', () => { const f = fallback && fallback(); if (f) i.replaceWith(f); else i.remove(); });
+  return i;
+}
+const initialsEl = name => el('div', { class: 'initials' }, el('span', { text: initials(name) }));
+
 /* ---------- library ---------- */
 function showView(v) {
   $('#library').hidden = v !== 'library';
@@ -320,13 +462,31 @@ function renderChips() {
   [['today', fmtDur(t.sec)], ['pages today', t.pages], ['total', fmtDur(total)]]
     .forEach(([k, v]) => box.append(el('span', { class: 'chip' }, k, el('b', { text: String(v) }))));
 }
+function matches(b, q) {
+  if (!q) return true;
+  const w = workOf(b);
+  return [b.title, b.author, w && w.format].some(x => x && String(x).toLowerCase().includes(q));
+}
 function renderLibrary() {
   const q = $('#filter').value.trim().toLowerCase();
   const grid = $('#grid');
   grid.replaceChildren();
-  const list = books.filter(b => b.title.toLowerCase().includes(q))
+  const list = books.filter(b => matches(b, q))
     .sort((a, b) => (b.lastRead || b.added) - (a.lastRead || a.added));
-  list.forEach(b => grid.append(card(b)));
+  if (settings.group) {
+    grid.className = 'groups';
+    const map = new Map();
+    list.forEach(b => { const k = authorKey(b) || 'unknown author'; if (!map.has(k)) map.set(k, []); map.get(k).push(b); });
+    [...map.keys()].sort((a, b) => ((a === 'unknown author') - (b === 'unknown author')) || a.localeCompare(b)).forEach(k => {
+      grid.append(el('div', { class: 'ghead', text: k }));
+      const g = el('div', { class: 'grid' });
+      map.get(k).forEach(b => g.append(card(b)));
+      grid.append(g);
+    });
+  } else {
+    grid.className = 'grid';
+    list.forEach(b => grid.append(card(b)));
+  }
   $('#empty').hidden = books.length > 0;
   renderChips();
   if (navigator.storage && navigator.storage.estimate) {
@@ -367,13 +527,24 @@ function card(b) {
     books = books.filter(x => x.id !== b.id);
     renderLibrary();
   });
-  const cover = el('div', { class: 'cover' }, b.cover ? el('img', { src: b.cover, alt: '' }) : null);
+  const edit = el('button', { class: 'edit', text: 'edit', title: 'Edit title, cover and author' });
+  edit.addEventListener('click', e => { e.stopPropagation(); openEdit(b); });
+  const w = workOf(b);
+  let cover;
+  if (settings.view === 'author') {
+    const nm = authorKey(b), ph = photoOf(nm);
+    cover = el('div', { class: 'cover' }, ph ? imgEl(ph, () => initialsEl(nm)) : initialsEl(nm));
+  } else {
+    const src = coverOf(b);
+    cover = el('div', { class: 'cover' }, src ? imgEl(src, () => b.cover ? el('img', { src: b.cover, alt: '' }) : null) : null);
+  }
+  const sub = [b.author, w && w.format].filter(Boolean).join(' · ');
   const bar = el('div', { class: 'pbar' }, el('i'));
   bar.firstChild.style.width = pct + '%';
   const c = el('div', { class: 'card' + (done ? ' done' : '') }, cover,
-    el('div', { class: 'cinfo' }, t, bar,
+    el('div', { class: 'cinfo' }, t, sub ? el('div', { class: 'cauthor', text: sub }) : null, bar,
       el('div', { class: 'cmeta', text: done ? 'Finished · ' + b.pages + ' pages' : 'Page ' + b.page + ' / ' + b.pages + ' (' + pct + '%)' + remain })),
-    del);
+    edit, del);
   c.addEventListener('click', () => openBook(b));
   return c;
 }
@@ -398,10 +569,14 @@ async function addFiles(files) {
       const cover = await makeCover(doc);
       const id = uid();
       const b = { id, title: cleanTitle(f.name), fileName: f.name, size: f.size, pages: doc.numPages, page: 1, maxPage: 1, zoom: 1, pos: null,
-        cover, added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
+        cover, author: '', workId: null, coverSrc: 'auto', coverCustom: null, linkTried: false,
+        added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
+      b.linkTried = true;
+      autoLink(b);
       await dbPut('files', buf, id);
       await dbPut('books', b);
       books.push(b);
+      if (b.workId) toast('Linked to "' + b.title + '"');
       doc.destroy();
       renderLibrary();
     } catch (e) { toast('Could not open ' + f.name); }
@@ -626,6 +801,9 @@ async function openBook(b) {
   showView('reader');
   $('#rtitle').textContent = b.title;
   $('#rtitle').title = b.title;
+  const wk = workOf(b), nl = $('#notionLink');
+  nl.hidden = !(wk && wk.url);
+  if (wk && wk.url) nl.href = wk.url;
   tops = []; hts = [];
   pagesEl.className = theme;
   pagesEl.style.paddingBottom = '';
@@ -773,12 +951,156 @@ function openSide(tab) {
   if (tab === 'search') { $('#q').focus(); $('#q').select(); } else $('#bmNote').focus();
 }
 
+/* ---------- edit dialog ---------- */
+let ed = null, imgTarget = 'cover';
+const keyOf = s => (s || '').split(/\s*[,;]\s*/)[0].trim();
+function edWork() { return ed && ed.workId ? works.find(w => w.id === ed.workId) : null; }
+function edCover() {
+  const w = edWork();
+  if (ed.coverSrc === 'custom' && ed.coverCustom) return ed.coverCustom;
+  if (ed.coverSrc === 'page') return ed.b.cover;
+  return (w && w.cover) || ed.b.cover;
+}
+function edPhoto() {
+  const k = keyOf($('#eAuthor').value);
+  if (ed.photo === null) return jsonPhotos[k] || null;
+  if (typeof ed.photo === 'string') return ed.photo;
+  return photoOf(k);
+}
+function refreshEdit() {
+  const w = edWork();
+  $('#eWork').textContent = w
+    ? w.title + (w.authors.length ? ' — ' + w.authors.join(', ') : '') + (w.format ? ' (' + w.format + ')' : '')
+    : (works.length ? 'not linked' : 'not linked (books.json not found)');
+  const o = $('#eOpen');
+  o.hidden = !(w && w.url);
+  if (w && w.url) o.href = w.url;
+  $('#eUnlink').hidden = !w;
+  const cv = edCover(), pc = $('#ePrevCover');
+  pc.replaceChildren();
+  if (cv) pc.append(imgEl(cv, () => ed.b.cover ? el('img', { src: ed.b.cover, alt: '' }) : null));
+  const nm = keyOf($('#eAuthor').value);
+  $('#eAuthName').textContent = nm ? '(' + nm + ')' : '';
+  const ph = edPhoto(), pp = $('#ePrevPhoto');
+  pp.replaceChildren();
+  pp.append(ph ? imgEl(ph, () => initialsEl(nm)) : initialsEl(nm));
+  $('#eCoverAuto').classList.toggle('on', ed.coverSrc === 'auto' || (ed.coverSrc === 'custom' && !ed.coverCustom));
+  $('#eCoverPage').classList.toggle('on', ed.coverSrc === 'page');
+}
+function openEdit(b) {
+  ed = { b, workId: b.workId || null, coverSrc: b.coverSrc || 'auto', coverCustom: b.coverCustom || null, photo: undefined };
+  $('#eTitle').value = b.title;
+  $('#eAuthor').value = b.author || '';
+  $('#eCoverUrl').value = ''; $('#ePhotoUrl').value = '';
+  $('#pick').hidden = true;
+  const names = new Set();
+  works.forEach(w => w.authors.forEach(a => names.add(a)));
+  books.forEach(x => { if (x.author) x.author.split(/\s*[,;]\s*/).forEach(a => a && names.add(a)); });
+  $('#authorList').replaceChildren(...[...names].sort().map(n => el('option', { value: n })));
+  refreshEdit();
+  $('#edit').hidden = false;
+  $('#eTitle').focus();
+}
+function renderPick() {
+  const q = norm($('#pickQ').value);
+  const box = $('#pickList');
+  box.replaceChildren();
+  let list = works.filter(w => !q || norm(w.title + ' ' + w.authors.join(' ')).includes(q));
+  if (!q) { const base = $('#eTitle').value; list = list.slice().sort((a, b) => similarity(base, b.title) - similarity(base, a.title)); }
+  list = list.slice(0, 40);
+  if (!list.length) box.append(el('div', { class: 'muted', text: works.length ? 'No matches.' : 'No works loaded. Upload books.json next to this page.' }));
+  list.forEach(w => {
+    const it = el('div', { class: 'item' }, el('span', { text: w.title }), el('span', { class: 'muted', text: w.authors.join(', ') }));
+    it.addEventListener('click', () => {
+      ed.workId = w.id;
+      $('#eTitle').value = w.title;
+      $('#eAuthor').value = w.authors.join(', ');
+      $('#pick').hidden = true;
+      refreshEdit();
+    });
+    box.append(it);
+  });
+}
+function readImage(file, maxW, maxH, q) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const r = Math.min(1, maxW / im.naturalWidth, maxH / im.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * r));
+      c.height = Math.max(1, Math.round(im.naturalHeight * r));
+      const x = c.getContext('2d');
+      x.fillStyle = '#1d1d1d'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q || 0.85));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    im.src = url;
+  });
+}
+async function wikiPhoto(name) {
+  for (const lang of ['en', 'es']) {
+    try {
+      const r = await fetch('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(name.replace(/ /g, '_')) + '?redirect=true');
+      if (!r.ok) continue;
+      const d = await r.json();
+      const src = d.thumbnail && d.thumbnail.source;
+      if (!src) continue;
+      try {
+        const br = await fetch(src);
+        if (br.ok) return await readImage(await br.blob(), 360, 360, 0.85);
+      } catch (e) {}
+      return src;
+    } catch (e) {}
+  }
+  return null;
+}
+async function saveEdit() {
+  if (!ed) return;
+  const b = ed.b;
+  b.title = $('#eTitle').value.trim() || b.title;
+  b.author = $('#eAuthor').value.trim();
+  b.workId = ed.workId;
+  b.coverSrc = ed.coverSrc;
+  b.coverCustom = ed.coverCustom;
+  b.linkTried = true;
+  if (ed.photo !== undefined) {
+    const k = authorKey(b);
+    if (k) {
+      if (ed.photo === null) delete authorPhotos[k]; else authorPhotos[k] = ed.photo;
+      try { await dbPut('meta', authorPhotos, 'authorPhotos'); } catch (e) { toast('Could not save the photo'); }
+    }
+  }
+  try { await dbPut('books', b); } catch (e) { toast('Could not save the changes'); }
+  $('#edit').hidden = true;
+  ed = null;
+  renderLibrary();
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  $('#viewCover').classList.toggle('on', settings.view === 'cover');
+  $('#viewAuthor').classList.toggle('on', settings.view === 'author');
+  $('#groupOff').classList.toggle('on', !settings.group);
+  $('#groupOn').classList.toggle('on', !!settings.group);
+  $('#worksStatus').textContent = works.length ? works.length + ' works' + (worksMeta ? ' · ' + worksMeta : '') : 'books.json not found';
+}
+async function setSetting(k, v) {
+  settings[k] = v;
+  renderSettings();
+  renderLibrary();
+  try { await dbPut('meta', settings, 'settings'); } catch (e) {}
+}
+
 /* ---------- backup ---------- */
 function exportData() {
   return JSON.stringify({
     version: 2,
     books: books.map(b => ({ title: b.title, fileName: b.fileName, size: b.size, pages: b.pages, page: b.page, maxPage: b.maxPage,
-      zoom: b.zoom, pos: b.pos, timeRead: b.timeRead, pagesRead: b.pagesRead, bookmarks: b.bookmarks })),
+      zoom: b.zoom, pos: b.pos, timeRead: b.timeRead, pagesRead: b.pagesRead, bookmarks: b.bookmarks,
+      author: b.author, workId: b.workId, coverSrc: b.coverSrc === 'custom' ? 'auto' : b.coverSrc })),
     stats
   });
 }
@@ -789,7 +1111,8 @@ async function importData(txt) {
     const b = books.find(k => k.fileName === x.fileName && k.size === x.size);
     if (!b) continue;
     Object.assign(b, { title: x.title || b.title, page: x.page, maxPage: x.maxPage || x.page, zoom: x.zoom, pos: x.pos || null,
-      timeRead: x.timeRead, pagesRead: x.pagesRead, bookmarks: x.bookmarks || [] });
+      timeRead: x.timeRead, pagesRead: x.pagesRead, bookmarks: x.bookmarks || [],
+      author: x.author || '', workId: x.workId || null, coverSrc: x.coverSrc || 'auto', linkTried: true });
     await dbPut('books', b);
     n++;
   }
@@ -823,6 +1146,79 @@ $('#bkCopy').addEventListener('click', async () => {
 $('#bkImport').addEventListener('click', async () => {
   try { const n = await importData($('#bkText').value); toast('Progress restored for ' + n + (n === 1 ? ' book' : ' books')); }
   catch (e) { toast('That text is not a valid backup'); }
+});
+
+$('#settingsBtn').addEventListener('click', () => { renderSettings(); $('#settings').hidden = false; });
+$('#setClose').addEventListener('click', () => { $('#settings').hidden = true; });
+$('#viewCover').addEventListener('click', () => setSetting('view', 'cover'));
+$('#viewAuthor').addEventListener('click', () => setSetting('view', 'author'));
+$('#groupOff').addEventListener('click', () => setSetting('group', false));
+$('#groupOn').addEventListener('click', () => setSetting('group', true));
+$('#worksReload').addEventListener('click', async () => {
+  await loadWorks();
+  const n = await autoLinkAll(false);
+  renderSettings(); renderLibrary();
+  toast(works.length ? works.length + ' works loaded' + (n ? ', ' + n + ' newly linked' : '') : 'books.json not found next to this page');
+});
+$('#relinkBtn').addEventListener('click', async () => {
+  const n = await autoLinkAll(true);
+  renderLibrary();
+  toast(n ? n + (n === 1 ? ' book linked' : ' books linked') : 'No new matches found');
+});
+
+$('#eAuthor').addEventListener('input', () => { if (ed) refreshEdit(); });
+$('#eWorkBtn').addEventListener('click', () => {
+  const p = $('#pick');
+  p.hidden = !p.hidden;
+  if (!p.hidden) { $('#pickQ').value = ''; renderPick(); $('#pickQ').focus(); }
+});
+$('#pickQ').addEventListener('input', renderPick);
+$('#eUnlink').addEventListener('click', () => { ed.workId = null; refreshEdit(); });
+$('#eCoverUp').addEventListener('click', () => { imgTarget = 'cover'; $('#imgIn').click(); });
+$('#eCoverAuto').addEventListener('click', () => { ed.coverSrc = 'auto'; refreshEdit(); });
+$('#eCoverPage').addEventListener('click', () => { ed.coverSrc = 'page'; refreshEdit(); });
+$('#ePhotoUp').addEventListener('click', () => { imgTarget = 'photo'; $('#imgIn').click(); });
+$('#ePhotoReset').addEventListener('click', () => { ed.photo = null; refreshEdit(); });
+$('#ePhotoWiki').addEventListener('click', async () => {
+  const nm = keyOf($('#eAuthor').value);
+  if (!nm) { toast('Set an author first'); return; }
+  toast('Searching Wikipedia...');
+  const p = await wikiPhoto(nm);
+  if (!ed) return;
+  if (!p) { toast('No photo found for ' + nm); return; }
+  ed.photo = p;
+  refreshEdit();
+  toast('Photo found, check the preview');
+});
+$('#imgIn').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f || !ed) return;
+  try {
+    if (imgTarget === 'cover') { ed.coverCustom = await readImage(f, 420, 600, 0.85); ed.coverSrc = 'custom'; }
+    else ed.photo = await readImage(f, 360, 360, 0.85);
+    refreshEdit();
+  } catch (err) { toast('Could not read that image'); }
+});
+function urlField(sel, apply) {
+  $(sel).addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const v = e.target.value.trim();
+    if (!/^https?:\/\//i.test(v)) { toast('Paste a full image URL (https://...)'); return; }
+    apply(v);
+    e.target.value = '';
+    refreshEdit();
+  });
+}
+urlField('#eCoverUrl', v => { ed.coverCustom = v; ed.coverSrc = 'custom'; });
+urlField('#ePhotoUrl', v => { ed.photo = v; });
+$('#eSave').addEventListener('click', saveEdit);
+$('#eCancel').addEventListener('click', () => { $('#edit').hidden = true; ed = null; });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#edit').hidden) { $('#edit').hidden = true; ed = null; }
+  $('#settings').hidden = true;
+  $('#backup').hidden = true;
 });
 
 $('#backBtn').addEventListener('click', closeBook);
@@ -892,9 +1288,18 @@ document.addEventListener('keydown', e => {
     books = await dbAll('books');
     const s = await dbGet('meta', 'stats');
     if (s && s.days) stats = s;
+    const st = await dbGet('meta', 'settings');
+    if (st) settings = Object.assign(settings, st);
+    const ap = await dbGet('meta', 'authorPhotos');
+    if (ap) authorPhotos = ap;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   } catch (e) { toast('Could not access browser storage'); }
   if (!hasPdf) toast('Could not load PDF.js (offline?)');
+  await loadWorks();
+  try {
+    const n = await autoLinkAll(false);
+    if (n) toast('Linked ' + n + (n === 1 ? ' book' : ' books') + ' to your Books database');
+  } catch (e) {}
   showView('library');
   renderLibrary();
 })();

@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#191919; --card:#252525; --card2:#2e2e2e; --card3:#383838;
+  --text:#e8e6e3; --muted:#8d8d8d; --accent:#a8a8a8; --accent-hi:#ececec; --accent-lo:#3a3a3a;
+  --r-card:14px; --r-btn:999px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;scrollbar-color:#3a3a3a transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.5 var(--font)}
+body{padding:0 0 4px}
+button,input{font:inherit;color:inherit}
+button{background:var(--card2);border:0;border-radius:var(--r-btn);padding:5px 12px;cursor:pointer;white-space:nowrap;text-transform:lowercase;font-weight:500}
+button:hover{background:var(--card3)}
+button.primary{background:var(--accent-hi);color:#191919}
+button.primary:hover{background:#fff}
+input{background:var(--card2);border:0;border-radius:var(--r-btn);padding:6px 14px;outline:none;min-width:0}
+input:focus{background:var(--card3)}
+::placeholder{color:#707070}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{background:var(--card);border-radius:var(--r-card);padding:14px 16px 12px}
+.sec+.sec{border-top:1px solid #303030;margin-top:12px;padding-top:12px}
+h2{margin:0 0 8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+h2 .n{color:var(--muted);font-weight:500}
+h2 .sp{flex:1}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.chip{background:var(--card2);border-radius:999px;padding:3px 11px;color:var(--muted);text-transform:lowercase;white-space:nowrap;display:flex;justify-content:space-between;gap:8px}
+.chip b{color:var(--text);font-weight:500;text-transform:none}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:84px}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.day .m{font-size:10px;color:var(--muted);height:12px;line-height:12px;white-space:nowrap}
+.day .bar{width:100%;max-width:28px;background:var(--accent-lo);border-radius:6px 6px 3px 3px;min-height:3px}
+.day.has .bar{background:var(--accent)}
+.day.today .bar{background:var(--accent-hi)}
+.day .l{font-size:10px;color:var(--muted);text-transform:lowercase}
+.day.today .l{color:var(--text)}
+/* wheel */
+.wheelbox{position:relative}
+.wheel{height:330px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.slot{height:88px;scroll-snap-align:center;display:flex;align-items:center;cursor:pointer}
+.slot .in{display:flex;align-items:center;gap:12px;width:100%;transform-origin:left center;will-change:transform,opacity;width:89%;padding:0 4px}
+.thumb{width:36px;height:52px;border-radius:5px;background:var(--card2);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;font-weight:600}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.info{flex:1;min-width:0}
+.t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab{display:inline-block;font-size:10px;line-height:1;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted);text-transform:lowercase;margin-bottom:3px}
+.lab.cur{background:var(--accent-hi);color:#191919}
+.prog{height:4px;border-radius:4px;background:var(--accent-lo);margin:4px 0 2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.prog.done i{background:var(--accent-hi)}
+.empty{color:var(--muted);font-size:12px;padding:4px 0}
+.mid{position:absolute;left:0;right:0;top:50%;height:0;pointer-events:none}
+.hint{color:var(--muted);font-size:11px;margin-top:6px}
+/* plan editor */
+.item{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:10px;position:relative}
+.item:hover{background:var(--card2)}
+.item.over-top::before,.item.over-bot::after{content:"";position:absolute;left:4px;right:4px;height:2px;background:var(--accent-hi);border-radius:2px}
+.item.over-top::before{top:-1px}.item.over-bot::after{bottom:-1px}
+.item.dragging{opacity:.35}
+.grip{width:16px;height:16px;color:#5a5a5a;cursor:grab;flex:none}
+.item:hover .grip{color:var(--muted)}
+.idx{width:16px;text-align:right;color:var(--muted);font-size:11px;flex:none}
+.x{width:22px;height:22px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--muted);opacity:0;flex:none}
+.item:hover .x,.x:focus-visible{opacity:1}
+.x:hover{background:var(--card3);color:#fff}
+.x svg{width:12px;height:12px}
+.plist{max-height:300px;overflow-y:auto}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1}
+.msg{color:var(--muted);font-size:11px;margin-top:6px}
+.iconbtn{width:26px;height:26px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.iconbtn svg{width:14px;height:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sec" id="habit">
+    <h2>Reading habit</h2>
+    <div class="chips" id="chips"></div>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="sec" id="wheelSec">
+    <h2>Reads <span class="sp"></span><button class="iconbtn" id="editBtn" type="button" title="Edit up next" aria-label="Edit up next"><svg viewBox="0 0 16 16"><path d="M2 14l1-3.5L11.5 2 14 4.5 5.5 13z"/><path d="M10 3.5l2.5 2.5"/></svg></button></h2>
+    <div class="wheelbox"><div class="wheel" id="wheel"></div></div>
+  </div>
+  <div class="sec" id="planSec" hidden>
+    <h2>Up next <span class="n" id="planCount"></span><span class="sp"></span><button id="doneBtn" type="button">done</button></h2>
+    <div class="plist" id="planList"></div>
+    <form class="add" id="addForm" autocomplete="off">
+      <input id="addIn" type="text" placeholder="Add a book to read next" list="sugg">
+      <datalist id="sugg"></datalist>
+      <button class="primary" type="submit">add</button>
+    </form>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const COLLAPSED = 5;
+const state = { works: [], books: [], stats: {}, plan: { items: [], seen: {} }, expanded: false, ready: false };
+
+/* ---------- helpers ---------- */
+const stop = new Set(['the','a','an','of','and','to','in','on','for','el','la','los','las','de','del','y','un','una','pdf','epub','by']);
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const key = s => norm(s).split(' ').filter(w => w && !stop.has(w)).join(' ');
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fmtTime = sec => {
+  sec = Math.round(sec || 0);
+  if (sec < 60) return sec ? '<1m' : '0m';
+  const m = Math.round(sec / 60);
+  return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+};
+const ago = ts => {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 90) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + 'm ago';
+  if (s < 86400) return Math.round(s / 3600) + 'h ago';
+  const d = Math.round(s / 86400);
+  if (d === 1) return 'yesterday';
+  if (d < 30) return d + ' days ago';
+  const mo = Math.round(d / 30);
+  return mo < 12 ? mo + (mo === 1 ? ' month ago' : ' months ago') : Math.round(d / 365) + 'y ago';
+};
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const initials = t => (t || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const workById = id => state.works.find(w => w.id === id);
+const sub = (...p) => p.filter(Boolean).join(' · ');
+
+/* ---------- own storage (plan) ---------- */
+function openOwn() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('reads-widget', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function loadPlan() {
+  try {
+    const db = await openOwn();
+    const v = await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get('plan'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
+    db.close();
+    if (v && Array.isArray(v.items)) state.plan = { items: v.items, seen: v.seen || {} };
+  } catch (e) { /* storage unavailable: work in memory */ }
+}
+async function savePlan() {
+  try {
+    const db = await openOwn();
+    await new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(JSON.parse(JSON.stringify(state.plan)), 'plan'); tx.oncomplete = tx.onerror = tx.onabort = () => res(); });
+    db.close();
+  } catch (e) {}
+}
+
+/* ---------- reader storage (read only, never created from here) ---------- */
+function readReader() {
+  return new Promise(res => {
+    let req;
+    try { req = indexedDB.open('lector-pdf'); } catch (e) { return res(null); }
+    req.onupgradeneeded = () => { try { req.transaction.abort(); } catch (e) {} };
+    req.onerror = () => res(null);
+    req.onblocked = () => res(null);
+    req.onsuccess = () => {
+      const db = req.result;
+      const names = db.objectStoreNames;
+      if (!names.contains('books') || !names.contains('meta')) { db.close(); return res(null); }
+      const out = { books: [], stats: {} };
+      try {
+        const tx = db.transaction(['books', 'meta'], 'readonly');
+        tx.objectStore('books').getAll().onsuccess = e => { out.books = e.target.result || []; };
+        tx.objectStore('meta').get('stats').onsuccess = e => { out.stats = (e.target.result && e.target.result.value && e.target.result.value.days) || (e.target.result && e.target.result.days) || {}; };
+        tx.oncomplete = () => { db.close(); res(out); };
+        tx.onerror = tx.onabort = () => { db.close(); res(null); };
+      } catch (e) { db.close(); res(null); }
+    };
+  });
+}
+
+async function loadWorks() {
+  try {
+    const r = await fetch('reads.json', { cache: 'no-cache' });
+    const j = await r.json();
+    state.works = (j.works || []).map(w => Object.assign({}, w));
+  } catch (e) { state.works = []; }
+}
+
+/* ---------- plan sync with reads.json ---------- */
+function syncPlan() {
+  const p = state.plan;
+  let changed = false;
+  for (const w of state.works) {
+    const prev = p.seen[w.id];
+    const planned = w.status === 'Plan to read';
+    if (planned && prev === undefined) {
+      if (!p.items.some(i => i.workId === w.id)) p.items.push({ id: 'w' + w.id, title: w.title, author: (w.authors || []).join(', '), format: w.format || '', workId: w.id });
+      changed = true;
+    } else if (!planned && prev === 'Plan to read') {
+      const n = p.items.length;
+      p.items = p.items.filter(i => i.workId !== w.id);
+      if (n !== p.items.length) changed = true;
+    }
+    if (prev !== w.status) { p.seen[w.id] = w.status; changed = true; }
+    const it = p.items.find(i => i.workId === w.id);
+    if (it) {
+      const a = (w.authors || []).join(', ');
+      if (it.title !== w.title || it.author !== a || it.format !== (w.format || '')) { it.title = w.title; it.author = a; it.format = w.format || ''; changed = true; }
+    }
+  }
+  if (changed) savePlan();
+}
+
+/* ---------- matching plan items to reader library ---------- */
+function bookFor(item) {
+  if (item.workId) { const b = state.books.find(b => b.workId === item.workId); if (b) return b; }
+  const k = key(item.title);
+  return k ? state.books.find(b => key(b.title) === k) : null;
+}
+const pct = b => b.pages ? Math.min(100, Math.round(((b.maxPage || b.page || 1) / b.pages) * 100)) : 0;
+const finished = b => b.pages && (b.maxPage || b.page || 0) >= b.pages;
+
+/* ---------- render ---------- */
+function coverOf(b) {
+  const w = b.workId ? workById(b.workId) : null;
+  if (b.coverSrc === 'custom' && b.coverCustom) return b.coverCustom;
+  if (b.coverSrc === 'page') return b.cover || '';
+  return (w && w.cover) || b.cover || '';
+}
+function renderHabit() {
+  const days = state.stats || {};
+  const now = new Date();
+  const list = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); const k = dkey(d); list.push({ d, k, sec: (days[k] && days[k].sec) || 0, pages: (days[k] && days[k].pages) || 0 }); }
+  const total = Object.values(days).reduce((a, v) => a + (v.sec || 0), 0);
+  const week = list.reduce((a, v) => a + v.sec, 0);
+  const wp = list.reduce((a, v) => a + v.pages, 0);
+  const chips = $('chips'); chips.textContent = '';
+  [['today', fmtTime(list[6].sec)], ['last 7 days', fmtTime(week)], ['pages · 7 days', String(wp)], ['total', fmtTime(total)]].forEach(([l, v]) => {
+    const c = el('span', 'chip', l); c.appendChild(el('b', null, v)); chips.appendChild(c);
+  });
+  const max = Math.max(1800, ...list.map(x => x.sec));
+  const wk = $('week'); wk.textContent = '';
+  list.forEach((x, i) => {
+    const d = el('div', 'day' + (x.sec ? ' has' : '') + (i === 6 ? ' today' : ''));
+    d.title = x.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }) + ': ' + fmtTime(x.sec) + ', ' + x.pages + ' pages';
+    d.appendChild(el('div', 'm', x.sec ? fmtTime(x.sec).replace(' ', '') : ''));
+    const bar = el('div', 'bar'); bar.style.height = Math.max(3, Math.round((x.sec / max) * 56)) + 'px'; d.appendChild(bar);
+    d.appendChild(el('div', 'l', x.d.toLocaleDateString('en-GB', { weekday: 'short' })));
+    wk.appendChild(d);
+  });
+}
+function thumbFor(src, title) {
+  const th = el('div', 'thumb');
+  if (src) { const im = new Image(); im.src = src; im.alt = ''; im.onerror = () => { im.remove(); th.textContent = initials(title); }; th.appendChild(im); } else th.textContent = initials(title);
+  return th;
+}
+/* wheel entries: completed (oldest -> newest), current, planned */
+function buildWheel() {
+  const out = [];
+  const done = state.works.filter(w => w.status === 'Completed' && w.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(-5);
+  done.forEach((w, i) => out.push({ kind: i === done.length - 1 ? 'last' : 'past', title: w.title, sub: sub((w.authors || []).join(', '), w.format), cover: w.cover, extra: w.date ? w.date.slice(0, 4) === String(new Date().getFullYear()) ? new Date(w.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : w.date.slice(0, 4) : '' }));
+  const cand = state.books.filter(b => b.lastRead > 0 && !finished(b)).sort((a, b) => b.lastRead - a.lastRead)[0];
+  let curWork = null;
+  if (cand) {
+    curWork = cand.workId ? workById(cand.workId) : null;
+    out.push({ kind: 'cur', title: cand.title || cand.fileName, sub: sub(cand.author || (curWork && (curWork.authors || []).join(', ')), curWork && curWork.format), cover: coverOf(cand), pct: pct(cand), extra: 'p. ' + (cand.page || 1) + ' / ' + (cand.pages || '?') + ' · ' + ago(cand.lastRead) });
+  }
+  let n = 0;
+  state.plan.items.forEach(it => {
+    if (cand && (it.workId && it.workId === cand.workId || key(it.title) === key(cand.title))) return;
+    const w = it.workId ? workById(it.workId) : null;
+    const b = bookFor(it);
+    out.push({ kind: n === 0 ? 'next' : 'later', title: it.title, sub: sub(it.author, it.format), cover: (w && w.cover) || (b && coverOf(b)) || '', extra: b ? (finished(b) ? 'finished in reader' : 'pdf in library') : '' });
+    n++;
+  });
+  return out;
+}
+const LABELS = { last: 'last read', cur: 'reading', next: 'next', past: '', later: '' };
+let wheelFocus = null;
+function renderWheel(keepScroll) {
+  const wh = $('wheel'); const prev = wh.scrollTop;
+  wh.textContent = '';
+  const list = buildWheel(); state.wheel = list;
+  if (!list.length) { wh.appendChild(el('div', 'empty', state.readerFound ? 'Nothing here yet.' : 'Open the reader once so this widget can see your library.')); return; }
+  const H = wh.clientHeight || 330, SLOT = 88, pad = Math.max(0, (H - SLOT) / 2);
+  const top = el('div'); top.style.height = pad + 'px'; wh.appendChild(top);
+  list.forEach((e, i) => {
+    const slot = el('div', 'slot'); const inn = el('div', 'in');
+    inn.appendChild(thumbFor(e.cover, e.title));
+    const info = el('div', 'info');
+    if (LABELS[e.kind]) info.appendChild(el('span', 'lab' + (e.kind === 'cur' ? ' cur' : ''), LABELS[e.kind]));
+    info.appendChild(el('div', 't', e.title));
+    info.appendChild(el('div', 's', e.sub));
+    if (e.kind === 'cur') { const pr = el('div', 'prog'); const f = el('i'); f.style.width = e.pct + '%'; pr.appendChild(f); info.appendChild(pr); }
+    if (e.extra) info.appendChild(el('div', 's', e.extra));
+    inn.appendChild(info); slot.appendChild(inn);
+    slot.addEventListener('click', () => wh.scrollTo({ top: i * SLOT, behavior: 'smooth' }));
+    wh.appendChild(slot);
+  });
+  const bot = el('div'); bot.style.height = pad + 'px'; wh.appendChild(bot);
+  wheelFx();
+  if (keepScroll && wheelFocus !== null) wh.scrollTop = prev;
+  else { const ci = list.findIndex(e => e.kind === 'cur'); const li = ci >= 0 ? ci : Math.max(0, list.findIndex(e => e.kind === 'next') - 1); wh.scrollTop = li * SLOT; wheelFocus = li; }
+  wheelFx();
+}
+function wheelFx() {
+  const wh = $('wheel'); const H = wh.clientHeight; const c = wh.scrollTop + H / 2;
+  wh.querySelectorAll('.slot').forEach(sl => {
+    const mid = sl.offsetTop + sl.offsetHeight / 2; const d = Math.min(1.6, Math.abs(mid - c) / 88);
+    const sc = 1.1 - d * 0.2, op = Math.max(0.3, 1 - d * 0.45);
+    const inn = sl.firstChild; inn.style.transform = 'scale(' + sc.toFixed(3) + ')'; inn.style.opacity = op.toFixed(2);
+  });
+}
+$('wheel').addEventListener('scroll', () => { requestAnimationFrame(wheelFx); wheelFocus = 1; }, { passive: true });
+let drag = null;
+function renderPlan() {
+  const items = state.plan.items;
+  $('planCount').textContent = items.length ? items.length : '';
+  const box = $('planList'); box.textContent = '';
+  if (!items.length) box.appendChild(el('div', 'empty', 'Nothing planned. Add a book below.'));
+  items.forEach((it, i) => {
+    const row = el('div', 'item'); row.draggable = true; row.dataset.id = it.id;
+    const grip = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); grip.setAttribute('viewBox', '0 0 16 16'); grip.setAttribute('class', 'grip');
+    grip.innerHTML = '<circle cx="6" cy="4" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="6" cy="8" r="1"/><circle cx="10" cy="8" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/>';
+    row.appendChild(grip);
+    row.appendChild(el('span', 'idx', String(i + 1)));
+    const info = el('div', 'info'); info.appendChild(el('div', 't', it.title));
+    info.appendChild(el('div', 's', sub(it.author, it.format)));
+    row.appendChild(info);
+    const x = el('button', 'x'); x.type = 'button'; x.title = 'Remove'; x.setAttribute('aria-label', 'Remove');
+    x.innerHTML = '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+    x.onclick = () => removeItem(it.id);
+    row.appendChild(x);
+    row.addEventListener('dragstart', e => { drag = it.id; row.classList.add('dragging'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.id); } catch (_) {} });
+    row.addEventListener('dragend', () => { drag = null; row.classList.remove('dragging'); clearOver(); });
+    row.addEventListener('dragover', e => {
+      if (!drag || drag === it.id) return; e.preventDefault(); clearOver();
+      const r = row.getBoundingClientRect(); row.classList.add(e.clientY < r.top + r.height / 2 ? 'over-top' : 'over-bot');
+    });
+    row.addEventListener('drop', e => {
+      e.preventDefault(); if (!drag || drag === it.id) return;
+      const r = row.getBoundingClientRect(); moveItem(drag, it.id, e.clientY >= r.top + r.height / 2); drag = null; clearOver();
+    });
+    box.appendChild(row);
+  });
+  const dl = $('sugg'); dl.textContent = '';
+  state.works.filter(w => !items.some(i => i.workId === w.id)).forEach(w => { const o = document.createElement('option'); o.value = w.title; dl.appendChild(o); });
+}
+function clearOver() { document.querySelectorAll('.over-top,.over-bot').forEach(n => n.classList.remove('over-top', 'over-bot')); }
+function renderAll(keep) { renderHabit(); renderWheel(keep); renderPlan(); }
+
+/* ---------- plan actions ---------- */
+function moveItem(id, targetId, after) {
+  const a = state.plan.items; const from = a.findIndex(i => i.id === id); if (from < 0) return;
+  const [it] = a.splice(from, 1);
+  let to = a.findIndex(i => i.id === targetId); if (to < 0) to = a.length; if (after) to++;
+  a.splice(to, 0, it); savePlan(); renderPlan();
+}
+function removeItem(id) { state.plan.items = state.plan.items.filter(i => i.id !== id); savePlan(); renderPlan(); }
+function say(t) { $('msg').textContent = t; if (t) setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 3500); }
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('addIn').value.trim(); if (!v) return;
+  const k = key(v); const items = state.plan.items;
+  const w = state.works.find(w => key(w.title) === k);
+  if (items.some(i => (w && i.workId === w.id) || key(i.title) === k)) { say('Already in the list.'); return; }
+  items.push(w ? { id: 'w' + w.id, title: w.title, author: (w.authors || []).join(', '), format: w.format || '', workId: w.id }
+              : { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: v, author: '', format: '', workId: null });
+  $('addIn').value = ''; savePlan(); renderPlan();
+});
+function setEdit(on) { $('planSec').hidden = !on; $('wheelSec').hidden = on; if (!on) renderWheel(false); }
+$('editBtn').addEventListener('click', () => setEdit(true));
+$('doneBtn').addEventListener('click', () => setEdit(false));
+
+/* ---------- refresh ---------- */
+async function refreshReader() {
+  const r = await readReader();
+  state.readerFound = !!r;
+  state.books = r ? r.books : []; state.stats = r ? r.stats : {};
+  renderAll(state.ready);
+}
+(async () => {
+  await Promise.all([loadWorks(), loadPlan()]);
+  syncPlan();
+  await refreshReader();
+  state.ready = true;
+  setInterval(() => { if (!document.hidden) refreshReader(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshReader(); });
+})();
+})();
+</script>
+</body>
+</html>

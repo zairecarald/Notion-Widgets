@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "source": "Notion Books database",
  "works": [
   {
@@ -12,7 +12,8 @@
    "date": "2020-07-17",
    "url": "https://app.notion.com/p/40e5cfe181fd81039bd4eab5b043a41e",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8106b058fb0b7859d616",
@@ -24,7 +25,8 @@
    "date": "2020-08-09",
    "url": "https://app.notion.com/p/40e5cfe181fd8106b058fb0b7859d616",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8107b76bed9fcb915d50",
@@ -36,7 +38,8 @@
    "date": "2021-01-07",
    "url": "https://app.notion.com/p/40e5cfe181fd8107b76bed9fcb915d50",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd811c97d5ccebb75fc2a3",
@@ -48,7 +51,8 @@
    "date": "2021-03-21",
    "url": "https://app.notion.com/p/40e5cfe181fd811c97d5ccebb75fc2a3",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd811db0e2f8d151f3c5e6",
@@ -60,7 +64,8 @@
    "date": "2023-01-21",
    "url": "https://app.notion.com/p/40e5cfe181fd811db0e2f8d151f3c5e6",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8127a9d5e8c1091996ab",
@@ -72,7 +77,8 @@
    "date": "2020-11-22",
    "url": "https://app.notion.com/p/40e5cfe181fd8127a9d5e8c1091996ab",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd812db855df4ac2ad02f7",
@@ -84,7 +90,8 @@
    "date": "2021-06-06",
    "url": "https://app.notion.com/p/40e5cfe181fd812db855df4ac2ad02f7",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81439654fcdef3f8a950",
@@ -96,7 +103,8 @@
    "date": "2017-03-01",
    "url": "https://app.notion.com/p/40e5cfe181fd81439654fcdef3f8a950",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8145b76ff3aa37e45d80",
@@ -108,7 +116,8 @@
    "date": "2021-05-22",
    "url": "https://app.notion.com/p/40e5cfe181fd8145b76ff3aa37e45d80",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd814eb516db4c6f89bb56",
@@ -120,7 +129,8 @@
    "date": "2021-01-09",
    "url": "https://app.notion.com/p/40e5cfe181fd814eb516db4c6f89bb56",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd815bbc0cf907399f453f",
@@ -132,7 +142,8 @@
    "date": "2016-11-01",
    "url": "https://app.notion.com/p/40e5cfe181fd815bbc0cf907399f453f",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8166a8beccb3cfe4fe54",
@@ -144,7 +155,8 @@
    "date": "2021-11-15",
    "url": "https://app.notion.com/p/40e5cfe181fd8166a8beccb3cfe4fe54",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8172a12ef73bd97556c1",
@@ -156,7 +168,8 @@
    "date": "2021-01-23",
    "url": "https://app.notion.com/p/40e5cfe181fd8172a12ef73bd97556c1",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81808465f9e0fc74b4ba",
@@ -168,7 +181,8 @@
    "date": "2022-03-20",
    "url": "https://app.notion.com/p/40e5cfe181fd81808465f9e0fc74b4ba",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd8185a8c8d6258ff53873",
@@ -180,7 +194,8 @@
    "date": "2020-11-30",
    "url": "https://app.notion.com/p/40e5cfe181fd8185a8c8d6258ff53873",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd818c872cd7b27c77f3ea",
@@ -192,7 +207,8 @@
    "date": "2021-01-11",
    "url": "https://app.notion.com/p/40e5cfe181fd818c872cd7b27c77f3ea",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81988eebe973930cb310",
@@ -204,7 +220,8 @@
    "date": "2021-09-07",
    "url": "https://app.notion.com/p/40e5cfe181fd81988eebe973930cb310",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81b2a7b4cb4e72018e8a",
@@ -216,7 +233,8 @@
    "date": "2022-07-24",
    "url": "https://app.notion.com/p/40e5cfe181fd81b2a7b4cb4e72018e8a",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81c7abb0f29bf0eaefe1",
@@ -228,7 +246,8 @@
    "date": "2020-12-13",
    "url": "https://app.notion.com/p/40e5cfe181fd81c7abb0f29bf0eaefe1",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81cf94e3c2157a2356f9",
@@ -240,7 +259,8 @@
    "date": "2020-06-30",
    "url": "https://app.notion.com/p/40e5cfe181fd81cf94e3c2157a2356f9",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81da909bf43e6987f8db",
@@ -252,7 +272,8 @@
    "date": "2021-11-08",
    "url": "https://app.notion.com/p/40e5cfe181fd81da909bf43e6987f8db",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81e69cf1c4f8b1e830a7",
@@ -264,7 +285,8 @@
    "date": "2020-08-30",
    "url": "https://app.notion.com/p/40e5cfe181fd81e69cf1c4f8b1e830a7",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40e5cfe181fd81e8ac5cd9aa71520706",
@@ -276,7 +298,8 @@
    "date": "2021-01-10",
    "url": "https://app.notion.com/p/40e5cfe181fd81e8ac5cd9aa71520706",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80e88a54e1dc8f7a238d",
@@ -288,7 +311,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80e88a54e1dc8f7a238d",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80d8b9f3cfdf4101568c",
@@ -300,7 +324,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80d8b9f3cfdf4101568c",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80678ef7ece9f5fb4c5b",
@@ -312,7 +337,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80678ef7ece9f5fb4c5b",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80139c7be3bc5bc22fec",
@@ -324,7 +350,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80139c7be3bc5bc22fec",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80f9ad0fc098af13854d",
@@ -336,7 +363,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80f9ad0fc098af13854d",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80718ac8c093a6e02c24",
@@ -348,7 +376,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80718ac8c093a6e02c24",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd8069b410d89562664010",
@@ -360,7 +389,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd8069b410d89562664010",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80fea19df596dd037c2a",
@@ -372,7 +402,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80fea19df596dd037c2a",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd803d89ddc2ddd9794174",
@@ -384,7 +415,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd803d89ddc2ddd9794174",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd8050b041f14ed9eece77",
@@ -396,7 +428,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd8050b041f14ed9eece77",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd806ebcb7ec521b0bcca0",
@@ -408,7 +441,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd806ebcb7ec521b0bcca0",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd8069a4a0f4318dd49444",
@@ -420,7 +454,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd8069a4a0f4318dd49444",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd807ab069e556cde652a3",
@@ -432,7 +467,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd807ab069e556cde652a3",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd805e8152c3aba13370f1",
@@ -444,7 +480,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd805e8152c3aba13370f1",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd804c928ee75f53c565cf",
@@ -457,7 +494,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd804c928ee75f53c565cf",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80c7b478e947cc816d42",
@@ -470,7 +508,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80c7b478e947cc816d42",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd8094a853fc712d601f88",
@@ -482,7 +521,8 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd8094a853fc712d601f88",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "40f5cfe181fd80508200d87fd9e6566a",
@@ -495,7 +535,164 @@
    "date": "",
    "url": "https://app.notion.com/p/40f5cfe181fd80508200d87fd9e6566a",
    "cover": "",
-   "authorPhoto": ""
+   "authorPhoto": "",
+   "status": "Completed"
+  },
+  {
+   "id": "4335cfe181fd8197b971c1465fe99aac",
+   "title": "Invisible Women",
+   "authors": [
+    "Caroline Criado Pérez"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd8197b971c1465fe99aac",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81f8ae6bd2e16937bd1b",
+   "title": "Amerika",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81f8ae6bd2e16937bd1b",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81469327fdfc303a9465",
+   "title": "Dracula",
+   "authors": [
+    "Bram Stoker"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81469327fdfc303a9465",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd815f9174fe5dbc6fd9bb",
+   "title": "The Physician",
+   "authors": [
+    "Noah Gordon"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd815f9174fe5dbc6fd9bb",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81f8aa12e469484bb449",
+   "title": "The Winds of Winter",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81f8aa12e469484bb449",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd812396d4cf5e621fe1ee",
+   "title": "A Knight of the Seven Kingdoms",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novella",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd812396d4cf5e621fe1ee",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81f78b6ae88ffa80afbb",
+   "title": "The Ballad of Songbirds and Snakes",
+   "authors": [
+    "Suzanne Collins"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81f78b6ae88ffa80afbb",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81efa37cd79704f53816",
+   "title": "1984",
+   "authors": [
+    "George Orwell"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81efa37cd79704f53816",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81a0acc0e3fa540fadf6",
+   "title": "The Art of Always Being Right",
+   "authors": [
+    "Arthur Schopenhauer"
+   ],
+   "format": "Essay",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81a0acc0e3fa540fadf6",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd8105a879c1f266d19f8d",
+   "title": "How to Be Yourself",
+   "authors": [
+    "Ellen Hendriksen"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd8105a879c1f266d19f8d",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd813a92ddfd8d4351fdd5",
+   "title": "Pues no se te nota",
+   "authors": [
+    "Bea Sanchez"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd813a92ddfd8d4351fdd5",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81d38d32db605ffe46d7",
+   "title": "Taking Off the Mask",
+   "authors": [
+    "Hannah Belcher"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81d38d32db605ffe46d7",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
   }
  ]
 }

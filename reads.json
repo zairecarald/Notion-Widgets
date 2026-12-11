@@ -1,0 +1,501 @@
+{
+ "generated": "2026-12-10",
+ "source": "Notion Books database",
+ "works": [
+  {
+   "id": "40e5cfe181fd81039bd4eab5b043a41e",
+   "title": "The Hunger Games",
+   "authors": [
+    "Suzanne Collins"
+   ],
+   "format": "Novel",
+   "date": "2020-07-17",
+   "url": "https://app.notion.com/p/40e5cfe181fd81039bd4eab5b043a41e",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8106b058fb0b7859d616",
+   "title": "Catching Fire",
+   "authors": [
+    "Suzanne Collins"
+   ],
+   "format": "Novel",
+   "date": "2020-08-09",
+   "url": "https://app.notion.com/p/40e5cfe181fd8106b058fb0b7859d616",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8107b76bed9fcb915d50",
+   "title": "Mockingjay",
+   "authors": [
+    "Suzanne Collins"
+   ],
+   "format": "Novel",
+   "date": "2021-01-07",
+   "url": "https://app.notion.com/p/40e5cfe181fd8107b76bed9fcb915d50",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd811c97d5ccebb75fc2a3",
+   "title": "A Game of Thrones",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novel",
+   "date": "2021-03-21",
+   "url": "https://app.notion.com/p/40e5cfe181fd811c97d5ccebb75fc2a3",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd811db0e2f8d151f3c5e6",
+   "title": "A Clash of Kings",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novel",
+   "date": "2023-01-21",
+   "url": "https://app.notion.com/p/40e5cfe181fd811db0e2f8d151f3c5e6",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8127a9d5e8c1091996ab",
+   "title": "A Storm of Swords",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novel",
+   "date": "2020-11-22",
+   "url": "https://app.notion.com/p/40e5cfe181fd8127a9d5e8c1091996ab",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd812db855df4ac2ad02f7",
+   "title": "A Feast for Crows",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novel",
+   "date": "2021-06-06",
+   "url": "https://app.notion.com/p/40e5cfe181fd812db855df4ac2ad02f7",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81439654fcdef3f8a950",
+   "title": "A Dance with Dragons",
+   "authors": [
+    "George R. R. Martin"
+   ],
+   "format": "Novel",
+   "date": "2017-03-01",
+   "url": "https://app.notion.com/p/40e5cfe181fd81439654fcdef3f8a950",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8145b76ff3aa37e45d80",
+   "title": "The Metamorphosis",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Novella",
+   "date": "2021-05-22",
+   "url": "https://app.notion.com/p/40e5cfe181fd8145b76ff3aa37e45d80",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd814eb516db4c6f89bb56",
+   "title": "Letters to Milena",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Non-fiction",
+   "date": "2021-01-09",
+   "url": "https://app.notion.com/p/40e5cfe181fd814eb516db4c6f89bb56",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd815bbc0cf907399f453f",
+   "title": "The Trial",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Novel",
+   "date": "2016-11-01",
+   "url": "https://app.notion.com/p/40e5cfe181fd815bbc0cf907399f453f",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8166a8beccb3cfe4fe54",
+   "title": "The Castle",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Novel",
+   "date": "2021-11-15",
+   "url": "https://app.notion.com/p/40e5cfe181fd8166a8beccb3cfe4fe54",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8172a12ef73bd97556c1",
+   "title": "A Hunger Artist",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Novella",
+   "date": "2021-01-23",
+   "url": "https://app.notion.com/p/40e5cfe181fd8172a12ef73bd97556c1",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81808465f9e0fc74b4ba",
+   "title": "Letter to His Father",
+   "authors": [
+    "Franz Kafka"
+   ],
+   "format": "Non-fiction",
+   "date": "2022-03-20",
+   "url": "https://app.notion.com/p/40e5cfe181fd81808465f9e0fc74b4ba",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd8185a8c8d6258ff53873",
+   "title": "The Stranger",
+   "authors": [
+    "Albert Camus"
+   ],
+   "format": "Novel",
+   "date": "2020-11-30",
+   "url": "https://app.notion.com/p/40e5cfe181fd8185a8c8d6258ff53873",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd818c872cd7b27c77f3ea",
+   "title": "The Myth of Sisyphus",
+   "authors": [
+    "Albert Camus"
+   ],
+   "format": "Essay",
+   "date": "2021-01-11",
+   "url": "https://app.notion.com/p/40e5cfe181fd818c872cd7b27c77f3ea",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81988eebe973930cb310",
+   "title": "No Longer Human",
+   "authors": [
+    "Osamu Dazai"
+   ],
+   "format": "Novel",
+   "date": "2021-09-07",
+   "url": "https://app.notion.com/p/40e5cfe181fd81988eebe973930cb310",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81b2a7b4cb4e72018e8a",
+   "title": "The Vegetarian",
+   "authors": [
+    "Han Kang"
+   ],
+   "format": "Novel",
+   "date": "2022-07-24",
+   "url": "https://app.notion.com/p/40e5cfe181fd81b2a7b4cb4e72018e8a",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81c7abb0f29bf0eaefe1",
+   "title": "Frankenstein",
+   "authors": [
+    "Mary Shelley"
+   ],
+   "format": "Novel",
+   "date": "2020-12-13",
+   "url": "https://app.notion.com/p/40e5cfe181fd81c7abb0f29bf0eaefe1",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81cf94e3c2157a2356f9",
+   "title": "Ciudades de humo",
+   "authors": [
+    "Joana Marcús"
+   ],
+   "format": "Novel",
+   "date": "2020-06-30",
+   "url": "https://app.notion.com/p/40e5cfe181fd81cf94e3c2157a2356f9",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81da909bf43e6987f8db",
+   "title": "Ciudades de cenizas",
+   "authors": [
+    "Joana Marcús"
+   ],
+   "format": "Novel",
+   "date": "2021-11-08",
+   "url": "https://app.notion.com/p/40e5cfe181fd81da909bf43e6987f8db",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81e69cf1c4f8b1e830a7",
+   "title": "Ciudades de fuego",
+   "authors": [
+    "Joana Marcús"
+   ],
+   "format": "Novel",
+   "date": "2020-08-30",
+   "url": "https://app.notion.com/p/40e5cfe181fd81e69cf1c4f8b1e830a7",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40e5cfe181fd81e8ac5cd9aa71520706",
+   "title": "Tales of E. A. Poe",
+   "authors": [
+    "Edgar Allan Poe"
+   ],
+   "format": "Novel",
+   "date": "2021-01-10",
+   "url": "https://app.notion.com/p/40e5cfe181fd81e8ac5cd9aa71520706",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80e88a54e1dc8f7a238d",
+   "title": "La tregua",
+   "authors": [
+    "Mario Benedetti"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80e88a54e1dc8f7a238d",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80d8b9f3cfdf4101568c",
+   "title": "El amor, las mujeres y la vida",
+   "authors": [
+    "Mario Benedetti"
+   ],
+   "format": "Poetry",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80d8b9f3cfdf4101568c",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80678ef7ece9f5fb4c5b",
+   "title": "The Call of Cthulhu",
+   "authors": [
+    "H. P. Lovecraft"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80678ef7ece9f5fb4c5b",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80139c7be3bc5bc22fec",
+   "title": "The Case of Charles Dexter Ward",
+   "authors": [
+    "H. P. Lovecraft"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80139c7be3bc5bc22fec",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80f9ad0fc098af13854d",
+   "title": "The Dunwich Horror",
+   "authors": [
+    "H. P. Lovecraft"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80f9ad0fc098af13854d",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80718ac8c093a6e02c24",
+   "title": "At the Mountains of Madness",
+   "authors": [
+    "H. P. Lovecraft"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80718ac8c093a6e02c24",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd8069b410d89562664010",
+   "title": "The Shadow over Innsmouth",
+   "authors": [
+    "H. P. Lovecraft"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd8069b410d89562664010",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80fea19df596dd037c2a",
+   "title": "The Dream-Quest of Unknown Kadath",
+   "authors": [
+    "H. P. Lovecraft"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80fea19df596dd037c2a",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd803d89ddc2ddd9794174",
+   "title": "The Art of War",
+   "authors": [
+    "Sun Tzu"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd803d89ddc2ddd9794174",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd8050b041f14ed9eece77",
+   "title": "Animal Farm",
+   "authors": [
+    "George Orwell"
+   ],
+   "format": "Novella",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd8050b041f14ed9eece77",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd806ebcb7ec521b0bcca0",
+   "title": "Tokyo Ghoul",
+   "authors": [
+    "Sui Ishida"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd806ebcb7ec521b0bcca0",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd8069a4a0f4318dd49444",
+   "title": "Tokyo Ghoul :re",
+   "authors": [
+    "Sui Ishida"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd8069a4a0f4318dd49444",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd807ab069e556cde652a3",
+   "title": "Tokyo Revengers",
+   "authors": [
+    "Ken Wakui"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd807ab069e556cde652a3",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd805e8152c3aba13370f1",
+   "title": "Fullmetal Alchemist",
+   "authors": [
+    "Hiromu Arakawa"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd805e8152c3aba13370f1",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd804c928ee75f53c565cf",
+   "title": "Death Note",
+   "authors": [
+    "Tsugumi Ohba",
+    "Takeshi Obata"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd804c928ee75f53c565cf",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80c7b478e947cc816d42",
+   "title": "The Promised Neverland",
+   "authors": [
+    "Kaiu Shirai",
+    "Posuka Demizu"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80c7b478e947cc816d42",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd8094a853fc712d601f88",
+   "title": "Kimetsu no Yaiba",
+   "authors": [
+    "Koyoharu Gotouge"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd8094a853fc712d601f88",
+   "cover": "",
+   "authorPhoto": ""
+  },
+  {
+   "id": "40f5cfe181fd80508200d87fd9e6566a",
+   "title": "Dr. Stone",
+   "authors": [
+    "Riichiro Inagaki",
+    "Boichi"
+   ],
+   "format": "Manga",
+   "date": "",
+   "url": "https://app.notion.com/p/40f5cfe181fd80508200d87fd9e6566a",
+   "cover": "",
+   "authorPhoto": ""
+  }
+ ]
+}

@@ -247,7 +247,9 @@ function renderHabit() {
   const week = list.reduce((a, v) => a + v.sec, 0);
   const wp = list.reduce((a, v) => a + v.pages, 0);
   const chips = $('chips'); chips.textContent = '';
-  [['today', fmtTime(list[6].sec)], ['last 7 days', fmtTime(week)], ['pages · 7 days', String(wp)], ['total', fmtTime(total)]].forEach(([l, v]) => {
+  const yr = String(now.getFullYear());
+  const booksYear = state.works.filter(w => w.status === 'Completed' && w.date && w.date.slice(0, 4) === yr).length;
+  [['today', fmtTime(list[6].sec)], ['last 7 days', fmtTime(week)], ['daily average', fmtTime(week / 7)], ['books in ' + yr, String(booksYear)]].forEach(([l, v]) => {
     const c = el('span', 'chip', l); c.appendChild(el('b', null, v)); chips.appendChild(c);
   });
   const max = Math.max(1800, ...list.map(x => x.sec));

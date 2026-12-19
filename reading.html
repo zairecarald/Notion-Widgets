@@ -277,7 +277,7 @@ function buildWheel() {
   let curWork = null;
   if (cand) {
     curWork = cand.workId ? workById(cand.workId) : null;
-    out.push({ kind: 'cur', title: cand.title || cand.fileName, sub: sub(cand.author || (curWork && (curWork.authors || []).join(', ')), curWork && curWork.format), cover: coverOf(cand), pct: pct(cand), extra: 'p. ' + (cand.page || 1) + ' / ' + (cand.pages || '?') + ' · ' + ago(cand.lastRead) });
+    out.push({ kind: 'cur', title: cand.title || cand.fileName, sub: sub(cand.author || (curWork && (curWork.authors || []).join(', ')), curWork && curWork.format), cover: coverOf(cand), pct: pct(cand), extra: (cand.page || 1) + ' / ' + (cand.pages || '?') + ' · ' + ago(cand.lastRead) });
   }
   let n = 0;
   state.plan.items.forEach(it => {

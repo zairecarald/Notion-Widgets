@@ -48,14 +48,16 @@ input:focus,textarea:focus{background:var(--card3)}
 #app,section{height:100%}
 /* library */
 #library{display:flex;flex-direction:column;padding:16px 18px;gap:14px;overflow:auto}
-.lhead{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.lhead{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.lright{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex:none}
 .lhead h1{margin:0;font-size:20px;font-weight:600;letter-spacing:0}
-.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stats{flex:1;display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap;min-width:0}
 .chips{display:contents}
-.chip{background:var(--card);border-radius:999px;padding:4px 12px;color:var(--muted);text-transform:lowercase}
-.chip b{color:var(--text);font-weight:500;margin-left:6px;text-transform:none}
+.chip{color:var(--muted);white-space:nowrap}
+.chip b{color:var(--text);font-weight:500;margin-left:6px}
 .spacer{flex:1}
-#filter{width:150px}
+#filter{width:150px;height:34px}
+.lright .iconbtn,.lright #addBtn{width:34px;height:34px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .card{background:var(--card);border-radius:var(--r-card);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative;transition:background .15s}
 .card:hover{background:#2c2c2c}
@@ -191,10 +193,10 @@ input:focus,textarea:focus{background:var(--card3)}
   <section id="library">
     <header class="lhead">
       <h1>Reader</h1>
-      <div class="stats"><span class="chips" id="chips"></span><button id="backupBtn" class="iconbtn tip" data-tip="backup" aria-label="Backup: export or import your progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button><button id="settingsBtn" class="iconbtn tip" data-tip="settings" aria-label="Library settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-      <div class="spacer"></div>
-      <input id="filter" type="text" placeholder="search...">
-      <button id="addBtn" class="primary tip" data-tip="add book" aria-label="Add a PDF or EPUB">+</button>
+      <div class="stats"><span class="chips" id="chips"></span></div>
+      <div class="lright"><button id="backupBtn" class="iconbtn tip" data-tip="backup" aria-label="Backup: export or import your progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button><button id="settingsBtn" class="iconbtn tip" data-tip="settings" aria-label="Library settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <input id="filter" type="text" placeholder="search...">
+        <button id="addBtn" class="primary tip" data-tip="add book" aria-label="Add a PDF or EPUB">+</button></div>
       <input type="file" id="fileIn" accept="application/pdf,.pdf,application/epub+zip,.epub" multiple hidden>
     </header>
     <div id="grid" class="grid"></div>
@@ -982,7 +984,7 @@ function renderChips() {
   const total = Object.values(stats.days).reduce((a, d) => a + d.sec, 0);
   const box = $('#chips');
   box.replaceChildren();
-  [['today', fmtDur(t.sec)], ['pages today', t.pages], ['total', fmtDur(total)]]
+  [['Today:', fmtDur(t.sec) + ' · ' + t.pages + (t.pages === 1 ? ' page' : ' pages')], ['Total:', fmtDur(total)]]
     .forEach(([k, v]) => box.append(el('span', { class: 'chip' }, k, el('b', { text: String(v) }))));
 }
 function matches(b, q) {

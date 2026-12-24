@@ -167,6 +167,7 @@ input:focus,textarea:focus{background:var(--card3)}
 #epub h2{font-size:1.3em;line-height:1.3;margin:1.5em 0 .6em;font-weight:600}
 #epub h3,#epub h4,#epub h5,#epub h6{font-size:1.1em;margin:1.3em 0 .5em;font-weight:600}
 #epub p.note{font-size:.82em;opacity:.8}
+#epub p.small{font-size:.86em}
 #epub blockquote{margin:1em 0 1em 1em;padding-left:1em;border-left:2px solid rgba(128,128,128,.45)}
 #epub img{max-width:100%;height:auto;display:block;margin:1em auto}
 #epub table{border-collapse:collapse;margin:1em 0}
@@ -674,7 +675,10 @@ function analyzePdf(pages) {
   // 3. per-page geometry
   const leads = [];
   for (const p of pages) {
-    const bl = p.lines.filter(isBody);
+    const ph = new Map();
+    p.lines.forEach(l => { const k = Math.round(l.fs * 2) / 2; ph.set(k, (ph.get(k) || 0) + l.t.length); });
+    p.fs = modeOf(ph) || body;
+    const bl = p.lines.filter(l => Math.abs(l.fs - p.fs) <= 0.9);
     const xs = new Map(), x1s = [], dys = [];
     for (let i = 0; i < bl.length; i++) {
       const k = Math.round(bl[i].x0 / 2) * 2; xs.set(k, (xs.get(k) || 0) + bl[i].t.length); x1s.push(bl[i].x1);
@@ -694,27 +698,38 @@ function analyzePdf(pages) {
   for (const p of pages) {
     for (const l of p.lines) {
       const big = l.fs >= body * 1.18 && l.fs - body >= 1.2;
-      const small = l.fs <= body * 0.82 && l.rel > 0.55;
+      const small = l.fs <= body * 0.92 && l.fs >= body * 0.5;
       const isKey = l.t.length <= 70 && l.fs >= body * 0.98 && (CH_RE.test(l.t) || TITLE_RE.test(l.t.replace(/[.:]+$/, '')));
       const caps = l.t.length <= 60 && l.fs >= body * 0.98 && /[A-Z\u00C0-\u00DD]{3}/.test(l.t) && l.t === l.t.toUpperCase() && !/[.!?]$/.test(l.t);
       if (l.t.length <= 2 && l.fs >= body * 1.8 && dropRe.test(l.t)) l.kind = 'drop';
       else if ((big && l.t.length <= 110) || isKey || caps) l.kind = 'h';
-      else if (small) l.kind = 'note';
+      else if (small) l.kind = 'small';
       else l.kind = 'p';
     }
   }
-  // 5. paragraphs
+  // 5. paragraphs. Smaller type is either a footnote (a short run at the foot of the page) or an inset text
+  //    (a quotation, a book within the book...), which is kept in its place with its own smaller size.
   const paras = [];
-  let open = -1, prev = null, drop = '';
+  const st = { p: { open: -1, prev: null }, q: { open: -1, prev: null } };
+  let lastKind = '', drop = '';
   const levelOf = l => (CH_RE.test(l.t) || TITLE_RE.test(l.t.replace(/[.:]+$/, '')) || l.fs >= body * 1.45) ? 1 : 2;
   const termRe = /[.!?…:;"”»’')\]]\s*$/;
   for (const p of pages) {
     if (!p.lines.length) continue;
+    const ls = p.lines;
+    let i = ls.length;
+    while (i > 0 && ls[i - 1].kind === 'small') i--;
+    const run = ls.slice(i);
+    if (run.length && run.length <= 8 && ls.slice(0, i).filter(l => l.kind === 'p').length >= 3 && run[0].rel > 0.7
+      && (/^[\d*†‡§¹²³]+[\s.)]/.test(run[0].t) || run[0].fs <= body * 0.75)) run.forEach(l => { l.kind = 'note'; });
+    ls.forEach(l => { if (l.kind === 'small') l.kind = 'q'; });
     const L = p.L != null ? p.L : gL, R = p.R != null ? p.R : gR, lead = p.lead || gLead;
     let hbuf = null, first = true;
     const notes = [];
-    const flushH = () => { if (hbuf) { paras.push({ k: hbuf.level === 1 ? 'h1' : 'h2', t: hbuf.t, pg: p.n }); hbuf = null; prev = null; open = -1; } };
-    for (const l of p.lines) {
+    const flushH = () => {
+      if (hbuf) { paras.push({ k: hbuf.level === 1 ? 'h1' : 'h2', t: hbuf.t, pg: p.n }); hbuf = null; st.p.open = st.q.open = -1; lastKind = 'h'; }
+    };
+    for (const l of ls) {
       if (l.kind === 'drop') { drop = l.t; continue; }
       if (l.kind === 'h') {
         if (hbuf && hbuf.y - l.y < 2.4 * Math.max(hbuf.fs, l.fs)) {
@@ -726,23 +741,25 @@ function analyzePdf(pages) {
       }
       flushH();
       if (l.kind === 'note') { notes.push(l.t); continue; }
+      const K = l.kind, S = st[K];
       let text = l.t;
       if (drop) { text = drop + text; drop = ''; }
       let cont = false;
-      if (prev && open >= 0) {
-        const indent = l.x0 > L + 0.7 * body;
-        const prevTerm = termRe.test(prev.t);
-        const prevShort = prev.x1 < R - 0.2 * (R - L);
-        const gap = !first && (prev.y - l.y) > lead * 1.5;
+      if (S.prev && S.open >= 0 && lastKind === K) {
+        const indent = l.x0 > L + 0.7 * p.fs;
+        const prevTerm = termRe.test(S.prev.t);
+        const prevShort = S.prev.x1 < R - 0.2 * (R - L);
+        const gap = !first && (S.prev.y - l.y) > lead * 1.5;
         const dash = /^[—–-]\s?\S/.test(text);
         cont = !(gap || (indent && (prevTerm || prevShort)) || (prevShort && prevTerm) || (dash && prevTerm));
       }
       if (cont) {
-        const para = paras[open];
+        const para = paras[S.open];
         if (/[A-Za-z\u00C0-\u00FF]-$/.test(para.t) && /^[a-z\u00DF-\u00FF]/.test(text)) para.t = para.t.slice(0, -1) + text;
         else para.t += ' ' + text;
-      } else { paras.push({ k: 'p', t: text, pg: p.n }); open = paras.length - 1; }
-      prev = { t: text, x1: l.x1, y: l.y };
+      } else { paras.push({ k: K, t: text, pg: p.n }); S.open = paras.length - 1; }
+      S.prev = { t: text, x1: l.x1, y: l.y };
+      lastKind = K;
       first = false;
     }
     flushH();
@@ -827,6 +844,7 @@ function buildEpub({ title, author, lang, chapters, cover }) {
       if (p.k === 'h1') body += '<h1' + pg + '>' + t + '</h1>\n';
       else if (p.k === 'h2') body += '<h2' + pg + '>' + t + '</h2>\n';
       else if (p.k === 'note') body += '<p class="note"' + pg + '>' + t + '</p>\n';
+      else if (p.k === 'q') body += '<p class="small"' + pg + '>' + t + '</p>\n';
       else body += '<p' + pg + '>' + t + '</p>\n';
     }
     add('OEBPS/' + nm, '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="' + OPS + '" lang="' + lang + '" xml:lang="' + lang + '"><head><meta charset="utf-8"/><title>' + escX(c.title || title) + '</title><link rel="stylesheet" type="text/css" href="style.css"/></head>\n<body epub:type="' + c.type + '">\n' + body + '</body></html>');
@@ -946,7 +964,7 @@ async function buildSection(P, d, withImages) {
   for (const n of [...sec.querySelectorAll('*')]) {
     for (const a of [...n.attributes]) {
       const nm = a.name.toLowerCase();
-      if (nm === 'class' && a.value === 'note') continue;
+      if (nm === 'class' && (a.value === 'note' || a.value === 'small')) continue;
       if (!KEEP_ATTR.has(nm)) n.removeAttribute(a.name);
     }
     if (n.tagName === 'A') {
@@ -1718,6 +1736,22 @@ function offOfPage(pgOff, total, page) {
   for (const [pg, o] of pgOff) if (pg >= page && (best === null || pg < best[0])) best = [pg, o];
   return best ? best[1] : total;
 }
+// source PDF page of every block of an epub made by this reader: [{o, pg}]
+async function epubPageMap(buf) {
+  const P = await loadEpub(buf), out = [];
+  let o = 0;
+  for (const d of P.docs) {
+    const sec = await buildSection(P, d, false);
+    for (const e of leafBlocks(sec)) {
+      const t = normTxt(e.textContent);
+      if (!t) continue;
+      out.push({ o, pg: +(e.getAttribute('data-pg') || 0) });
+      o += t.length;
+    }
+  }
+  return out;
+}
+const pgAtOff = (map, off) => { let pg = 0; for (const x of map) { if (x.o > off) break; if (x.pg) pg = x.pg; } return pg || 1; };
 async function convertExisting(b) {
   if (!hasPdf) { toast('Could not load PDF.js (offline?)'); return; }
   const buf = await dbGet('files', b.id);
@@ -1725,16 +1759,23 @@ async function convertExisting(b) {
   toast('Converting ' + b.title + '...');
   let doc;
   try {
+    // where the reader is, expressed in PDF pages, so the place survives a new conversion
+    let oldPage = b.page || 1, oldMax = b.maxPage || 1, marks = (b.bookmarks || []).map(m => m.page);
+    if (b.fmt === 'epub') {
+      const old = await dbGet('files', b.id + ':epub');
+      const map = old ? await epubPageMap(old) : [];
+      oldPage = pgAtOff(map, b.off || 0); oldMax = pgAtOff(map, b.maxOff || 0);
+      marks = (b.bookmarks || []).map(m => m.off != null ? pgAtOff(map, m.off) : m.page);
+    }
     doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: PDFJS + 'cmaps/', cMapPacked: true }).promise;
     const r = await convertPdf(b, doc);
     doc.destroy();
-    if (!r) { toast('No readable text found, kept as PDF'); return; }
-    const oldPage = b.page || 1, oldMax = b.maxPage || 1;
+    if (!r) { toast('No readable text found, kept as is'); return; }
     b.off = null; b.maxOff = 0;
     applyIndex(b, r.info);
     b.off = Math.max(b.start, offOfPage(r.pgOff, r.total, oldPage));
     b.maxOff = Math.max(b.start, offOfPage(r.pgOff, r.total, oldMax));
-    b.bookmarks = (b.bookmarks || []).map(m => m.off != null ? m : { off: Math.max(b.start, offOfPage(r.pgOff, r.total, m.page)), page: m.page, note: m.note, t: m.t });
+    b.bookmarks = (b.bookmarks || []).map((m, i) => ({ off: Math.max(b.start, offOfPage(r.pgOff, r.total, marks[i])), page: m.page, note: m.note, t: m.t }));
     recalcBook(b);
     b.hasPdf = true; b.pos = null;
     await dbPut('books', b);
@@ -1880,7 +1921,8 @@ function refreshEdit() {
   pp.append(ph ? imgEl(ph, () => initialsEl(nm)) : initialsEl(nm));
   const isE = ed.b.fmt === 'epub';
   $('#eFmtInfo').textContent = isE ? 'EPUB · ' + ed.b.pages + ' pages in the work' : 'PDF';
-  $('#eConvert').hidden = isE;
+  $('#eConvert').hidden = isE && !ed.b.hasPdf;
+  $('#eConvert').textContent = isE ? 'convert again' : 'convert to epub';
   $('#eDownload').hidden = !isE;
   $('#eCoverAuto').classList.toggle('on', ed.coverSrc === 'auto' || (ed.coverSrc === 'custom' && !ed.coverCustom));
   $('#eCoverPage').classList.toggle('on', ed.coverSrc === 'page');

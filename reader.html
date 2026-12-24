@@ -174,6 +174,9 @@ input:focus,textarea:focus{background:var(--card3)}
 #epub td,#epub th{border:1px solid rgba(128,128,128,.45);padding:4px 8px}
 #epub a{color:inherit}
 #epub .dim{opacity:.42}
+#stage.pgnos #epub{padding-left:70px}
+#stage.pgnos #epub [data-pgno]{position:relative}
+#stage.pgnos #epub [data-pgno]::before{content:attr(data-pgno);position:absolute;left:-58px;width:46px;text-align:right;top:.15em;font:500 11px/1.6 var(--font);opacity:.45;font-variant-numeric:tabular-nums}
 #epub .flash{background:rgba(128,128,128,.28);border-radius:4px}
 #epub ::selection{background:rgba(128,128,128,.35)}
 #epub .wmark{display:flex;align-items:center;gap:14px;margin:2.4em 0;font:500 11px/1 var(--font);text-transform:lowercase;opacity:.8}
@@ -292,6 +295,7 @@ input:focus,textarea:focus{background:var(--card3)}
       <div class="pg2"><span>Font</span><div class="seg" id="fontSeg"></div></div>
       <div class="pg2"><span>Size</span><div class="seg"><button id="sizeDn" title="Smaller (-)">A-</button><span id="sizeV"></span><button id="sizeUp" title="Larger (+)">A+</button></div></div>
       <div class="pg2"><span>Margins</span><div class="seg" id="widthSeg"><button data-w="narrow">wide margins</button><button data-w="medium">medium</button><button data-w="wide">narrow margins</button></div></div>
+      <div class="pg2"><span>Page numbers</span><div class="seg" id="pgnoSeg"><button data-v="0">hide</button><button data-v="1">show</button></div></div>
       <div class="pg2"><span>Background</span><div class="swatches" id="swatches"></div></div>
       <div class="pg2"><span>Where the work starts and ends</span>
         <div class="seg"><button id="rngStart">start here</button><button id="rngEnd">end here</button><button id="rngAuto">auto</button></div>
@@ -378,7 +382,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 /* ---------- state ---------- */
 let books = [];
-let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium' } };
+let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgnos: false } };
 let stats = { days: {} };
 let cur = null;
 let pdfDoc = null;
@@ -699,12 +703,41 @@ function analyzePdf(pages) {
     for (const l of p.lines) {
       const big = l.fs >= body * 1.18 && l.fs - body >= 1.2;
       const small = l.fs <= body * 0.92 && l.fs >= body * 0.5;
-      const isKey = l.t.length <= 70 && l.fs >= body * 0.98 && (CH_RE.test(l.t) || TITLE_RE.test(l.t.replace(/[.:]+$/, '')));
+      const isKey = l.t.length <= 70 && l.fs >= body * 0.9 && (CH_RE.test(l.t) || TITLE_RE.test(l.t.replace(/[.:]+$/, '')));
       const caps = l.t.length <= 60 && l.fs >= body * 0.98 && /[A-Z\u00C0-\u00DD]{3}/.test(l.t) && l.t === l.t.toUpperCase() && !/[.!?]$/.test(l.t);
       if (l.t.length <= 2 && l.fs >= body * 1.8 && dropRe.test(l.t)) l.kind = 'drop';
       else if ((big && l.t.length <= 110) || isKey || caps) l.kind = 'h';
       else if (small) l.kind = 'small';
       else l.kind = 'p';
+    }
+  }
+  // 4a. most pages are set in a single size: decide small/normal for the whole page, so a jittering size can never
+  //     split a paragraph into fragments of different sizes (mixed pages keep the per-line decision)
+  for (const p of pages) {
+    const body_ = p.lines.filter(l => l.kind === 'p' || l.kind === 'small');
+    if (body_.length < 8) continue;
+    const pm = median(body_.map(l => l.fs));
+    const near = body_.filter(l => Math.abs(l.fs - pm) <= pm * 0.09);
+    if (near.length < body_.length * 0.85) continue;
+    const kind = pm <= body * 0.92 && pm >= body * 0.5 ? 'small' : 'p';
+    near.forEach(l => { l.kind = kind; });
+  }
+  // 4b. real PDFs jitter in size from line to line: smooth the small/normal decision over the whole book so that a
+  //     paragraph is either entirely small or entirely normal (isolated flips take the side of their neighbours,
+  //     and a line that continues an unfinished sentence keeps the size of the line before it)
+  {
+    const flat = [];
+    for (const p of pages) for (const l of p.lines) if (l.kind === 'p' || l.kind === 'small') flat.push(l);
+    const termR = /[.!?…:;"”»’')\]]\s*$/;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < flat.length - 1; i++) {
+        const a = flat[i - 1], b = flat[i], c = flat[i + 1];
+        if (a.kind === c.kind && b.kind !== a.kind && Math.abs(b.fs - a.fs) <= body * 0.2) b.kind = a.kind;
+      }
+      for (let i = 1; i < flat.length; i++) {
+        const a = flat[i - 1], b = flat[i];
+        if (a.kind !== b.kind && !termR.test(a.t) && /^[a-z\u00DF-\u00FF]/.test(b.t) && Math.abs(b.fs - a.fs) <= body * 0.2) b.kind = a.kind;
+      }
     }
   }
   // 5. paragraphs. Smaller type is either a footnote (a short run at the foot of the page) or an inset text
@@ -721,7 +754,7 @@ function analyzePdf(pages) {
     while (i > 0 && ls[i - 1].kind === 'small') i--;
     const run = ls.slice(i);
     if (run.length && run.length <= 8 && ls.slice(0, i).filter(l => l.kind === 'p').length >= 3 && run[0].rel > 0.7
-      && (/^[\d*†‡§¹²³]+[\s.)]/.test(run[0].t) || run[0].fs <= body * 0.75)) run.forEach(l => { l.kind = 'note'; });
+      && /^[\d*†‡§¹²³]+[\s.)]/.test(run[0].t) && run.length <= 5 && run[0].fs <= body * 0.85) run.forEach(l => { l.kind = 'note'; });
     ls.forEach(l => { if (l.kind === 'small') l.kind = 'q'; });
     const L = p.L != null ? p.L : gL, R = p.R != null ? p.R : gR, lead = p.lead || gLead;
     let hbuf = null, first = true;
@@ -1494,6 +1527,7 @@ function applyEpubStyle() {
   stage.style.setProperty('--efont', f[0]);
   stage.style.setProperty('--esize', s.size + 'px');
   stage.style.setProperty('--ewidth', WIDTHS[s.width] || WIDTHS.medium);
+  stage.classList.toggle('pgnos', !!s.pgnos);
   renderPop();
 }
 function renderPop() {
@@ -1501,6 +1535,7 @@ function renderPop() {
   document.querySelectorAll('#pop [data-font]').forEach(b => b.classList.toggle('on', b.dataset.font === s.font));
   document.querySelectorAll('#pop .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === s.bg));
   document.querySelectorAll('#widthSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === (s.width || 'medium')));
+  document.querySelectorAll('#pgnoSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!s.pgnos));
   $('#sizeV').textContent = s.size;
   if (cur && cur.fmt === 'epub') {
     $('#rngInfo').textContent = cur.manual ? 'Range set by you' : (cur.how === 'none' ? 'No front matter detected' : 'Starts at "' + (cur.startTitle || 'the first chapter') + '"' + (cur.end < cur.total ? ', ends before "' + (cur.endTitle || 'the end matter') + '"' : ''));
@@ -1571,7 +1606,18 @@ function applyRange() {
   E.endMark = mkMark('end of the work', 'end');
   if (si >= 0) topOf(bl[si].el).before(E.startMark);
   if (ei >= 0) topOf(bl[ei].el).before(E.endMark); else root.append(E.endMark);
+  placePageNumbers();
   placeTicks();
+}
+// the virtual page numbers (same everywhere, whatever the font size) sit in the margin when they are switched on
+function placePageNumbers() {
+  const b = cur, bl = E.blocks;
+  bl.forEach(x => x.el.removeAttribute('data-pgno'));
+  for (let n = 1; n <= b.pages; n++) {
+    const bk = bl[eIdxByOff(b.start + (n - 1) * CPP)];
+    if (bk.o >= b.end) break;
+    if (!bk.el.hasAttribute('data-pgno')) bk.el.setAttribute('data-pgno', n);
+  }
 }
 function placeTicks() {
   const on = epubOn && cur && cur.total;
@@ -2246,6 +2292,7 @@ document.addEventListener('keydown', e => {
   const sw = $('#swatches');
   Object.entries(BGS).forEach(([k, v]) => { const b = el('button', { class: 'sw', 'data-bg': k, title: v[2] }); b.style.background = v[0]; b.addEventListener('click', () => setEpubStyle({ bg: k })); sw.append(b); });
   document.querySelectorAll('#widthSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ width: b.dataset.w })));
+  document.querySelectorAll('#pgnoSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ pgnos: b.dataset.v === '1' })));
   $('#sizeDn').addEventListener('click', () => eSizeStep(-1));
   $('#sizeUp').addEventListener('click', () => eSizeStep(1));
   $('#dispBtn').addEventListener('click', e => { e.stopPropagation(); const p = $('#pop'); p.hidden = !p.hidden; if (!p.hidden) renderPop(); });
@@ -2277,7 +2324,7 @@ document.addEventListener('keydown', e => {
     if (s && s.days) stats = s;
     const st = await dbGet('meta', 'settings');
     if (st) settings = Object.assign(settings, st);
-    settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium' }, settings.epub || {});
+    settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgnos: false }, settings.epub || {});
     if (!WIDTHS[settings.epub.width]) settings.epub.width = 'medium';
     if (!FONTS[settings.epub.font]) settings.epub.font = 'literata';
     if (!BGS[settings.epub.bg]) settings.epub.bg = 'midnight';

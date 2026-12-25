@@ -1493,9 +1493,16 @@ function closeBook() {
 function updateUI() {
   if (!cur) return;
   if (epubOn) {
-    if (document.activeElement !== $('#pnum')) $('#pnum').value = cur.page;
-    $('#pnum').max = cur.pages;
-    $('#ptot').textContent = '/ ' + cur.pages;
+    if (sheetsOn()) {
+      const r = sheetRange(), n = clamp(sheetNoOf(cur.off) || r.first, r.first, r.last);
+      if (document.activeElement !== $('#pnum')) $('#pnum').value = n;
+      $('#pnum').max = r.last;
+      $('#ptot').textContent = '/ ' + r.last;
+    } else {
+      if (document.activeElement !== $('#pnum')) $('#pnum').value = cur.page;
+      $('#pnum').max = cur.pages;
+      $('#ptot').textContent = '/ ' + cur.pages;
+    }
     const sk = $('#seek');
     sk.max = cur.total; sk.value = Math.round(cur.off || 0);
     $('#bmBtn').classList.toggle('on', isMarked());
@@ -1575,7 +1582,7 @@ async function setEpubStyle(patch) {
   Object.assign(settings.epub, patch);
   const off = cur && cur.off;
   applyEpubStyle();
-  if ('pgmode' in patch && epubOn && E && E.ready) applyRange();
+  if ('pgmode' in patch && epubOn && E && E.ready) { applyRange(); updateUI(); }
   try { await dbPut('meta', settings, 'settings'); } catch (e) {}
   if (epubOn && E && E.ready) { E.lock = true; requestAnimationFrame(() => requestAnimationFrame(() => { eScrollToOff(off); setTimeout(() => { if (E) E.lock = false; }, 150); })); }
 }
@@ -1619,6 +1626,15 @@ function eScrollToOff(off, showMark) {
 const flash = e => { e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 1600); };
 function eGoPage(n) {
   if (!E || !E.ready) return;
+  if (sheetsOn()) {
+    const r = sheetRange();
+    n = clamp(Math.round(n) || r.first, r.first, r.last);
+    let sh = null;
+    for (const c of document.querySelectorAll('#epub .sheet')) { if (+c.dataset.no >= n) { sh = c; break; } }
+    const x = sh && E.blocks.find(b => sh.contains(b.el));
+    if (x) { eScrollToOff(Math.max(x.o, cur.start), x.o <= cur.start); eOnScroll(true); }
+    return;
+  }
   n = clamp(Math.round(n) || 1, 1, cur.pages);
   eScrollToOff(n === 1 ? cur.start : cur.start + (n - 1) * CPP, n === 1);
   eOnScroll(true);
@@ -1667,6 +1683,7 @@ function applySheets() {
         if (!sheet || (k > 0 && k !== key)) {
           if (k > 0) key = k;
           sheet = el('div', { class: 'sheet' });
+          sheet.dataset.no = key || '';
           ch.before(sheet);
           sheet.after(el('div', { class: 'sheetno', text: key ? String(key) : '' }));
         }
@@ -1674,6 +1691,18 @@ function applySheets() {
       sheet.append(ch);
     }
   }
+}
+// in 'page' mode the toolbar counts sheets (source pages), so it always agrees with the number under each sheet
+const sheetsOn = () => !!(epubOn && E && (settings.epub.pgmode || 'none') === 'sheet' && E.blocks.length && E.blocks[0].el.closest('.sheet'));
+function sheetNoOf(off) {
+  const bk = E.blocks[eIdxByOff(off)], sh = bk && bk.el.closest('.sheet');
+  return sh ? +sh.dataset.no || 0 : 0;
+}
+function sheetRange() {
+  const b = cur, bl = E.blocks;
+  let first = 0, last = 0;
+  for (const x of bl) { if (x.o < b.start) continue; if (x.o >= b.end) break; const sh = x.el.closest('.sheet'), n = sh ? +sh.dataset.no || 0 : 0; if (!n) continue; if (!first) first = n; last = n; }
+  return { first: first || 1, last: last || first || 1 };
 }
 // the virtual page numbers (same everywhere, whatever the font size) sit in the margin when they are switched on
 function placePageNumbers() {
@@ -2294,7 +2323,7 @@ $('#prevBtn').addEventListener('click', () => goPage(cur.page - 1));
 $('#nextBtn').addEventListener('click', () => goPage(cur.page + 1));
 $('#pnum').addEventListener('change', e => goPage(+e.target.value));
 $('#pnum').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#seek').addEventListener('input', e => { $('#pnum').value = epubOn ? wpOf(cur, +e.target.value) : e.target.value; });
+$('#seek').addEventListener('input', e => { $('#pnum').value = epubOn ? (sheetsOn() ? (sheetNoOf(+e.target.value) || wpOf(cur, +e.target.value)) : wpOf(cur, +e.target.value)) : e.target.value; });
 $('#seek').addEventListener('change', e => { if (epubOn) { eScrollToOff(+e.target.value, +e.target.value <= cur.start); eOnScroll(); } else goPage(+e.target.value); });
 $('#zoomIn').addEventListener('click', () => setZoom(cur.zoom * 1.15));
 $('#zoomOut').addEventListener('click', () => setZoom(cur.zoom / 1.15));

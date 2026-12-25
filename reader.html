@@ -179,6 +179,7 @@ input:focus,textarea:focus{background:var(--card3)}
 #epub p.small{font-size:.86em}
 #epub h1,#epub h2,#epub h3{text-align:center}
 #epub aside.fn{display:none}
+.pg2.nonotes{opacity:.45}.pg2.nonotes .seg{pointer-events:none}
 #epub sup.fnref{font-size:.68em;line-height:0;opacity:.75;margin-left:1px}
 #stage:not(.fn-on) #epub sup.fnref{display:none}
 #stage.has-fn.fn-on #epub{padding-right:278px}
@@ -639,6 +640,24 @@ function buildLines(items) {
     if (!row) { row = { y: it.y, fs: it.fs, items: [] }; rows.push(row); }
     row.items.push(it);
     if (it.fs > row.fs && it.s.length > 2) row.fs = it.fs;
+  }
+  // a note number raised above the text (a superscript) ends up on a row of its own: put it back inside the line it belongs to
+  const isMk = r => r.items.length === 1 && /^\s*(\d{1,3}|[*†‡§]+)\s*$/.test(r.items[0].s);
+  for (let k = rows.length - 1; k >= 0; k--) {
+    const r = rows[k];
+    if (!isMk(r)) continue;
+    const it = r.items[0];
+    let best = null;
+    for (const o of rows) {
+      if (o === r || isMk(o)) continue;
+      const dy = Math.abs(o.y - r.y);
+      if (dy > 0.9 * Math.max(o.fs, 8)) continue;
+      let ox0 = Infinity, ox1 = -Infinity;
+      for (const q of o.items) { ox0 = Math.min(ox0, q.x); ox1 = Math.max(ox1, q.x + q.w); }
+      if (it.x < ox0 + 1 || it.x > ox1 + 1.6 * o.fs) continue;   // a number left of the text is the number of a footnote
+      if (!best || dy < best.dy) best = { o, dy };
+    }
+    if (best && it.fs <= best.o.fs * 1.05) { best.o.items.push(it); rows.splice(k, 1); }
   }
   const lines = [];
   for (const r of rows) {
@@ -1700,7 +1719,10 @@ function renderPop() {
   document.querySelectorAll('#widthSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === (s.width || 'medium')));
   document.querySelectorAll('#pgnoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.pgmode || 'none')));
   document.querySelectorAll('#fnSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === (s.notes !== false)));
-  $('#fnRow').hidden = !(epubOn && E && E.hasNotes);
+  $('#fnRow').hidden = !epubOn;
+  const hasFn = !!(epubOn && E && E.hasNotes);
+  $('#fnRow').classList.toggle('nonotes', !hasFn);
+  $('#fnRow > span').textContent = hasFn ? 'Notes' : 'Notes (none in this book)';
   $('#sizeV').textContent = s.size;
   if (cur && cur.fmt === 'epub') {
     $('#rngInfo').textContent = cur.manual ? 'Range set by you' : (cur.how === 'none' ? 'No front matter detected' : 'Starts at "' + (cur.startTitle || 'the first chapter') + '"' + (cur.end < cur.total ? ', ends before "' + (cur.endTitle || 'the end matter') + '"' : ''));

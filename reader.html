@@ -177,6 +177,7 @@ input:focus,textarea:focus{background:var(--card3)}
 #epub h3,#epub h4,#epub h5,#epub h6{font-size:1.1em;margin:1.3em 0 .5em;font-weight:600}
 #epub p.note{font-size:.82em;opacity:.8}
 #epub p.small{font-size:.86em}
+#epub h1,#epub h2,#epub h3{text-align:center}
 #epub aside.fn{display:none}
 #epub sup.fnref{font-size:.68em;line-height:0;opacity:.75;margin-left:1px}
 #stage:not(.fn-on) #epub sup.fnref{display:none}
@@ -794,15 +795,18 @@ function analyzePdf(pages) {
   let lastKind = '', drop = '';
   const levelOf = l => (CH_RE.test(l.t) || TITLE_RE.test(l.t.replace(/[.:]+$/, '')) || l.fs >= body * 1.45) ? 1 : 2;
   const termRe = /[.!?…:;"”»’')\]]\s*$/;
-  const NOTE_MK = /^\s*(?:[\[(]?\d{1,3}[\])]?(?=[\s.)\]])|[*†‡§¹²³]+)/;
+  const NOTE_MK = /^\s*(?:[\[(]?\d{1,3}[\])]?(?=[\s.)\]]|$)|[*†‡§¹²³]+)/;
+  const BARE_MK = /^\s*(?:[\[(]?\d{1,3}[\])]?|[*†‡§¹²³]+)\s*$/;
   for (const p of pages) {
     if (!p.lines.length) continue;
     const ls = p.lines;
+    // foot of the page: small lines, possibly with the note numbers on rows of their own, starting with a number or a sign
     let i = ls.length;
-    while (i > 0 && ls[i - 1].kind === 'small') i--;
+    while (i > 0 && (ls[i - 1].kind === 'small' || (ls[i - 1].kind === 'p' && BARE_MK.test(ls[i - 1].t) && ls[i - 1].rel > 0.6))) i--;
+    while (i < ls.length && ls[i].kind !== 'small' && !NOTE_MK.test(ls[i].t)) i++;
     const run = ls.slice(i);
-    if (run.length && run.length <= 12 && ls.slice(0, i).filter(l => l.kind === 'p').length >= 3 && run[0].rel > 0.6
-      && NOTE_MK.test(run[0].t) && run[0].fs <= body * 0.94) run.forEach(l => { l.kind = 'note'; });
+    if (run.length && run.length <= 24 && run.some(l => l.kind === 'small') && ls.slice(0, i).filter(l => l.kind === 'p').length >= 3 && run[0].rel > 0.6
+      && NOTE_MK.test(run[0].t) && Math.min(...run.map(l => l.fs)) <= body * 0.94) run.forEach(l => { l.kind = 'note'; });
     ls.forEach(l => { if (l.kind === 'small') l.kind = 'q'; });
     const L = p.L != null ? p.L : gL, R = p.R != null ? p.R : gR, lead = p.lead || gLead;
     let hbuf = null, first = true;
@@ -823,7 +827,10 @@ function analyzePdf(pages) {
       flushH();
       if (l.kind === 'note') {
         const m = NOTE_MK.exec(l.t);
-        if (m && (m[0].trim() !== '' )) notes.push({ mk: m[0].trim(), t: l.t.slice(m[0].length).replace(/^[\s.)\]]+/, '') });
+        // numbers run 1, 2, 3...: a line that starts with another number ("11 de agosto de 1914") is the note going on
+        const mk = m && m[0].trim(), prev = notes.length ? notes[notes.length - 1].mk : null;
+        const isNew = m && mk !== '' && (!/^\D*\d/.test(mk) || prev === null || !/\d/.test(prev) || parseInt(mk.replace(/\D/g, ''), 10) === parseInt(prev.replace(/\D/g, ''), 10) + 1);
+        if (isNew) notes.push({ mk, t: l.t.slice(m[0].length).replace(/^[\s.)\]]+/, '') });
         else if (notes.length) notes[notes.length - 1].t += ' ' + l.t;
         else notes.push({ mk: '', t: l.t });
         continue;
@@ -859,7 +866,8 @@ function analyzePdf(pages) {
         re = /^\d+$/.test(core)
           ? new RegExp('(?<=[\\p{L}\\p{M}.,;:!?»”’)\\]])' + q + '(?=[\\s.,;:!?»”’)\\]]|$)|\\[' + q + '\\]|\\(' + q + '\\)', 'u')
           : new RegExp(q);
-        for (let j = paras.length - 1; j >= pStart; j--) { const pj = paras[j]; if ((pj.k === 'p' || pj.k === 'q') && re.test(pj.t)) { hit = j; break; } }
+        // the marker is usually on this page; a paragraph that began on the page before is also searched
+        for (let j = paras.length - 1; j >= Math.max(0, pStart - 12); j--) { const pj = paras[j]; if ((pj.k === 'p' || pj.k === 'q' || pj.k === 'h1' || pj.k === 'h2') && re.test(pj.t)) { hit = j; break; } }
       }
       if (hit >= 0) {
         const pj = paras[hit];

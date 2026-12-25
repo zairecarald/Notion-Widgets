@@ -61,7 +61,12 @@ input:focus,textarea:focus{background:var(--card3)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .card{background:var(--card);border-radius:var(--r-card);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative;transition:background .15s}
 .card:hover{background:#2c2c2c}
-.cover{aspect-ratio:3/4;background:#1d1d1d;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.langs{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.lang{padding:1px 8px;font-size:10px;line-height:16px;background:rgba(25,25,25,.85);color:var(--muted)}
+.mark{position:absolute;right:8px;bottom:8px;padding:1px 9px;font-size:11px;background:rgba(25,25,25,.85);opacity:0}
+.card:hover .mark{opacity:1}
+.lang.on{background:#e8e6e3;color:#191919}
+.cover{position:relative;aspect-ratio:3/4;background:#1d1d1d;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .cinfo{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
 .ctitle{font-weight:600;line-height:1.3;height:1.3em;white-space:nowrap;overflow:hidden;outline:none}
@@ -172,12 +177,19 @@ input:focus,textarea:focus{background:var(--card3)}
 #epub h3,#epub h4,#epub h5,#epub h6{font-size:1.1em;margin:1.3em 0 .5em;font-weight:600}
 #epub p.note{font-size:.82em;opacity:.8}
 #epub p.small{font-size:.86em}
+#epub aside.fn{display:none}
+#epub sup.fnref{font-size:.68em;line-height:0;opacity:.75;margin-left:1px}
+#stage:not(.fn-on) #epub sup.fnref{display:none}
+#stage.has-fn.fn-on #epub{padding-right:278px}
+#stage.fn-on #epub aside.fn{display:block;float:right;clear:right;width:212px;margin:.2em -232px 12px 0;font-size:.72em;line-height:1.5;opacity:.8;text-align:left}
+#stage.fn-on.pgm-sheet #epub aside.fn{margin-right:-284px}
+#epub aside.fn .fnk{font-weight:600;margin-right:.35em;opacity:.8}
 #epub blockquote{margin:1em 0 1em 1em;padding-left:1em;border-left:2px solid rgba(128,128,128,.45)}
 #epub img{max-width:100%;height:auto;display:block;margin:1em auto}
 #epub table{border-collapse:collapse;margin:1em 0}
 #epub td,#epub th{border:1px solid rgba(128,128,128,.45);padding:4px 8px}
 #epub a{color:inherit}
-#epub .dim{opacity:.42}
+#epub .dim{opacity:.62}
 #stage.pgm-num #epub{padding-left:70px}
 #stage.pgm-num #epub [data-pgno]{position:relative}
 #stage.pgm-num #epub [data-pgno]::before{content:attr(data-pgno);position:absolute;left:-58px;width:46px;text-align:right;top:.15em;font:500 11px/1.6 var(--font);opacity:.45;font-variant-numeric:tabular-nums}
@@ -229,7 +241,7 @@ input:focus,textarea:focus{background:var(--card3)}
     </div>
     <div id="edit" class="modal" hidden>
       <div class="box wide">
-        <b>Edit book</b>
+        <b>Options</b>
         <label class="fl">Title<input id="eTitle" type="text"></label>
         <label class="fl">Author<input id="eAuthor" type="text" list="authorList"></label>
         <datalist id="authorList"></datalist>
@@ -253,6 +265,11 @@ input:focus,textarea:focus{background:var(--card3)}
             <button id="ePhotoReset">reset</button></div>
           <input id="ePhotoUrl" type="text" placeholder="or paste an image URL and press Enter">
         </div>
+        <div class="fl"><span>Languages</span>
+          <div id="eLangs"></div>
+          <div class="row mid"><select id="eLangSel"></select><button id="eLangAdd" title="Add a PDF or EPUB of this work in another language">add a version</button></div>
+        </div>
+        <input type="file" id="verIn" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
         <div class="fl"><span>Format</span>
           <div class="row mid"><span id="eFmtInfo" style="color:var(--text)"></span><span class="spacer"></span>
             <button id="eConvert" hidden>convert to epub</button><button id="eDownload" hidden>download epub</button></div>
@@ -302,6 +319,7 @@ input:focus,textarea:focus{background:var(--card3)}
       <div class="pg2"><span>Font</span><div class="seg" id="fontSeg"></div></div>
       <div class="pg2"><span>Size</span><div class="seg"><button id="sizeDn" title="Smaller (-)">A-</button><span id="sizeV"></span><button id="sizeUp" title="Larger (+)">A+</button></div></div>
       <div class="pg2"><span>Margins</span><div class="seg" id="widthSeg"><button data-w="narrow">wide margins</button><button data-w="medium">medium</button><button data-w="wide">narrow margins</button></div></div>
+      <div class="pg2" id="fnRow" hidden><span>Notes</span><div class="seg" id="fnSeg"><button data-v="0">hide</button><button data-v="1">show</button></div></div>
       <div class="pg2"><span>Page numbers</span><div class="seg" id="pgnoSeg"><button data-v="none">none</button><button data-v="num">number</button><button data-v="sheet">page</button></div></div>
       <div class="pg2"><span>Background</span><div class="swatches" id="swatches"></div></div>
       <div class="pg2"><span>Where the work starts and ends</span>
@@ -389,7 +407,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 /* ---------- state ---------- */
 let books = [];
-let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none' } };
+let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true } };
 let stats = { days: {} };
 let cur = null;
 let pdfDoc = null;
@@ -776,18 +794,19 @@ function analyzePdf(pages) {
   let lastKind = '', drop = '';
   const levelOf = l => (CH_RE.test(l.t) || TITLE_RE.test(l.t.replace(/[.:]+$/, '')) || l.fs >= body * 1.45) ? 1 : 2;
   const termRe = /[.!?…:;"”»’')\]]\s*$/;
+  const NOTE_MK = /^\s*(?:[\[(]?\d{1,3}[\])]?(?=[\s.)\]])|[*†‡§¹²³]+)/;
   for (const p of pages) {
     if (!p.lines.length) continue;
     const ls = p.lines;
     let i = ls.length;
     while (i > 0 && ls[i - 1].kind === 'small') i--;
     const run = ls.slice(i);
-    if (run.length && run.length <= 8 && ls.slice(0, i).filter(l => l.kind === 'p').length >= 3 && run[0].rel > 0.7
-      && /^[\d*†‡§¹²³]+[\s.)]/.test(run[0].t) && run.length <= 5 && run[0].fs <= body * 0.85) run.forEach(l => { l.kind = 'note'; });
+    if (run.length && run.length <= 12 && ls.slice(0, i).filter(l => l.kind === 'p').length >= 3 && run[0].rel > 0.6
+      && NOTE_MK.test(run[0].t) && run[0].fs <= body * 0.94) run.forEach(l => { l.kind = 'note'; });
     ls.forEach(l => { if (l.kind === 'small') l.kind = 'q'; });
     const L = p.L != null ? p.L : gL, R = p.R != null ? p.R : gR, lead = p.lead || gLead;
     let hbuf = null, first = true;
-    const notes = [];
+    const notes = [], pStart = paras.length;
     const flushH = () => {
       if (hbuf) { paras.push({ k: hbuf.level === 1 ? 'h1' : 'h2', t: hbuf.t, pg: p.n }); hbuf = null; st.p.open = st.q.open = -1; lastKind = 'h'; }
     };
@@ -802,7 +821,13 @@ function analyzePdf(pages) {
         continue;
       }
       flushH();
-      if (l.kind === 'note') { notes.push(l.t); continue; }
+      if (l.kind === 'note') {
+        const m = NOTE_MK.exec(l.t);
+        if (m && (m[0].trim() !== '' )) notes.push({ mk: m[0].trim(), t: l.t.slice(m[0].length).replace(/^[\s.)\]]+/, '') });
+        else if (notes.length) notes[notes.length - 1].t += ' ' + l.t;
+        else notes.push({ mk: '', t: l.t });
+        continue;
+      }
       const K = l.kind, S = st[K];
       let text = l.t;
       if (drop) { text = drop + text; drop = ''; }
@@ -825,7 +850,23 @@ function analyzePdf(pages) {
       first = false;
     }
     flushH();
-    if (notes.length) paras.push({ k: 'note', t: notes.join(' '), pg: p.n });
+    // every note goes next to the paragraph that carries its marker; a note whose marker is not found stays at the foot of the page
+    for (const nt of notes) {
+      const core = nt.mk.replace(/[\[\]().]/g, '');
+      let hit = -1, re = null;
+      if (core) {
+        const q = core.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        re = /^\d+$/.test(core)
+          ? new RegExp('(?<=[\\p{L}\\p{M}.,;:!?»”’)\\]])' + q + '(?=[\\s.,;:!?»”’)\\]]|$)|\\[' + q + '\\]|\\(' + q + '\\)', 'u')
+          : new RegExp(q);
+        for (let j = paras.length - 1; j >= pStart; j--) { const pj = paras[j]; if ((pj.k === 'p' || pj.k === 'q') && re.test(pj.t)) { hit = j; break; } }
+      }
+      if (hit >= 0) {
+        const pj = paras[hit];
+        pj.t = pj.t.replace(re, '\u0001' + core + '\u0002');
+        (pj.fn = pj.fn || []).push({ mk: core, t: nt.t });
+      } else paras.push({ k: 'note', t: (nt.mk ? nt.mk + ' ' : '') + nt.t, pg: p.n });
+    }
   }
   // language guess
   const sample = paras.slice(0, 400).map(p => p.t).join(' ').toLowerCase().slice(0, 40000);
@@ -902,7 +943,8 @@ function buildEpub({ title, author, lang, chapters, cover }) {
     c.file = nm;
     let body = '';
     for (const p of c.paras) {
-      const t = escX(p.t), pg = p.pg ? ' data-pg="' + p.pg + '"' : '';
+      const t = escX(p.t).replace(/\u0001([^\u0002]*)\u0002/g, '<sup class="fnref">$1</sup>'), pg = p.pg ? ' data-pg="' + p.pg + '"' : '';
+      if (p.fn) for (const f of p.fn) body += '<aside class="fn" epub:type="footnote"><span class="fnk">' + escX(f.mk) + '</span> ' + escX(f.t) + '</aside>\n';
       if (p.k === 'h1') body += '<h1' + pg + '>' + t + '</h1>\n';
       else if (p.k === 'h2') body += '<h2' + pg + '>' + t + '</h2>\n';
       else if (p.k === 'note') body += '<p class="note"' + pg + '>' + t + '</p>\n';
@@ -1026,7 +1068,7 @@ async function buildSection(P, d, withImages) {
   for (const n of [...sec.querySelectorAll('*')]) {
     for (const a of [...n.attributes]) {
       const nm = a.name.toLowerCase();
-      if (nm === 'class' && (a.value === 'note' || a.value === 'small')) continue;
+      if (nm === 'class' && /^(note|small|fn|fnk|fnref)$/.test(a.value)) continue;
       if (!KEEP_ATTR.has(nm)) n.removeAttribute(a.name);
     }
     if (n.tagName === 'A') {
@@ -1077,7 +1119,7 @@ function renderLibrary() {
   const q = $('#filter').value.trim().toLowerCase();
   const grid = $('#grid');
   grid.replaceChildren();
-  const list = books.filter(b => matches(b, q))
+  const list = books.filter(b => !b.parent && matches(b, q))
     .sort((a, b) => (b.lastRead || b.added) - (a.lastRead || a.added));
   if (settings.group) {
     grid.className = 'groups';
@@ -1101,6 +1143,22 @@ function renderLibrary() {
     }).catch(() => {});
   }
 }
+// mark a work (every version of it) as read or as not read, without touching the reading stats
+async function markRead(p, read) {
+  for (const x of [p, ...books.filter(k => k.parent === p.id)]) {
+    if (x.fmt === 'epub') {
+      x.off = read ? Math.max(x.start, x.end - 1) : x.start;
+      x.maxOff = x.off;
+      recalcBook(x);
+      if (x.srcTotal) x.srcPage = read ? x.srcTotal : 1;
+      if (!read) x.maxPage = 1;
+    } else {
+      x.page = read ? x.pages : 1; x.maxPage = x.page; x.pos = null;
+    }
+    try { await dbPut('books', x); } catch (e) {}
+  }
+  renderLibrary();
+}
 // one line per card; a text that does not fit fades out on the right and slides left while the card is hovered
 function startMq(e) {
   if (e.isContentEditable || e.querySelector('.mq') || e.scrollWidth <= e.clientWidth + 1) return;
@@ -1116,11 +1174,14 @@ function stopMq(e) {
   e.textContent = e.dataset.txt || e.textContent;
 }
 function card(b) {
-  const pct = Math.round(b.page / b.pages * 100);
-  const done = b.page >= b.pages;
+  // a work can have several versions (languages): the card shows the one read last
+  const grp = [b, ...books.filter(x => x.parent === b.id)];
+  const v = grp.reduce((a, x) => (x.lastRead || 0) > (a.lastRead || 0) ? x : a, b);
+  const pct = Math.round(v.page / v.pages * 100);
+  const done = v.page >= v.pages;
   // only the work itself counts (for epubs pages/page are relative to the work), and the line has a fixed height
-  const remain = (!done && b.pagesRead >= 10 && b.timeRead > 0)
-    ? '~' + fmtShort((b.pages - b.page) * b.timeRead / b.pagesRead) + ' left' : '';
+  const remain = (!done && v.pagesRead >= 10 && v.timeRead > 0)
+    ? '~' + fmtShort((v.pages - v.page) * v.timeRead / v.pagesRead) + ' left' : '';
   const t = el('div', { class: 'ctitle', text: b.title, title: 'Double-click to rename' });
   t.addEventListener('dblclick', e => {
     e.stopPropagation();
@@ -1145,11 +1206,11 @@ function card(b) {
       setTimeout(() => { del.classList.remove('arm'); del.textContent = 'x'; }, 3000);
       return;
     }
-    await dbDel('books', b.id); await dbDel('files', b.id); await dbDel('files', b.id + ':epub');
-    books = books.filter(x => x.id !== b.id);
+    for (const x of grp) { await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub'); }
+    books = books.filter(x => !grp.includes(x));
     renderLibrary();
   });
-  const edit = el('button', { class: 'edit', text: 'edit', title: 'Edit title, cover and author' });
+  const edit = el('button', { class: 'edit', text: 'options', title: 'Title, cover, author and languages' });
   edit.addEventListener('click', e => { e.stopPropagation(); openEdit(b); });
   const w = workOf(b);
   let cover;
@@ -1165,9 +1226,21 @@ function card(b) {
   bar.firstChild.style.width = pct + '%';
   const c = el('div', { class: 'card' + (done ? ' done' : '') }, cover,
     el('div', { class: 'cinfo' }, t, sub ? el('div', { class: 'cauthor', text: sub }) : null, bar,
-      el('div', { class: 'cmeta' }, el('span', { text: b.fmt === 'epub' && b.srcTotal ? (b.srcPage || 1) + ' / ' + b.srcTotal : b.page + ' / ' + b.pages }), el('span', { text: done ? 'finished' : remain }))),
+      el('div', { class: 'cmeta' }, el('span', { text: v.fmt === 'epub' && v.srcTotal ? (v.srcPage || 1) + ' / ' + v.srcTotal : v.page + ' / ' + v.pages }), el('span', { text: done ? 'finished' : remain }))),
     edit, del);
-  c.addEventListener('click', () => openBook(b));
+  if (grp.length > 1) {
+    const chips = el('div', { class: 'langs' });
+    grp.forEach(x => {
+      const ch = el('button', { class: 'lang' + (x === v ? ' on' : ''), text: (x.lang && x.lang !== '--' ? x.lang : '??').toUpperCase(), title: langName(x.lang) });
+      ch.addEventListener('click', e => { e.stopPropagation(); openBook(x); });
+      chips.append(ch);
+    });
+    cover.append(chips);
+  }
+  const mk = el('button', { class: 'mark', text: done ? 'mark unread' : 'mark read', title: done ? 'Back to not read' : 'Mark as already read' });
+  mk.addEventListener('click', e => { e.stopPropagation(); markRead(b, !done); });
+  cover.append(mk);
+  c.addEventListener('click', () => openBook(v));
   const mqEls = [t, c.querySelector('.cauthor')].filter(Boolean);
   c.addEventListener('mouseenter', () => mqEls.forEach(startMq));
   c.addEventListener('mouseleave', () => mqEls.forEach(stopMq));
@@ -1183,19 +1256,32 @@ async function makeCover(doc) {
   await p.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
   return c.toDataURL('image/jpeg', 0.72);
 }
-async function addFiles(files) {
+async function addFiles(files, opts) {
   for (const f of files) {
     const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
     const isEpub = /\.epub$/i.test(f.name) || f.type === 'application/epub+zip';
     if (!isPdf && !isEpub) continue;
     if (books.some(b => b.fileName === f.name && b.size === f.size)) { toast('Already in the library: ' + f.name); continue; }
     try {
-      if (isEpub) await addEpub(f); else await addPdf(f);
+      if (isEpub) await addEpub(f, opts || {}); else await addPdf(f, opts || {});
     } catch (e) { toast('Could not open ' + f.name); }
   }
   renderLibrary();
 }
-async function addPdf(f) {
+const LANGS = [['es', 'Spanish'], ['en', 'English'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['ja', 'Japanese'], ['zh', 'Chinese'], ['--', 'Other']];
+const langName = c => (LANGS.find(x => x[0] === c) || [0, c || 'not set'])[1];
+const isComic = w => !!(w && /manga|manhwa|manhua|comic|graphic/i.test(w.format || ''));
+// a book made of pictures has no text layer worth converting: look at a few pages spread over the file
+async function looksTextual(doc) {
+  const N = doc.numPages, picks = new Set();
+  for (let i = 0; i < 6; i++) picks.add(Math.min(N, Math.max(1, Math.round(i * (N - 1) / 5) + 1)));
+  let chars = 0;
+  for (const n of picks) { try { const tc = await (await doc.getPage(n)).getTextContent(); chars += tc.items.reduce((a, it) => a + (it.str || '').length, 0); } catch (e) {} }
+  return chars / picks.size >= 150;
+}
+function adoptFrom(b, p, lang) { b.parent = p.id; b.lang = lang || ''; b.title = p.title; b.author = p.author; b.workId = p.workId; b.linkTried = true; }
+async function addPdf(f, opts) {
+  opts = opts || {};
   if (!hasPdf) { toast('Could not load PDF.js (offline?)'); return; }
   toast('Processing ' + f.name + '...');
   const buf = await f.arrayBuffer();
@@ -1205,12 +1291,18 @@ async function addPdf(f) {
   const b = { id, title: cleanTitle(f.name), fileName: f.name, size: f.size, pages: doc.numPages, page: 1, maxPage: 1, zoom: 1, pos: null,
     cover, author: '', workId: null, coverSrc: 'auto', coverCustom: null, linkTried: true,
     added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
-  autoLink(b);
-  if (settings.convert) {
+  if (opts.parent) adoptFrom(b, opts.parent, opts.lang); else autoLink(b);
+  // manga and the like are read as they are: no conversion
+  const comic = isComic(workOf(b)) || (opts.parent && opts.parent.comic);
+  if (comic) { b.comic = true; }
+  else if (settings.convert) {
     try {
-      const r = await convertPdf(b, doc);
-      if (r) { applyIndex(b, r.info); b.hasPdf = true; toast('Converted to EPUB. Starts at "' + (b.startTitle || 'the beginning') + '"'); }
-      else toast('No readable text layer, kept as PDF');
+      if (!(await looksTextual(doc))) { b.comic = true; toast('Pictures only, kept as PDF'); }
+      else {
+        const r = await convertPdf(b, doc);
+        if (r) { applyIndex(b, r.info); b.hasPdf = true; if (r.lang && !b.lang) b.lang = r.lang; toast('Converted to EPUB. Starts at "' + (b.startTitle || 'the beginning') + '"'); }
+        else toast('No readable text layer, kept as PDF');
+      }
     } catch (e) { toast('Could not convert, kept as PDF'); }
   }
   await dbPut('files', buf, id);
@@ -1219,7 +1311,8 @@ async function addPdf(f) {
   doc.destroy();
   renderLibrary();
 }
-async function addEpub(f) {
+async function addEpub(f, opts) {
+  opts = opts || {};
   toast('Processing ' + f.name + '...');
   const buf = await f.arrayBuffer();
   const P = await loadEpub(buf);
@@ -1231,7 +1324,7 @@ async function addEpub(f) {
     cover, author: P.meta.author || '', workId: null, coverSrc: 'auto', coverCustom: null, linkTried: true,
     added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
   applyIndex(b, info);
-  autoLink(b);
+  if (opts.parent) adoptFrom(b, opts.parent, opts.lang); else autoLink(b);
   await dbPut('files', buf, id + ':epub');
   await dbPut('books', b);
   books.push(b);
@@ -1583,6 +1676,7 @@ function applyEpubStyle() {
   stage.style.setProperty('--efont', f[0]);
   stage.style.setProperty('--esize', s.size + 'px');
   stage.style.setProperty('--ewidth', WIDTHS[s.width] || WIDTHS.medium);
+  stage.classList.toggle('fn-on', s.notes !== false);
   stage.classList.toggle('pgm-num', s.pgmode === 'num');
   stage.classList.toggle('pgm-sheet', s.pgmode === 'sheet');
   const h = bg[0].replace('#', ''), lum = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000;
@@ -1597,6 +1691,8 @@ function renderPop() {
   document.querySelectorAll('#pop .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === s.bg));
   document.querySelectorAll('#widthSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === (s.width || 'medium')));
   document.querySelectorAll('#pgnoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.pgmode || 'none')));
+  document.querySelectorAll('#fnSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === (s.notes !== false)));
+  $('#fnRow').hidden = !(epubOn && E && E.hasNotes);
   $('#sizeV').textContent = s.size;
   if (cur && cur.fmt === 'epub') {
     $('#rngInfo').textContent = cur.manual ? 'Range set by you' : (cur.how === 'none' ? 'No front matter detected' : 'Starts at "' + (cur.startTitle || 'the first chapter') + '"' + (cur.end < cur.total ? ', ends before "' + (cur.endTitle || 'the end matter') + '"' : ''));
@@ -1660,7 +1756,7 @@ function eGoPage(n) {
     return;
   }
   n = clamp(Math.round(n) || 1, 1, cur.pages);
-  eScrollToOff(n === 1 ? cur.start : cur.start + (n - 1) * CPP, n === 1);
+  eScrollToOff(n === 1 ? cur.start : cur.start + (n - 1) * CPP + 4, n === 1);
   eOnScroll(true);
 }
 
@@ -1794,6 +1890,9 @@ async function openEpub(b) {
     }
   }
   E.total = o;
+  E.hasNotes = !!root.querySelector('aside.fn');
+  stage.classList.toggle('has-fn', E.hasNotes);
+  renderPop();
   if (b.total !== o) { b.total = o; b.end = Math.min(b.end, o); b.start = Math.min(b.start, b.end); }
   b.bookmarks = b.bookmarks || [];
   recalcBook(b);
@@ -1811,6 +1910,7 @@ async function openEpub(b) {
 function epubClose() {
   if (E && E.P) E.P.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
   epubOn = false; E = null;
+  stage.classList.remove('has-fn');
   $('#epub').replaceChildren();
   stage.classList.remove('epub');
   $('#reader').classList.remove('is-epub');
@@ -1820,7 +1920,9 @@ function epubClose() {
 let eRaf = 0;
 function eOnScroll(force) {
   if (!epubOn || !E || !E.ready || E.lock || !cur) return;
-  const off = eCurOff();
+  let off = eCurOff();
+  // once the end of the work is on screen the book is read, even when its last page is only a few lines
+  if (E.endMark && E.endMark.isConnected && off >= cur.start && off < cur.end && E.endMark.getBoundingClientRect().top < stage.getBoundingClientRect().bottom - 24) off = Math.max(off, cur.end - 1);
   cur.off = off;
   if (off > (cur.maxOff || 0)) cur.maxOff = off;
   const wp = wpOf(cur, off);
@@ -1894,7 +1996,7 @@ async function convertPdf(b, doc) {
   await dbPut('files', ebuf, b.id + ':epub');
   const pgOff = new Map(); let o = 0;
   for (const p of A.paras) { const l = normTxt(p.t).length; if (!l) continue; if (!pgOff.has(p.pg)) pgOff.set(p.pg, o); o += l; }
-  return { info, pgOff, total: o };
+  return { info, pgOff, total: o, lang: A.lang };
 }
 function offOfPage(pgOff, total, page) {
   let best = null;
@@ -2089,8 +2191,38 @@ function refreshEdit() {
   $('#eConvert').hidden = isE && !ed.b.hasPdf;
   $('#eConvert').textContent = isE ? 'convert again' : 'convert to epub';
   $('#eDownload').hidden = !isE;
+  renderLangs();
   $('#eCoverAuto').classList.toggle('on', ed.coverSrc === 'auto' || (ed.coverSrc === 'custom' && !ed.coverCustom));
   $('#eCoverPage').classList.toggle('on', ed.coverSrc === 'page');
+}
+function renderLangs() {
+  if (!ed) return;
+  const p = ed.b, box = $('#eLangs');
+  box.replaceChildren();
+  const grp = [p, ...books.filter(x => x.parent === p.id)];
+  grp.forEach(x => {
+    const sel = el('select', {}, ...LANGS.map(([c, n]) => { const o = el('option', { value: c, text: n }); if ((x.lang || '') === c) o.selected = true; return o; }));
+    if (!x.lang) sel.prepend(el('option', { value: '', text: 'language?', selected: true }));
+    sel.addEventListener('change', async () => { x.lang = sel.value; try { await dbPut('books', x); } catch (e) {} renderLibrary(); });
+    const row = el('div', { class: 'row mid', style: 'margin:4px 0' }, sel,
+      el('span', { class: 'muted', style: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: (x.fmt === 'epub' ? 'EPUB' : 'PDF') + ' · ' + (x.fileName || '') }));
+    if (x !== p) {
+      const rm = el('button', { text: 'remove' });
+      rm.addEventListener('click', async () => {
+        if (!rm.classList.contains('arm')) { rm.classList.add('arm'); rm.textContent = 'sure?'; setTimeout(() => { rm.classList.remove('arm'); rm.textContent = 'remove'; }, 3000); return; }
+        await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub');
+        books = books.filter(k => k !== x);
+        renderLangs(); renderLibrary();
+      });
+      row.append(rm);
+    }
+    box.append(row);
+  });
+  const used = new Set(grp.map(x => x.lang));
+  const sel = $('#eLangSel');
+  sel.replaceChildren(...LANGS.map(([c, n]) => el('option', { value: c, text: n })));
+  const free = LANGS.find(([c]) => !used.has(c));
+  if (free) sel.value = free[0];
 }
 function openEdit(b) {
   ed = { b, workId: b.workId || null, coverSrc: b.coverSrc || 'auto', coverCustom: b.coverCustom || null, photo: undefined };
@@ -2178,6 +2310,7 @@ async function saveEdit() {
       try { await dbPut('meta', authorPhotos, 'authorPhotos'); } catch (e) { toast('Could not save the photo'); }
     }
   }
+  for (const x of books.filter(k => k.parent === b.id)) { x.title = b.title; x.author = b.author; x.workId = b.workId; try { await dbPut('books', x); } catch (e) {} }
   try { await dbPut('books', b); } catch (e) { toast('Could not save the changes'); }
   $('#edit').hidden = true;
   ed = null;
@@ -2328,6 +2461,14 @@ function urlField(sel, apply) {
 urlField('#eCoverUrl', v => { ed.coverCustom = v; ed.coverSrc = 'custom'; });
 urlField('#ePhotoUrl', v => { ed.photo = v; });
 $('#eSave').addEventListener('click', saveEdit);
+$('#eLangAdd').addEventListener('click', () => { if (ed) $('#verIn').click(); });
+$('#verIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !ed) return;
+  const p = ed.b;
+  await addFiles([f], { parent: p, lang: $('#eLangSel').value });
+  if (ed) renderLangs();
+});
 $('#eConvert').addEventListener('click', async () => {
   const b = ed && ed.b; if (!b) return;
   $('#edit').hidden = true; ed = null;
@@ -2412,6 +2553,7 @@ document.addEventListener('keydown', e => {
   Object.entries(BGS).forEach(([k, v]) => { const b = el('button', { class: 'sw', 'data-bg': k, title: v[2] }); b.style.background = v[0]; b.addEventListener('click', () => setEpubStyle({ bg: k })); sw.append(b); });
   document.querySelectorAll('#widthSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ width: b.dataset.w })));
   document.querySelectorAll('#pgnoSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ pgmode: b.dataset.v })));
+  document.querySelectorAll('#fnSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ notes: b.dataset.v === '1' })));
   $('#sizeDn').addEventListener('click', () => eSizeStep(-1));
   $('#sizeUp').addEventListener('click', () => eSizeStep(1));
   $('#dispBtn').addEventListener('click', e => { e.stopPropagation(); const p = $('#pop'); p.hidden = !p.hidden; if (!p.hidden) renderPop(); });
@@ -2443,7 +2585,7 @@ document.addEventListener('keydown', e => {
     if (s && s.days) stats = s;
     const st = await dbGet('meta', 'settings');
     if (st) settings = Object.assign(settings, st);
-    settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none' }, settings.epub || {});
+    settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true }, settings.epub || {});
     if (settings.epub.pgnos === true && settings.epub.pgmode === 'none') settings.epub.pgmode = 'num';
     if (!WIDTHS[settings.epub.width]) settings.epub.width = 'medium';
     if (!FONTS[settings.epub.font]) settings.epub.font = 'literata';

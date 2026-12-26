@@ -126,9 +126,9 @@ input:focus,textarea:focus{background:var(--card3)}
 #zoomv{min-width:56px;text-align:center;background:transparent;color:var(--muted)}
 #zoomv:hover{background:var(--card2)}
 #timer{color:var(--muted);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
-#seek{width:100%;margin:0;height:10px;accent-color:var(--accent);background:var(--card);display:block}
+#seek{width:100%;margin:0;height:18px;accent-color:var(--accent);background:var(--card);display:block}
 .seekwrap{position:relative;background:var(--card)}
-.tick{position:absolute;top:0;width:2px;height:10px;margin-left:5px;background:var(--accent-hi);pointer-events:none;display:none}
+.tick{position:absolute;top:0;width:2px;height:18px;margin-left:5px;background:var(--accent-hi);pointer-events:none;display:none}
 .body{flex:1;display:flex;min-height:0}
 #stage{flex:1;overflow:auto;scrollbar-gutter:stable;padding:12px;background:var(--stage);position:relative}
 /* continuous (waterfall) layout: all pages stacked, rendered lazily */
@@ -196,6 +196,7 @@ input:focus,textarea:focus{background:var(--card3)}
 .bar .ibtn:disabled{opacity:.35;cursor:default}
 .bar #panelBtn.on{background:var(--accent-hi);color:#191919}
 #reader.is-manga .ibtn.mgonly{display:inline-flex}
+#reader.is-epub #dispBtn,#reader.is-manga #dispBtn{display:inline-flex}
 .chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
 #reader.is-epub .epubonly{display:inline-block}
 #reader.is-epub .pdfonly{display:none}
@@ -336,9 +337,8 @@ input:focus,textarea:focus{background:var(--card3)}
 
   <section id="reader" hidden>
     <div class="bar">
-      <button id="backBtn">&lt; Library</button>
+      <button id="backBtn" class="iconbtn" title="Library" aria-label="Back to the library"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></button>
       <span class="t" id="rtitle"></span>
-      <a id="notionLink" class="btnlink" target="_blank" rel="noopener" title="Open this work in Notion" hidden>notion</a>
       <span class="sep mgonly"></span>
       <button id="chPrev" class="mgonly ibtn" title="Previous chapter ([)" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="m12 6-6 6 6 6"/><path d="m19 6-6 6 6 6"/></svg></button>
       <button id="chList" class="mgonly ibtn" title="Chapter list" aria-label="Chapter list"><svg viewBox="0 0 24 24"><path d="M4 7h.01M4 12h.01M4 17h.01"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button>
@@ -353,7 +353,7 @@ input:focus,textarea:focus{background:var(--card3)}
       <button id="zoomv" class="pdfonly" title="Reset zoom">100%</button>
       <button id="zoomIn" class="pdfonly" title="Zoom in (+)">+</button>
       <button id="themeBtn" class="pdfonly" title="Change page theme">dark</button>
-      <button id="dispBtn" class="epubonly" title="Reading options">display</button>
+      <button id="dispBtn" class="epubonly iconbtn" title="Display" aria-label="Display settings"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <span class="sep"></span>
       <span class="spacer"></span>
       <button id="searchBtn" class="iconbtn" title="Search in this book (Ctrl+F)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -381,9 +381,6 @@ input:focus,textarea:focus{background:var(--card3)}
       <div id="stage"><div id="pages"></div><article id="epub"></article></div>
       <aside id="side" hidden>
         <div class="tabs">
-          <button id="tabSearch">Search</button>
-          <button id="tabMarks">Bookmarks</button>
-          <button id="tabChaps" class="mgonly">Chapters</button>
           <span class="spacer"></span>
           <button id="closeSide">x</button>
         </div>
@@ -1920,9 +1917,6 @@ async function openBook(b) {
   const ttl = ser ? ser.title + ' · ' + chapLabel(b, ser) : b.title;
   $('#rtitle').textContent = ttl;
   $('#rtitle').title = ttl;
-  const wk = workOf(b) || (ser && workOf(ser)), nl = $('#notionLink');
-  nl.hidden = !(wk && wk.url);
-  if (wk && wk.url) nl.href = wk.url;
   tops = []; hts = [];
   pagesEl.className = theme;
   pagesEl.style.paddingBottom = '';
@@ -2237,9 +2231,6 @@ async function openEpub(b) {
   cur = b;
   showView('reader');
   $('#rtitle').textContent = b.title; $('#rtitle').title = b.title;
-  const wk = workOf(b), nl = $('#notionLink');
-  nl.hidden = !(wk && wk.url);
-  if (wk && wk.url) nl.href = wk.url;
   epubOn = true;
   $('#reader').classList.add('is-epub');
   stage.classList.add('epub');
@@ -2535,9 +2526,6 @@ function openSide(tab) {
   $('#paneSearch').hidden = tab !== 'search';
   $('#paneMarks').hidden = tab !== 'marks';
   $('#paneChaps').hidden = tab !== 'chaps';
-  $('#tabSearch').classList.toggle('on', tab === 'search');
-  $('#tabMarks').classList.toggle('on', tab === 'marks');
-  $('#tabChaps').classList.toggle('on', tab === 'chaps');
   if (tab === 'chaps') renderChaps();
   else if (tab === 'search') { $('#q').focus(); $('#q').select(); } else $('#bmNote').focus();
 }
@@ -2799,7 +2787,6 @@ $('#chPrev').addEventListener('click', () => chStep(-1));
 $('#chNext').addEventListener('click', () => chStep(1));
 $('#nextHint').addEventListener('click', () => chStep(1));
 $('#chList').addEventListener('click', () => openSide('chaps'));
-$('#tabChaps').addEventListener('click', () => openSide('chaps'));
 $('#chSplit').addEventListener('click', splitHere);
 document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('click', () => setDir(b.dataset.d)));
 $('#cStart').addEventListener('click', async () => {
@@ -2956,8 +2943,6 @@ $('#bmAdd').addEventListener('click', () => {
 });
 $('#searchBtn').addEventListener('click', () => openSide('search'));
 $('#panelBtn').addEventListener('click', () => openSide('marks'));
-$('#tabSearch').addEventListener('click', () => openSide('search'));
-$('#tabMarks').addEventListener('click', () => openSide('marks'));
 $('#closeSide').addEventListener('click', () => { $('#side').hidden = true; });
 $('#fsBtn').addEventListener('click', async () => {
   try {

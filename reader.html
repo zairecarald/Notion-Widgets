@@ -44,6 +44,11 @@ button.primary:hover{background:#fff}
 button.on{background:var(--accent-hi);color:#191919}
 input[type=text],input[type=number],input:not([type]),textarea{background:var(--card2);color:var(--text);border:0;border-radius:var(--r-btn);padding:6px 14px;outline:none}
 input:focus,textarea:focus{background:var(--card3)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;border-radius:999px;background:#3a3a3a;position:relative;cursor:pointer;margin:0;transition:background .15s;outline:none}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#9a9a9a;transition:transform .15s,background .15s}
+input[type=checkbox]:checked{background:#e8e8e8}
+input[type=checkbox]:checked::after{transform:translateX(14px);background:#191919}
+input[type=checkbox]:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 select{-webkit-appearance:none;appearance:none;background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aaaaaa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--text);border:0;border-radius:var(--r-btn);padding:6px 34px 6px 14px;outline:none;cursor:pointer;font:inherit;max-width:100%;transition:background-color .15s}
 select:hover,select:focus{background-color:var(--card3)}
 option{background:#252525;color:#e8e8e8}
@@ -314,6 +319,10 @@ option{background:#252525;color:#e8e8e8}
             <button id="eChapAdd">add chapters</button></div>
         </div>
         <input type="file" id="chapIn" accept=".pdf,application/pdf" multiple hidden>
+        <div class="fl" id="eProcRow" hidden><span>Process</span>
+          <div class="row mid" style="gap:16px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="pOcr" checked>read text</label><label class="chk" title="Narration over the art, thoughts and signs. Takes longer."><input type="checkbox" id="pOut" checked>text outside bubbles</label><label class="chk" title="Only pages whose picture is small are enlarged"><input type="checkbox" id="pUp" checked>sharpen low resolution</label><span class="spacer"></span><button id="ocrBtn" title="Reads the text of the pages (to search it) and sharpens the pages with a low resolution. Pages are never removed or cut.">process</button></div>
+          <div class="muted" id="ostatus"></div>
+        </div>
         <div class="fl" id="eLangRow"><span>Languages</span>
           <div id="eLangs"></div>
           <div class="row mid"><select id="eLangSel"></select><button id="eLangAdd" title="Add a PDF or EPUB of this work in another language">add a version</button></div>
@@ -386,12 +395,7 @@ option{background:#252525;color:#e8e8e8}
       <aside id="side" hidden>
         <div class="pane" id="paneSearch">
           <input id="q" type="text" placeholder="type text and press Enter">
-          <div id="ocrBox" hidden>
-            <div class="row mid"><select id="ocrLang" title="Language of the text in the pages"></select><button id="ocrBtn" title="Reads the text of the pages (to search it) and sharpens the pages that have a low resolution. Pages are never removed or cut.">process</button></div>
-            <div class="row mid" style="gap:14px;margin-top:6px"><label class="chk"><input type="checkbox" id="pOcr" checked>read text</label><label class="chk"><input type="checkbox" id="pUp" checked title="Only pages whose picture is small are enlarged">sharpen low resolution</label></div>
-            <div class="muted" id="ostatus" style="margin-top:6px"></div>
-            <label class="chk" id="qAllL" hidden style="margin-top:6px"><input type="checkbox" id="qAll">search the whole series</label>
-          </div>
+          <label class="chk" id="qAllL" hidden style="margin:8px 2px 0"><input type="checkbox" id="qAll">search the whole series</label>
           <div class="muted" id="sstatus"></div>
           <div class="list" id="results"></div>
         </div>
@@ -1229,7 +1233,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-e';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-g';
     }).catch(() => {});
   }
 }
@@ -1541,6 +1545,7 @@ async function setDir(d) {
   try { await dbPut('meta', settings, 'settings'); } catch (e) {}
   if (cur && cur.series && pdfDoc && tops.length) {
     const was = cur.pos || { p: cur.page, f: 0 };
+    { const sr = seriesOf(cur); cur.zoom = sr[d !== 'v' ? 'zoomH' : 'zoom'] || (d !== 'v' ? 1 : 0.66); }
     stage.classList.toggle('hmode', d !== 'v');
     stage.classList.toggle('rtl', d === 'rtl');
     $('#seek').style.direction = d === 'rtl' ? 'rtl' : '';
@@ -1919,6 +1924,7 @@ function goPage(n) {
 function setZoom(z) {
   if (!cur) return;
   cur.zoom = clamp(z, 0.4, 4);
+  if (cur.series) { const sr = seriesOf(cur); sr[hz() ? 'zoomH' : 'zoom'] = cur.zoom; dbPut('books', sr); }   // one zoom for the whole series
   relayout();
 }
 stage.addEventListener('wheel', e => {
@@ -1977,8 +1983,7 @@ async function openBook(b) {
   textCache = {};
   ocrTok++; ocrData = null; upData = null;
   try { ocrData = await dbGet('meta', 'ocr:' + b.id) || null; upData = await dbGet('meta', 'upl:' + b.id) || null; } catch (e) {}
-  $('#ocrBox').hidden = false; $('#qAllL').hidden = !b.series; $('#qAll').checked = false; $('#ostatus').textContent = (ocrData || upData) ? ((ocrData && ocrData.done ? 'Text read. ' : (ocrData ? 'Text partly read. ' : '')) + (upData ? Object.keys(upData.pages).length + ' pages sharpened.' : '')) : '';
-  $('#ocrLang').value = (ser && OCR_OF[ser.chapLang]) || settings.ocrLang || 'eng';
+  $('#qAllL').hidden = !b.series; $('#qAll').checked = false;
   searchQ = '';
   $('#q').value = ''; $('#results').replaceChildren(); $('#sstatus').textContent = '';
   b.pages = doc.numPages;
@@ -1987,6 +1992,7 @@ async function openBook(b) {
   b.page = clamp(fresh ? b.startPage : (b.page || 1), 1, b.pages);
   b.maxPage = Math.max(b.maxPage || 0, b.page);
   b.zoom = b.zoom || 1;
+  if (b.series) b.zoom = ser[hz() ? 'zoomH' : 'zoom'] || (hz() ? 1 : 0.66);   // manga opens at 66% when read down the page
   b.bookmarks = b.bookmarks || [];
   const start = b.pos || { p: b.page, f: 0 };
   sessionSec = 0;
@@ -2013,7 +2019,6 @@ function closeBook(keep) {
   if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
   epubClose();
   cur = null; ocrTok++; ocrData = null; upData = null;
-  $('#ocrBox').hidden = true;
   setMangaMode(false);
   $('#nextHint').hidden = true;
   if (keep) return;
@@ -2548,7 +2553,7 @@ async function getOcrWorker(lang) {
   const opts = tessLocal ? { workerPath: abs('vendor/tesseract/worker.min.js'), corePath: abs('vendor/tesseract/core'), langPath: abs('vendor/tesseract/lang') } : undefined;
   let w;
   try { w = await Tesseract.createWorker(lang, 1, opts); } catch (e) { if (!opts) throw e; w = await Tesseract.createWorker(lang); }   // a file missing in vendor/: use the CDN
-  try { await w.setParameters({ tessedit_pageseg_mode: '11' }); } catch (e) {}   // sparse text: bubbles are scattered
+  ocrMode = '';
   ocrWorker = w; ocrWorkerLang = lang;
   return w;
 }
@@ -2559,7 +2564,124 @@ function wordsOf(data) {
   return out;
 }
 // one page -> [[text, x0, y0, x1, y1]] with the box in thousandths of the page, so it fits any zoom
-async function ocrPage(doc, n, worker, ready) {
+// text units of one page -> [[text, x0, y0, x1, y1]] with the box in thousandths of the page, so it fits any zoom.
+// A unit is a whole speech bubble when bubbles can be found (much more reliable than reading the page as a whole), else single words.
+const cleanTxt = t => t.replace(/[^\p{L}\p{N}¿?¡!.,:;…'"“”‘’()\-—\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+function findBubbles(cvs) {
+  const sc = Math.min(1, 700 / cvs.width), w = Math.round(cvs.width * sc), h = Math.round(cvs.height * sc);
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const tx = t.getContext('2d', { willReadFrequently: true });
+  tx.drawImage(cvs, 0, 0, w, h);
+  const px = tx.getImageData(0, 0, w, h).data, N = w * h;
+  const g = new Uint8Array(N), white = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = px[i * 4], gg = px[i * 4 + 1], b = px[i * 4 + 2];
+    g[i] = (r * 299 + gg * 587 + b * 114) / 1000 | 0;
+    white[i] = g[i] > 215 && Math.max(r, gg, b) - Math.min(r, gg, b) < 28 ? 1 : 0;
+  }
+  const seen = new Uint8Array(N), out = [], stack = new Int32Array(N);
+  for (let s0 = 0; s0 < N; s0++) {
+    if (!white[s0] || seen[s0]) continue;
+    let sp = 0, area = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, border = false;
+    stack[sp++] = s0; seen[s0] = 1;
+    const pts = [];
+    while (sp) {
+      const i = stack[--sp], x = i % w, y = (i / w) | 0;
+      area++; pts.push(i);
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) border = true;
+      if (x > 0 && white[i - 1] && !seen[i - 1]) { seen[i - 1] = 1; stack[sp++] = i - 1; }
+      if (x < w - 1 && white[i + 1] && !seen[i + 1]) { seen[i + 1] = 1; stack[sp++] = i + 1; }
+      if (y > 0 && white[i - w] && !seen[i - w]) { seen[i - w] = 1; stack[sp++] = i - w; }
+      if (y < h - 1 && white[i + w] && !seen[i + w]) { seen[i + w] = 1; stack[sp++] = i + w; }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (border || area < N * 0.0012 || area > N * 0.2 || bw < 12 || bh < 12) continue;
+    let dark = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y * w + x] < 120) dark++;
+    const dens = dark / (bw * bh);
+    if (dens < 0.012 || dens > 0.4) continue;
+    const rmin = new Int32Array(bh).fill(w), rmax = new Int32Array(bh).fill(-1);
+    for (const i of pts) { const x = i % w, y = ((i / w) | 0) - y0; if (x < rmin[y]) rmin[y] = x; if (x > rmax[y]) rmax[y] = x; }
+    out.push({ x0, y0, x1, y1, area, rmin, rmax });
+  }
+  out.sort((a, b) => b.area - a.area);
+  const keep = [];
+  for (const c of out) if (!keep.some(k => c.x0 >= k.x0 && c.x1 <= k.x1 && c.y0 >= k.y0 && c.y1 <= k.y1)) keep.push(c);
+  return { sc, bubbles: keep.slice(0, 40) };
+}
+function cropBubble(cvs, c, sc) {
+  const pad = 10, X0 = Math.max(0, Math.floor(c.x0 / sc) - pad), Y0 = Math.max(0, Math.floor(c.y0 / sc) - pad);
+  const X1 = Math.min(cvs.width, Math.ceil((c.x1 + 1) / sc) + pad), Y1 = Math.min(cvs.height, Math.ceil((c.y1 + 1) / sc) + pad);
+  const cw = X1 - X0, ch = Y1 - Y0, o = document.createElement('canvas');
+  o.width = cw; o.height = ch;
+  const ox = o.getContext('2d', { willReadFrequently: true });
+  ox.drawImage(cvs, X0, Y0, cw, ch, 0, 0, cw, ch);
+  const im = ox.getImageData(0, 0, cw, ch), d = im.data;
+  // everything outside the white area of the bubble (art around its corners) is painted white
+  for (let y = 0; y < ch; y++) {
+    const sy = Math.min(c.y1 - c.y0, Math.max(0, Math.floor((Y0 + y) * sc) - c.y0));
+    const inY = (Y0 + y) * sc >= c.y0 - 1 && (Y0 + y) * sc <= c.y1 + 1;
+    const lo = inY ? (c.rmin[sy] / sc) - 3 - X0 : cw, hi = inY ? (c.rmax[sy] / sc) + 3 - X0 : -1;
+    for (let x = 0; x < cw; x++) if (x < lo || x > hi) { const k = (y * cw + x) * 4; d[k] = d[k + 1] = d[k + 2] = 255; }
+  }
+  ox.putImageData(im, 0, 0);
+  return o;
+}
+let ocrMode = '';
+async function ocrMode_(worker, m) { if (ocrMode === m) return; try { await worker.setParameters({ tessedit_pageseg_mode: m, preserve_interword_spaces: '1' }); } catch (e) {} ocrMode = m; }
+// words that sit close to each other (same line, or lines one below the other) form one block of text
+function groupWords(ws) {
+  const n = ws.length, par = Array.from({ length: n }, (_, i) => i);
+  const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const a = ws[i], b = ws[j], ha = a.y1 - a.y0, hb = b.y1 - b.y0, hh = Math.max(ha, hb, 1);
+    const dx = Math.max(0, Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1)), dy = Math.max(0, Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1));
+    if (Math.min(ha, hb) / hh > 0.5 && dx < hh * 1.3 && dy < hh * 0.9) par[find(i)] = find(j);
+  }
+  const groups = {};
+  ws.forEach((w, i) => (groups[find(i)] = groups[find(i)] || []).push(w));
+  return Object.values(groups).map(g => {
+    const hh = Math.max(...g.map(w => w.y1 - w.y0), 1);
+    g.sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1));
+    const lines = [];
+    for (const w of g) {
+      const L = lines[lines.length - 1];
+      if (L && Math.abs((w.y0 + w.y1) / 2 - L.cy) < hh * 0.6) { L.ws.push(w); L.cy = (L.cy * (L.ws.length - 1) + (w.y0 + w.y1) / 2) / L.ws.length; }
+      else lines.push({ ws: [w], cy: (w.y0 + w.y1) / 2 });
+    }
+    const text = lines.map(L => L.ws.sort((a, b) => a.x0 - b.x0).map(w => w.text).join(' ')).join(' ');
+    return { text, x0: Math.min(...g.map(w => w.x0)), y0: Math.min(...g.map(w => w.y0)), x1: Math.max(...g.map(w => w.x1)), y1: Math.max(...g.map(w => w.y1)) };
+  });
+}
+async function ocrUnits(cvs, worker, outside) {
+  const W = cvs.width, H = cvs.height, units = [], boxes = [];
+  const { sc, bubbles } = findBubbles(cvs);
+  if (bubbles.length) {
+    await ocrMode_(worker, '6');
+    for (const c of bubbles) {
+      const { data } = await worker.recognize(cropBubble(cvs, c, sc));
+      const text = cleanTxt(data.text != null ? data.text : wordsOf(data).map(w => w.text).join(' '));
+      if (!/[\p{L}\p{N}]{2}/u.test(text) || (data.confidence != null && data.confidence < 30)) continue;
+      const bx = [c.x0 / sc, c.y0 / sc, (c.x1 + 1) / sc, (c.y1 + 1) / sc];
+      boxes.push(bx);
+      units.push([text, Math.round(bx[0] / W * 1000), Math.round(bx[1] / H * 1000), Math.round(bx[2] / W * 1000), Math.round(bx[3] / H * 1000)]);
+    }
+  }
+  // text that is not in a bubble (narration over the art, thoughts, signs): read the page and group the words into blocks
+  if (outside || !units.length) {
+    await ocrMode_(worker, '11');
+    const { data } = await worker.recognize(cvs);
+    const ws = wordsOf(data).filter(w => w.bbox && w.text && /[\p{L}\p{N}]{2}/u.test(w.text) && (w.confidence == null || w.confidence >= 55))
+      .map(w => ({ text: cleanTxt(w.text), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 }))
+      .filter(w => w.text && !boxes.some(b => { const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2; return cx >= b[0] - 8 && cx <= b[2] + 8 && cy >= b[1] - 8 && cy <= b[3] + 8; }));
+    for (const g of groupWords(ws)) units.push([g.text, Math.round(g.x0 / W * 1000), Math.round(g.y0 / H * 1000), Math.round(g.x1 / W * 1000), Math.round(g.y1 / H * 1000)]);
+  }
+  // manga is read from the top right: bands from top to bottom, right to left inside a band
+  units.sort((a, b) => (Math.round(a[2] / 150) - Math.round(b[2] / 150)) || (b[1] - a[1]));
+  return units;
+}
+async function ocrPage(doc, n, worker, ready, outside) {
   let cvs = ready;
   if (!cvs) {
     const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 });
@@ -2568,10 +2690,7 @@ async function ocrPage(doc, n, worker, ready) {
     cvs.width = Math.floor(vp.width); cvs.height = Math.floor(vp.height);
     await pg.render({ canvasContext: cvs.getContext('2d'), viewport: vp }).promise;
   }
-  const { data } = await worker.recognize(cvs);
-  const W = cvs.width, H = cvs.height;
-  return wordsOf(data).filter(w => w.text && w.text.trim() && (w.confidence == null || w.confidence >= 45) && w.bbox)
-    .map(w => [w.text.trim(), Math.round(w.bbox.x0 / W * 1000), Math.round(w.bbox.y0 / H * 1000), Math.round(w.bbox.x1 / W * 1000), Math.round(w.bbox.y1 / H * 1000)]);
+  return ocrUnits(cvs, worker, outside);
 }
 /* sharpening: pages whose picture is small are enlarged 2x with a neural network (TensorFlow.js, loaded when needed) and kept next to the PDF */
 async function loadUpscaler() {
@@ -2612,6 +2731,14 @@ async function enhancePage(doc, n, up) {
 async function purgeProc(b) {
   try { await dbDel('meta', 'ocr:' + b.id); await dbDel('meta', 'upl:' + b.id); for (let n = 1; n <= (b.pages || 0); n++) await dbDel('meta', 'up:' + b.id + ':' + n); } catch (e) {}
 }
+const flat = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function unitItem(label, text, q, onClick) {
+  const i = flat(text).indexOf(flat(q)), shown = text.length > 220 ? text.slice(0, 220) + '…' : text;
+  const body = i >= 0 && i + q.length <= shown.length ? [shown.slice(0, i), el('mark', { text: shown.slice(i, i + q.length) }), shown.slice(i + q.length)] : [shown];
+  const it = el('div', { class: 'item' }, el('span', { class: 'pg', text: label }), el('span', {}, ...body));
+  it.addEventListener('click', onClick);
+  return it;
+}
 const ocrText = d => n => (d && d.pages[n] ? d.pages[n].map(w => w[0]).join(' ') : '');
 function refreshAfterOcr() {
   textCache = {};
@@ -2619,51 +2746,66 @@ function refreshAfterOcr() {
   updateVisible();
   if (searchQ) refreshHits();
 }
-async function startOcr() {
-  if (!cur || epubOn || !pdfDoc) return;
+async function loadDocOf(b) {
+  const buf = await dbGet('files', b.fileId || b.id);
+  if (!buf) throw new Error('missing file');
+  let doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), cMapUrl: PDFJS + 'cmaps/', cMapPacked: true }).promise;
+  if (b.series) doc = rangeDoc(doc, b.from, b.to);
+  return doc;
+}
+const ocrLangOf = b => { const sr = b.series ? seriesOf(b) : b; return (sr && (OCR_OF[sr.chapLang] || OCR_OF[sr.lang])) || 'eng'; };
+// processes one book, or every chapter of a series, from the options dialog
+async function startProcess(target) {
   if (ocrBusy) { ocrTok++; return; }
-  const b = cur, doc = pdfDoc, lang = $('#ocrLang').value, st = $('#ostatus'), btn = $('#ocrBtn');
-  const doOcr = $('#pOcr').checked; let doUp = $('#pUp').checked;
-  if (!doOcr && !doUp) { st.textContent = 'Tick at least one of the two options.'; return; }
-  settings.ocrLang = lang; try { dbPut('meta', settings, 'settings'); } catch (e) {}
+  const st = $('#ostatus'), btn = $('#ocrBtn');
+  const doOcr = $('#pOcr').checked, doOut = $('#pOut').checked; let doUp = $('#pUp').checked;
+  if (!doOcr && !doUp) { st.textContent = 'Switch on at least one of the two options.'; return; }
+  const list = target.isSeries ? seriesChapters(target) : [target];
+  if (!list.length) { st.textContent = 'There are no chapters to process.'; return; }
   const tok = ++ocrTok;
   ocrBusy = true; btn.textContent = 'stop'; st.textContent = 'Loading the engines...';
   try {
+    const lang = ocrLangOf(list[0]);
     let w = null, up = null;
     if (doOcr) { try { w = await getOcrWorker(lang); } catch (e) { st.textContent = 'Could not load the OCR engine (are you online?)'; return; } }
     if (doUp) { try { up = await loadUpscaler(); } catch (e) { doUp = false; st.textContent = 'Could not load the sharpening engine, only the text will be read.'; if (!doOcr) return; } }
-    const data = ocrData && ocrData.lang === lang ? ocrData : { lang, pages: {}, done: false };
-    if (doOcr) ocrData = data;
-    const ud = upData || { pages: {}, checked: {} };
-    if (doUp) upData = ud;
-    let words = 0, sharp = 0, stopped = false;
-    for (let n = 1; n <= b.pages; n++) {
-      if (tok !== ocrTok || cur !== b) { st.textContent = 'Stopped at page ' + n + ' / ' + b.pages + '. What was done is kept.'; stopped = true; break; }
-      let ready = null;
-      if (doUp && up && !ud.checked[n]) {
-        st.textContent = 'Checking and sharpening... page ' + n + ' / ' + b.pages;
-        try {
-          const r = await enhancePage(doc, n, up);
-          if (r) { await dbPut('meta', r.blob, 'up:' + b.id + ':' + n); ud.pages[n] = { w: r.w, h: r.h }; ready = r.cvs; }
-        } catch (e) {}
-        ud.checked[n] = 1;
+    let wordsAll = 0, sharpAll = 0, stopped = false;
+    for (let k = 0; k < list.length && !stopped; k++) {
+      const b = list[k];
+      const pre = list.length > 1 ? 'Chapter ' + (k + 1) + ' / ' + list.length + ' · ' : '';
+      let doc;
+      try { doc = await loadDocOf(b); } catch (e) { continue; }
+      const old = await dbGet('meta', 'ocr:' + b.id).catch(() => null);
+      const data = old && old.lang === lang ? old : { lang, pages: {}, done: false };
+      const ud = (await dbGet('meta', 'upl:' + b.id).catch(() => null)) || { pages: {}, checked: {} };
+      const total = doc.numPages;
+      for (let n = 1; n <= total; n++) {
+        if (tok !== ocrTok) { stopped = true; break; }
+        let ready = null;
+        if (doUp && up && !ud.checked[n]) {
+          st.textContent = pre + 'sharpening, page ' + n + ' / ' + total;
+          try {
+            const r = await enhancePage(doc, n, up);
+            if (r) { await dbPut('meta', r.blob, 'up:' + b.id + ':' + n); ud.pages[n] = { w: r.w, h: r.h }; ready = r.cvs; }
+          } catch (e) {}
+          ud.checked[n] = 1;
+        }
+        if (doOcr && !data.pages[n]) {
+          st.textContent = pre + 'reading text, page ' + n + ' / ' + total;
+          try { data.pages[n] = await ocrPage(doc, n, w, ready, doOut); } catch (e) { data.pages[n] = []; }
+        }
+        if (n % 4 === 0) { try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {} }
       }
-      if (doOcr && !data.pages[n]) {
-        st.textContent = 'Reading text... page ' + n + ' / ' + b.pages;
-        try { data.pages[n] = await ocrPage(doc, n, w, ready); } catch (e) { data.pages[n] = []; }
-      }
-      if (n % 4 === 0) { try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {} }
+      if (!stopped && doOcr) data.done = true;
+      try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {}
+      for (let n = 1; n <= total; n++) { if (data.pages[n]) wordsAll += data.pages[n].length; if (ud.pages[n]) sharpAll++; }
+      try { doc.destroy(); } catch (e) {}
     }
-    for (let n = 1; n <= b.pages; n++) { if (data.pages[n]) words += data.pages[n].length; if (ud.pages[n]) sharp++; }
-    if (!stopped) {
-      if (doOcr) data.done = true;
-      st.textContent = 'Done.' + (doOcr ? ' ' + words + ' words found.' : '') + (doUp ? ' ' + sharp + ' pages sharpened.' : '');
-    }
-    try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {}
-    if (cur === b) refreshAfterOcr();
+    st.textContent = (stopped ? 'Stopped. What was done is kept.' : 'Done.') + (doOcr ? ' ' + wordsAll + ' text blocks found.' : '') + (doUp ? ' ' + sharpAll + ' pages sharpened.' : '');
   } finally { ocrBusy = false; btn.textContent = 'process'; }
 }
 let ocrBusy = false;
+if (window.__fake) window.__t = { findBubbles, cropBubble, groupWords };   // test hook, only present in the test harness
 // invisible words over the picture, in the same place: they can be searched, highlighted and selected
 function addOcrLayer(n, tl, pxH) {
   const ws = ocrData && ocrData.pages[n];
@@ -2675,7 +2817,7 @@ function addOcrLayer(n, tl, pxH) {
   }
 }
 async function ocrFindNumber(num) {
-  const doc = pdfDoc, b = cur, lang = $('#ocrLang').value, w = await getOcrWorker(lang);
+  const doc = pdfDoc, b = cur, lang = ocrLangOf(b), w = await getOcrWorker(lang);
   if (!ocrData || ocrData.lang !== lang) ocrData = { lang, pages: {}, done: false };
   const [strong, weak] = numberRx(num);
   for (let n = 1; n <= Math.min(b.pages, 10); n++) {
@@ -2702,17 +2844,11 @@ async function runSearchSeries(q) {
     withText++;
     for (const n of Object.keys(d.pages).map(Number).sort((a, b) => a - b)) {
       if (found >= 300) break;
-      const text = ocrText(d)(n), low = text.toLowerCase();
-      let i = low.indexOf(ql), k = 0;
-      while (i !== -1 && k < 3 && found < 300) {
-        const a = Math.max(0, i - 35), e = Math.min(text.length, i + q.length + 45);
-        const it = el('div', { class: 'item' },
-          el('span', { class: 'pg', text: chapLabel(c, sr).replace(/^\S+\s/, '#') + ' p' + n }),
-          el('span', {}, (a > 0 ? '…' : '') + text.slice(a, i), el('mark', { text: text.slice(i, i + q.length) }), text.slice(i + q.length, e) + (e < text.length ? '…' : '')));
-        it.addEventListener('click', () => { if (c === cur) goPage(n); else openChapter(c).then(() => goPage(n)); });
-        res.append(it);
-        found++; k++;
-        i = low.indexOf(ql, i + ql.length);
+      for (const u of d.pages[n]) {
+        if (found >= 300) break;
+        if (!flat(u[0]).includes(flat(q))) continue;
+        res.append(unitItem(chapLabel(c, sr).replace(/^\S+\s/, '#') + ' p' + n, u[0], q, () => { if (c === cur) goPage(n); else openChapter(c).then(() => goPage(n)); }));
+        found++;
       }
     }
   }
@@ -2746,6 +2882,11 @@ async function runSearch(q) {
   for (let n = 1; n <= total && found < 300; n++) {
     if (tok !== searchTok || !pdfDoc) return;
     const text = await pageText(n);
+    const un = ocrData && ocrData.pages[n];
+    if (un && un.length && text === ocrText(ocrData)(n)) {   // a page read with OCR: each hit shows the whole bubble
+      for (const u of un) { if (found >= 300) break; if (flat(u[0]).includes(flat(q))) { res.append(unitItem(String(n), u[0], q, () => goPage(n))); found++; } }
+      continue;
+    }
     const low = text.toLowerCase();
     let i = low.indexOf(ql), c = 0;
     while (i !== -1 && c < 3 && found < 300) {
@@ -2818,6 +2959,8 @@ function refreshEdit() {
   $('#eLangRow').hidden = sr; $('#eFmtRow').hidden = sr;
   $('#eChapRow').hidden = !(sr && !ed.isNew);
   $('#eSerLangRow').hidden = !sr;
+  $('#eProcRow').hidden = !((sr && !ed.isNew) || (!sr && ed.b.fmt !== 'epub' && !ed.b.parent));
+  if (!ocrBusy) $('#ostatus').textContent = '';
   $('#eHead').textContent = ed.isNew ? 'New series' : (sr ? 'Series options' : 'Options');
   $('#eSave').textContent = ed.isNew ? 'Create' : 'Save';
   $('#eCoverPage').hidden = sr;
@@ -3039,9 +3182,8 @@ $('#cStart').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   cur.startPage = cur.page; cur.startManual = true; applyPre(); renderPop(); scheduleSave(); toast('This chapter now opens at page ' + cur.page);
 });
-$('#ocrBtn').addEventListener('click', startOcr);
+$('#ocrBtn').addEventListener('click', () => { if (ed) startProcess(ed.b); });
 $('#qAll').addEventListener('change', () => { if ($('#q').value.trim()) runSearch($('#q').value); });
-$('#ocrLang').replaceChildren(...OCR_LANGS.map(([c, n]) => el('option', { value: c, text: n })));
 $('#cAll').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   const sr = seriesOf(cur), sp = cur.page;

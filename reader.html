@@ -163,6 +163,34 @@ input:focus,textarea:focus{background:var(--card3)}
 
 /* epub */
 .epubonly{display:none}
+.mgonly{display:none}
+#reader.is-manga .mgonly{display:inline-block}
+#reader.is-manga .epubonly{display:inline-block}
+#reader.is-manga #themeBtn{display:none}
+#pop[data-mode=manga] .er{display:none}
+#pop:not([data-mode=manga]) .mr{display:none}
+#pop[data-mode=manga] [data-v=sheet]{display:none}
+#stage.manga{background:var(--ebg)}
+#stage.manga #pages canvas{filter:none!important;mix-blend-mode:normal!important}
+#stage.manga #pages .page{background:#fff}
+#stage.manga .page::before{color:#888}
+#stage.manga .page.pre{opacity:.38}
+#stage.manga.pgm-num .page::after,#stage.manga.pgm-sheet .page::after{content:attr(data-n);position:absolute;bottom:6px;right:8px;z-index:5;font:600 11px/1 var(--font);background:rgba(0,0,0,.6);color:#ddd;padding:3px 8px;border-radius:999px}
+#stage.hmode #pages{flex-direction:row;align-items:center;min-height:100%}
+#stage.hmode.rtl #pages{flex-direction:row-reverse}
+#nextHint{position:fixed;right:24px;bottom:22px;z-index:12;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.lright{position:relative}
+#addMenu{position:absolute;right:0;top:42px;z-index:16;background:var(--card);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 36px rgba(0,0,0,.55);min-width:150px}
+#addMenu button{text-align:left;background:transparent}
+#addMenu button:hover{background:var(--card2)}
+.chap{border-radius:12px;padding:7px 10px;background:var(--card2);display:flex;gap:8px;align-items:center;cursor:pointer;transition:background .15s}
+.chap:hover{background:var(--card3)}
+.chap.now{outline:1px solid var(--accent-hi)}
+.chap .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chap .cs{color:var(--muted);font-size:11px;flex:none}
+.chap.rd .ct{opacity:.55}
+.chap button{padding:2px 8px;font-size:11px;flex:none}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
 #reader.is-epub .epubonly{display:inline-block}
 #reader.is-epub .pdfonly{display:none}
 #stage.epub{padding:0;background:var(--ebg);scrollbar-color:rgba(128,128,128,.5) transparent}
@@ -221,7 +249,8 @@ input:focus,textarea:focus{background:var(--card3)}
       <div class="stats"><span class="chips" id="chips"></span></div>
       <div class="lright"><button id="backupBtn" class="iconbtn tip" data-tip="backup" aria-label="Backup: export or import your progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button><button id="settingsBtn" class="iconbtn tip" data-tip="settings" aria-label="Library settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <input id="filter" type="text" placeholder="search...">
-        <button id="addBtn" class="primary tip" data-tip="add book" aria-label="Add a PDF or EPUB">+</button></div>
+        <button id="addBtn" class="primary tip" data-tip="add" aria-label="Add a book or a series">+</button>
+        <div id="addMenu" hidden><button id="addUpload">upload files</button><button id="addSeries">new series</button></div></div>
       <input type="file" id="fileIn" accept="application/pdf,.pdf,application/epub+zip,.epub" multiple hidden>
     </header>
     <div id="grid" class="grid"></div>
@@ -243,7 +272,7 @@ input:focus,textarea:focus{background:var(--card3)}
     </div>
     <div id="edit" class="modal" hidden>
       <div class="box wide">
-        <b>Options</b>
+        <b id="eHead">Options</b>
         <label class="fl">Title<input id="eTitle" type="text"></label>
         <label class="fl">Author<input id="eAuthor" type="text" list="authorList"></label>
         <datalist id="authorList"></datalist>
@@ -267,12 +296,18 @@ input:focus,textarea:focus{background:var(--card3)}
             <button id="ePhotoReset">reset</button></div>
           <input id="ePhotoUrl" type="text" placeholder="or paste an image URL and press Enter">
         </div>
-        <div class="fl"><span>Languages</span>
+        <div class="fl" id="eChapRow" hidden><span>Chapters</span>
+          <div class="row mid"><span id="eChapInfo" style="color:var(--text)"></span><span class="spacer"></span>
+            <label class="chk" title="Volumes with bookmarks are cut into chapters"><input type="checkbox" id="eSplit" checked>split volumes by bookmarks</label>
+            <button id="eChapAdd">add chapters</button></div>
+        </div>
+        <input type="file" id="chapIn" accept=".pdf,application/pdf" multiple hidden>
+        <div class="fl" id="eLangRow"><span>Languages</span>
           <div id="eLangs"></div>
           <div class="row mid"><select id="eLangSel"></select><button id="eLangAdd" title="Add a PDF or EPUB of this work in another language">add a version</button></div>
         </div>
         <input type="file" id="verIn" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
-        <div class="fl"><span>Format</span>
+        <div class="fl" id="eFmtRow"><span>Format</span>
           <div class="row mid"><span id="eFmtInfo" style="color:var(--text)"></span><span class="spacer"></span>
             <button id="eConvert" hidden>convert to epub</button><button id="eDownload" hidden>download epub</button></div>
         </div>
@@ -297,6 +332,10 @@ input:focus,textarea:focus{background:var(--card3)}
       <button id="backBtn">&lt; Library</button>
       <span class="t" id="rtitle"></span>
       <a id="notionLink" class="btnlink" target="_blank" rel="noopener" title="Open this work in Notion" hidden>notion</a>
+      <span class="sep mgonly"></span>
+      <button id="chPrev" class="mgonly" title="Previous chapter ([)">&lt; chapter</button>
+      <button id="chList" class="mgonly" title="Chapter list">chapters</button>
+      <button id="chNext" class="mgonly" title="Next chapter (])">chapter &gt;</button>
       <span class="sep"></span>
       <button id="prevBtn" title="Previous page (left arrow)">&lt;</button>
       <input type="number" id="pnum" min="1" value="1">
@@ -307,7 +346,7 @@ input:focus,textarea:focus{background:var(--card3)}
       <button id="zoomv" class="pdfonly" title="Reset zoom">100%</button>
       <button id="zoomIn" class="pdfonly" title="Zoom in (+)">+</button>
       <button id="themeBtn" class="pdfonly" title="Change page theme">dark</button>
-      <button id="dispBtn" class="epubonly" title="Font, size and background">display</button>
+      <button id="dispBtn" class="epubonly" title="Reading options">display</button>
       <span class="sep"></span>
       <button id="bmBtn" title="Bookmark this page (b)">mark</button>
       <button id="searchBtn" title="Search in this book (Ctrl+F)">search</button>
@@ -318,13 +357,17 @@ input:focus,textarea:focus{background:var(--card3)}
     </div>
     <div class="seekwrap"><input type="range" id="seek" min="1" max="1" value="1"><i class="tick" id="tickS" title="start of the work"></i><i class="tick" id="tickE" title="end of the work"></i></div>
     <div id="pop" hidden>
-      <div class="pg2"><span>Font</span><div class="seg" id="fontSeg"></div></div>
-      <div class="pg2"><span>Size</span><div class="seg"><button id="sizeDn" title="Smaller (-)">A-</button><span id="sizeV"></span><button id="sizeUp" title="Larger (+)">A+</button></div></div>
-      <div class="pg2"><span>Margins</span><div class="seg" id="widthSeg"><button data-w="narrow">wide margins</button><button data-w="medium">medium</button><button data-w="wide">narrow margins</button></div></div>
-      <div class="pg2" id="fnRow" hidden><span>Notes</span><div class="seg" id="fnSeg"><button data-v="0">hide</button><button data-v="1">show</button></div></div>
+      <div class="pg2 mr"><span>Direction</span><div class="seg" id="dirSeg"><button data-d="v">vertical</button><button data-d="ltr">left to right</button><button data-d="rtl">right to left</button></div></div>
+      <div class="pg2 er"><span>Font</span><div class="seg" id="fontSeg"></div></div>
+      <div class="pg2 er"><span>Size</span><div class="seg"><button id="sizeDn" title="Smaller (-)">A-</button><span id="sizeV"></span><button id="sizeUp" title="Larger (+)">A+</button></div></div>
+      <div class="pg2 er"><span>Margins</span><div class="seg" id="widthSeg"><button data-w="narrow">wide margins</button><button data-w="medium">medium</button><button data-w="wide">narrow margins</button></div></div>
+      <div class="pg2 er" id="fnRow" hidden><span>Notes</span><div class="seg" id="fnSeg"><button data-v="0">hide</button><button data-v="1">show</button></div></div>
       <div class="pg2"><span>Page numbers</span><div class="seg" id="pgnoSeg"><button data-v="none">none</button><button data-v="num">number</button><button data-v="sheet">page</button></div></div>
       <div class="pg2"><span>Background</span><div class="swatches" id="swatches"></div></div>
-      <div class="pg2"><span>Where the work starts and ends</span>
+      <div class="pg2 mr"><span>Where this chapter starts</span>
+        <div class="seg"><button id="cStart">start here</button><button id="cAuto">auto</button></div>
+        <div class="small" id="cInfo"></div></div>
+      <div class="pg2 er"><span>Where the work starts and ends</span>
         <div class="seg"><button id="rngStart">start here</button><button id="rngEnd">end here</button><button id="rngAuto">auto</button></div>
         <div class="small" id="rngInfo"></div></div>
     </div>
@@ -334,6 +377,7 @@ input:focus,textarea:focus{background:var(--card3)}
         <div class="tabs">
           <button id="tabSearch">Search</button>
           <button id="tabMarks">Bookmarks</button>
+          <button id="tabChaps" class="mgonly">Chapters</button>
           <span class="spacer"></span>
           <button id="closeSide">x</button>
         </div>
@@ -341,6 +385,10 @@ input:focus,textarea:focus{background:var(--card3)}
           <input id="q" type="text" placeholder="type text and press Enter">
           <div class="muted" id="sstatus"></div>
           <div class="list" id="results"></div>
+        </div>
+        <div class="pane" id="paneChaps" hidden>
+          <div class="list" id="chapList"></div>
+          <button id="chSplit" title="The chapter you are reading is cut at the current page and a new one starts here. Nothing is deleted.">split chapter here</button>
         </div>
         <div class="pane" id="paneMarks" hidden>
           <input id="bmNote" type="text" placeholder="note for this page (optional)">
@@ -351,6 +399,7 @@ input:focus,textarea:focus{background:var(--card3)}
     </div>
   </section>
 </div>
+<button id="nextHint" class="primary" hidden>next chapter &gt;</button>
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -409,7 +458,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 /* ---------- state ---------- */
 let books = [];
-let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true } };
+let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true }, manga: { dir: 'v' } };
 let stats = { days: {} };
 let cur = null;
 let pdfDoc = null;
@@ -420,7 +469,7 @@ let searchQ = '', searchTok = 0;
 let sessionSec = 0, lastAct = Date.now(), dirty = false, saveT = null;
 // waterfall layout state (arrays are 1-indexed by page number)
 let baseW = [], baseH = [], tops = [], hts = [];
-let scale = 1, layoutGen = 0, lastW = 0, scrollRaf = 0;
+let scale = 1, layoutGen = 0, lastW = 0, lastH = 0, scrollRaf = 0, pscale = [];
 let pageEls = [], pageState = [], queue = [], pumping = false;
 const loaded = new Set();
 
@@ -461,7 +510,11 @@ async function save() {
   if (!dirty) return;
   dirty = false;
   try {
-    if (cur) { cur.lastRead = Date.now(); await dbPut('books', cur); }
+    if (cur) {
+      cur.lastRead = Date.now(); await dbPut('books', cur);
+      const sr = cur.series && books.find(x => x.id === cur.series);
+      if (sr) { sr.lastRead = cur.lastRead; await dbPut('books', sr); }
+    }
     await dbPut('meta', stats, 'stats');
   } catch (e) {}
 }
@@ -506,7 +559,7 @@ function autoLink(b) {
 async function autoLinkAll(force) {
   let n = 0;
   for (const b of books) {
-    if (b.workId || (b.linkTried && !force)) continue;
+    if (b.series || b.workId || (b.linkTried && !force)) continue;
     b.linkTried = true;
     if (autoLink(b)) n++;
     await dbPut('books', b);
@@ -1146,7 +1199,7 @@ function renderLibrary() {
   const q = $('#filter').value.trim().toLowerCase();
   const grid = $('#grid');
   grid.replaceChildren();
-  const list = books.filter(b => !b.parent && matches(b, q))
+  const list = books.filter(b => !b.parent && !b.series && matches(b, q))
     .sort((a, b) => (b.lastRead || b.added) - (a.lastRead || a.added));
   if (settings.group) {
     grid.className = 'groups';
@@ -1166,13 +1219,14 @@ function renderLibrary() {
   renderChips();
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
-      $('#lfoot').textContent = books.length + (books.length === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser';
+      const nb = books.filter(b => !b.series).length;
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser';
     }).catch(() => {});
   }
 }
 // mark a work (every version of it) as read or as not read, without touching the reading stats
 async function markRead(p, read) {
-  for (const x of [p, ...books.filter(k => k.parent === p.id)]) {
+  for (const x of [p, ...books.filter(k => k.parent === p.id), ...books.filter(k => k.series === p.id)]) {
     if (x.fmt === 'epub') {
       x.off = read ? Math.max(x.start, x.end - 1) : x.start;
       x.maxOff = x.off;
@@ -1202,12 +1256,14 @@ function stopMq(e) {
 }
 function card(b) {
   // a work can have several versions (languages): the card shows the one read last
-  const grp = [b, ...books.filter(x => x.parent === b.id)];
+  const isS = !!b.isSeries, kids = isS ? seriesChapters(b) : [];
+  const grp = isS ? [b] : [b, ...books.filter(x => x.parent === b.id)];
   const v = grp.reduce((a, x) => (x.lastRead || 0) > (a.lastRead || 0) ? x : a, b);
-  const pct = Math.round(v.page / v.pages * 100);
-  const done = v.page >= v.pages;
+  const rdN = kids.filter(chapDone).length;
+  const pct = isS ? (kids.length ? Math.round(rdN / kids.length * 100) : 0) : Math.round(v.page / v.pages * 100);
+  const done = isS ? (kids.length > 0 && rdN === kids.length) : v.page >= v.pages;
   // only the work itself counts (for epubs pages/page are relative to the work), and the line has a fixed height
-  const remain = (!done && v.pagesRead >= 10 && v.timeRead > 0)
+  const remain = (!isS && !done && v.pagesRead >= 10 && v.timeRead > 0)
     ? '~' + fmtShort((v.pages - v.page) * v.timeRead / v.pagesRead) + ' left' : '';
   const t = el('div', { class: 'ctitle', text: b.title, title: 'Double-click to rename' });
   t.addEventListener('dblclick', e => {
@@ -1233,8 +1289,9 @@ function card(b) {
       setTimeout(() => { del.classList.remove('arm'); del.textContent = 'x'; }, 3000);
       return;
     }
-    for (const x of grp) { await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub'); }
-    books = books.filter(x => !grp.includes(x));
+    for (const x of [...grp, ...kids]) { await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub'); }
+    for (const fid of new Set(kids.map(k => k.fileId || k.id))) await dbDel('files', fid);
+    books = books.filter(x => !grp.includes(x) && !kids.includes(x));
     renderLibrary();
   });
   const edit = el('button', { class: 'edit', text: 'options', title: 'Title, cover, author and languages' });
@@ -1253,7 +1310,7 @@ function card(b) {
   bar.firstChild.style.width = pct + '%';
   const c = el('div', { class: 'card' + (done ? ' done' : '') }, cover,
     el('div', { class: 'cinfo' }, t, sub ? el('div', { class: 'cauthor', text: sub }) : null, bar,
-      el('div', { class: 'cmeta' }, el('span', { text: v.fmt === 'epub' && v.srcTotal ? (v.srcPage || 1) + ' / ' + v.srcTotal : v.page + ' / ' + v.pages }), el('span', { text: done ? 'finished' : remain }))),
+      el('div', { class: 'cmeta' }, el('span', { text: isS ? (kids.length ? 'ch ' + rdN + ' / ' + kids.length : 'no chapters yet') : v.fmt === 'epub' && v.srcTotal ? (v.srcPage || 1) + ' / ' + v.srcTotal : v.page + ' / ' + v.pages }), el('span', { text: done ? 'finished' : remain }))),
     edit, del);
   if (grp.length > 1) {
     const chips = el('div', { class: 'langs' });
@@ -1267,15 +1324,243 @@ function card(b) {
   const mk = el('button', { class: 'mark', text: done ? 'mark unread' : 'mark read', title: done ? 'Back to not read' : 'Mark as already read' });
   mk.addEventListener('click', e => { e.stopPropagation(); markRead(b, !done); });
   cover.append(mk);
-  c.addEventListener('click', () => openBook(v));
+  c.addEventListener('click', () => { if (!isS) openBook(v); else { const r = seriesResume(b); if (r) openBook(r); else { toast('Add chapters in its options'); openEdit(b); } } });
   const mqEls = [t, c.querySelector('.cauthor')].filter(Boolean);
   c.addEventListener('mouseenter', () => mqEls.forEach(startMq));
   c.addEventListener('mouseleave', () => mqEls.forEach(stopMq));
   requestAnimationFrame(() => mqEls.forEach(e => e.classList.toggle('ov', e.scrollWidth > e.clientWidth + 1)));
   return c;
 }
-async function makeCover(doc) {
-  const p = await doc.getPage(1);
+/* ---------- series (manga and other periodic works): one record per series, one hidden record per chapter ---------- */
+const seriesOf = b => books.find(x => x.id === b.series);
+const seriesChapters = sr => books.filter(x => x.series === sr.id).sort((a, b) => (a.order || 0) - (b.order || 0));
+const chapDone = c => c.page >= c.pages;
+function chapterAt(d) { if (!cur || !cur.series) return null; const l = seriesChapters(seriesOf(cur)); const i = l.indexOf(cur); return i < 0 ? null : (l[i + d] || null); }
+function seriesResume(sr) {
+  const l = seriesChapters(sr);
+  if (!l.length) return null;
+  const last = l.reduce((a, x) => (x.lastRead || 0) > (a.lastRead || 0) ? x : a, l[0]);
+  if (!last.lastRead) return l[0];
+  const i = l.indexOf(last);
+  return chapDone(last) && l[i + 1] ? l[i + 1] : last;
+}
+function newSeriesDraft() {
+  return { id: uid(), isSeries: true, title: '', author: '', workId: null, coverSrc: 'auto', coverCustom: null, cover: '', linkTried: true,
+    pages: 1, page: 1, maxPage: 1, zoom: 1, pos: null, added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
+}
+// a chapter (or part of a volume) is a page range of a stored PDF
+function rangeDoc(doc, from, to) {
+  if (!from || (from === 1 && to === doc.numPages)) return doc;
+  return { numPages: to - from + 1, getPage: n => doc.getPage(from + n - 1), destroy: () => doc.destroy() };
+}
+const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function chapInfo(name, stitle) {
+  let t = cleanTitle(name).replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (stitle) {
+    const w = stitle.trim().split(/\s+/).map(esc).join('[\\s_.-]+');
+    const t2 = t.replace(new RegExp('^' + w + '[\\s_.:-]*', 'i'), '').trim();
+    if (t2) t = t2;
+  }
+  let m = t.match(/(?:ch(?:apter|\.)?|cap(?:[ií]tulo|\.)?|ep(?:isode|\.)?|#)\s*(\d+(?:\.\d+)?)/i);
+  let num = m ? parseFloat(m[1]) : null, vol = null;
+  const vm = t.match(/(?:vol(?:ume|\.)?|tomo|tom\.)\s*(\d+)/i);
+  if (vm) vol = parseInt(vm[1], 10);
+  if (num == null && vol == null) { const l = t.match(/(\d+(?:\.\d+)?)(?!.*\d)/); if (l) num = parseFloat(l[1]); }
+  return { title: t || cleanTitle(name), num, vol };
+}
+const NOT_CHAPTER = /^(cover|front ?cover|back ?cover|portada|contraportada|title|contents|table of contents|toc|[ií]ndice|credits|cr[eé]ditos|copyright|colophon|extras?|bonus|afterword|postface|omake|ads?|advert)/i;
+async function outlineRanges(doc) {
+  let ol;
+  try { ol = await doc.getOutline(); } catch (e) { return null; }
+  if (!ol || !ol.length) return null;
+  let items = ol;
+  while (items.length === 1 && items[0].items && items[0].items.length) items = items[0].items;
+  const N = doc.numPages, pts = [];
+  for (const it of items) {
+    if (NOT_CHAPTER.test((it.title || '').trim())) continue;
+    try {
+      let dest = it.dest;
+      if (typeof dest === 'string') dest = await doc.getDestination(dest);
+      if (!Array.isArray(dest)) continue;
+      const idx = typeof dest[0] === 'object' ? await doc.getPageIndex(dest[0]) : dest[0];
+      if (idx >= 0 && idx < N) pts.push({ page: idx + 1, title: (it.title || '').trim() });
+    } catch (e) {}
+  }
+  pts.sort((a, b) => a.page - b.page);
+  const u = pts.filter((x, i) => !i || x.page !== pts[i - 1].page);
+  if (u.length < 2 || N / u.length < 8) return null;
+  return u.map((x, i) => ({ from: i === 0 ? 1 : x.page, to: i + 1 < u.length ? u[i + 1].page - 1 : N, title: x.title }));
+}
+// fansub / platform pages come first: detect them by credit-like text or by a page shape unlike the rest. Nothing is removed.
+const AD_RE = /(scanlat|translat|traduc|fansub|discord|patreon|ko-?fi|https?:\/\/|www\.|\.com\b|\.net\b|\.org\b|join us|[uú]nete|support us|ap[oó]yanos|cleaner|typeset|redraw|proofread|credits|cr[eé]ditos|staff|read online|lee en|mangadex|mangaplus|webtoon|bato\.to)/i;
+async function detectStart(doc) {
+  const N = doc.numPages;
+  if (N < 4) return { start: 1, how: 'short' };
+  const K = Math.min(N, 14), info = [];
+  for (let i = 1; i <= K; i++) {
+    try {
+      const pg = await doc.getPage(i), v = pg.getViewport({ scale: 1 });
+      let txt = '';
+      if (i <= 8) { const tc = await pg.getTextContent(); txt = tc.items.map(x => x.str || '').join(' '); }
+      info.push({ asp: v.width / v.height, txt });
+    } catch (e) { info.push({ asp: 0, txt: '' }); }
+  }
+  const refs = info.slice(K > 7 ? 5 : 2).map(x => x.asp).filter(Boolean).sort((a, b) => a - b);
+  const ref = refs.length ? refs[refs.length >> 1] : 0;
+  const hit = x => x.txt.length < 1500 && AD_RE.test(x.txt);
+  const later = info.slice(4, 8);
+  const watermark = later.length > 0 && later.filter(hit).length >= Math.max(1, later.length / 2);   // a site name printed on every page is not an ad page
+  let start = 1;
+  for (let i = 0; i < Math.min(4, N - 1); i++) {
+    const x = info[i], r = ref && x.asp ? x.asp / ref : 1;
+    const odd = (r < 0.85 || r > 1.18) && r < 1.7;
+    if ((!watermark && hit(x)) || odd) start = i + 2; else break;
+  }
+  return { start: Math.min(start, N), how: start > 1 ? 'auto' : 'first' };
+}
+function reorderSeries(sr) {
+  const l = seriesChapters(sr);
+  if (l.length && l.every(c => c.key != null)) l.sort((a, b) => (a.key - b.key) || ((a.order || 0) - (b.order || 0)));
+  l.forEach((c, i) => { c.order = i + 1; });
+  return l;
+}
+let seriesBusy = false;
+async function addChapters(sr, files, split) {
+  if (seriesBusy) { toast('Still adding chapters...'); return; }
+  if (!hasPdf) { toast('Could not load PDF.js (offline?)'); return; }
+  seriesBusy = true;
+  const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const list = files.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').sort((a, b) => coll.compare(a.name, b.name));
+  let added = 0, maxOrder = Math.max(0, ...seriesChapters(sr).map(c => c.order || 0));
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      if (books.some(b => b.series === sr.id && b.fileName === f.name && b.size === f.size)) { toast('Already in this series: ' + f.name); continue; }
+      toast('Adding ' + (i + 1) + ' / ' + list.length + ': ' + f.name);
+      try {
+        const buf = await f.arrayBuffer();
+        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)), cMapUrl: PDFJS + 'cmaps/', cMapPacked: true }).promise;
+        const fileId = uid(), fi = chapInfo(f.name, sr.title);
+        let ranges = split ? await outlineRanges(doc) : null;
+        const whole = !ranges;
+        if (!ranges) ranges = [{ from: 1, to: doc.numPages, title: null }];
+        await dbPut('files', buf, fileId);
+        for (let k = 0; k < ranges.length; k++) {
+          const r = ranges[k], sub = rangeDoc(doc, r.from, r.to);
+          const ti = whole ? fi : chapInfo(r.title || '', '');
+          const det = await detectStart(sub);
+          const c = { id: uid(), series: sr.id, order: ++maxOrder, title: (whole ? fi.title : (ti.title || (fi.title + ' ' + (k + 1)))), num: ti.num, vol: fi.vol,
+            key: ti.num != null ? ti.num : (whole && fi.vol != null ? fi.vol : null),
+            fileName: f.name, size: f.size, fileId, from: r.from, to: r.to, pages: r.to - r.from + 1, page: 1, maxPage: 1, zoom: 1, pos: null,
+            startPage: det.start, comic: true, workId: sr.workId || null, linkTried: true,
+            added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
+          if (!sr.cover && !sr.coverCustom) { try { sr.cover = await makeCover(sub, det.start); } catch (e) {} }
+          books.push(c);
+          await dbPut('books', c);
+          added++;
+        }
+        doc.destroy();
+      } catch (e) { toast('Could not open ' + f.name); }
+    }
+    reorderSeries(sr);
+    for (const c of seriesChapters(sr)) await dbPut('books', c);
+    await dbPut('books', sr);
+  } finally { seriesBusy = false; }
+  toast(added ? 'Added ' + added + (added === 1 ? ' chapter' : ' chapters') : 'Nothing was added');
+  renderLibrary();
+}
+function applyPre() {
+  if (!cur || !pageEls.length) return;
+  const sp = cur.series ? (cur.startPage || 1) : 1;
+  for (let n = 1; n <= cur.pages; n++) if (pageEls[n]) pageEls[n].classList.toggle('pre', n < sp);
+}
+function setMangaMode(on) {
+  $('#reader').classList.toggle('is-manga', on);
+  stage.classList.toggle('manga', on);
+  stage.classList.toggle('hmode', on && settings.manga.dir !== 'v');
+  stage.classList.toggle('rtl', on && settings.manga.dir === 'rtl');
+  $('#seek').style.direction = on && settings.manga.dir === 'rtl' ? 'rtl' : '';
+  if (on) applyEpubStyle();
+}
+async function openChapter(c) { if (!c) return; closeBook(true); await openBook(c); }
+function chStep(d) {
+  const t = chapterAt(d);
+  if (!t) { toast(d > 0 ? 'This is the last chapter' : 'This is the first chapter'); return; }
+  openChapter(t);
+}
+async function setDir(d) {
+  settings.manga.dir = d;
+  try { await dbPut('meta', settings, 'settings'); } catch (e) {}
+  if (cur && cur.series && pdfDoc && tops.length) {
+    const was = cur.pos || { p: cur.page, f: 0 };
+    stage.classList.toggle('hmode', d !== 'v');
+    stage.classList.toggle('rtl', d === 'rtl');
+    $('#seek').style.direction = d === 'rtl' ? 'rtl' : '';
+    layout(); scrollToPos(was.p, was.f); onScroll(); updateUI(); updateVisible();
+  }
+  renderPop();
+}
+function renderChaps() {
+  const box = $('#chapList');
+  box.replaceChildren();
+  if (!cur || !cur.series) return;
+  const sr = seriesOf(cur);
+  seriesChapters(sr).forEach(c => {
+    const t = el('span', { class: 'ct', text: c.title, title: 'Double-click to rename' });
+    const st = el('span', { class: 'cs', text: chapDone(c) ? 'read' : (c.lastRead || c.page > 1 ? c.page + '/' + c.pages : c.pages + 'p') });
+    const rd = el('button', { text: chapDone(c) ? 'unread' : 'read', title: 'Mark as read or not read' });
+    const x = el('button', { text: 'x', title: 'Delete this chapter' });
+    const row = el('div', { class: 'chap' + (c === cur ? ' now' : '') + (chapDone(c) ? ' rd' : '') }, t, st, rd, x);
+    row.addEventListener('click', () => { if (c !== cur && !t.isContentEditable) openChapter(c); });
+    t.addEventListener('dblclick', e => { e.stopPropagation(); t.contentEditable = 'true'; t.focus(); document.getSelection().selectAllChildren(t); });
+    t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } e.stopPropagation(); });
+    t.addEventListener('blur', async () => { if (!t.isContentEditable) return; t.contentEditable = 'false'; const v = t.textContent.trim(); if (v) { c.title = v; await dbPut('books', c); if (c === cur) $('#rtitle').textContent = sr.title + ' · ' + v; } else t.textContent = c.title; });
+    rd.addEventListener('click', async e => {
+      e.stopPropagation();
+      const on = !chapDone(c);
+      c.page = on ? c.pages : 1; c.maxPage = c.page; if (c !== cur) c.pos = null; else if (!on) c.pos = null;
+      await dbPut('books', c);
+      if (c === cur) updateUI();
+      renderChaps();
+    });
+    x.addEventListener('click', async e => {
+      e.stopPropagation();
+      if (c === cur) { toast('Open another chapter first'); return; }
+      if (!x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = 'sure?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = 'x'; }, 3000); return; }
+      await dbDel('books', c.id);
+      books = books.filter(k => k !== c);
+      const fid = c.fileId || c.id;
+      if (!books.some(k => (k.fileId || k.id) === fid)) await dbDel('files', fid);
+      reorderSeries(sr);
+      renderChaps(); updateUI();
+    });
+    box.append(row);
+  });
+  const now = box.querySelector('.now');
+  if (now) now.scrollIntoView({ block: 'center' });
+}
+// cut the chapter being read at the current page: the pages after it become a new chapter (nothing is deleted)
+async function splitHere() {
+  const c = cur;
+  if (!c || !c.series) return;
+  const p = c.page;
+  if (p <= 1 || p > c.pages) { toast('Go to the page where the new chapter begins'); return; }
+  const sr = seriesOf(c);
+  const nf = c.from + p - 1;
+  const nc = Object.assign({}, c, { id: uid(), title: c.title + ' (2)', num: null, key: null, from: nf, to: c.to, pages: c.to - nf + 1,
+    page: 1, maxPage: 1, pos: null, startPage: 1, bookmarks: [], lastRead: 0, order: (c.order || 0) + 0.5, timeRead: 0, pagesRead: 0 });
+  c.to = nf - 1; c.pages = c.to - c.from + 1;
+  c.bookmarks = (c.bookmarks || []).filter(m => m.page < p);
+  c.page = c.pages; c.maxPage = Math.min(c.maxPage || 1, c.pages); c.pos = { p: c.pages, f: 0 };
+  c.key = null;
+  books.push(nc);
+  reorderSeries(sr);
+  await dbPut('books', c); await dbPut('books', nc);
+  toast('Split. You are now in "' + nc.title + '"');
+  openChapter(nc);
+}
+async function makeCover(doc, n) {
+  const p = await doc.getPage(n || 1);
   const v0 = p.getViewport({ scale: 1 });
   const v = p.getViewport({ scale: 260 / v0.width });
   const c = document.createElement('canvas');
@@ -1402,25 +1687,49 @@ function layout() {
   layoutGen++;
   for (const n of [...loaded]) unloadPage(n);
   queue = [];
-  const cw = Math.max(120, stage.clientWidth - 24);
+  const cw = Math.max(120, stage.clientWidth - 24), ch = Math.max(120, stage.clientHeight - 28);
+  const H = hz(), mg = !!(cur && cur.series);
   let maxW = 1;
   for (let n = 1; n <= cur.pages; n++) maxW = Math.max(maxW, baseW[n]);
   scale = Math.max(0.1, cw / maxW * cur.zoom);
   let y = 0;
   for (let n = 1; n <= cur.pages; n++) {
-    const w = baseW[n] * scale, h = baseH[n] * scale;
-    hts[n] = h; tops[n] = y;
+    // manga: every page is fitted on its own (width when scrolling down, height when paging sideways), so spreads and odd sizes behave
+    const sc = mg ? Math.max(0.05, (H ? ch / baseH[n] : cw / baseW[n]) * cur.zoom) : scale;
+    pscale[n] = sc;
+    const w = baseW[n] * sc, h = baseH[n] * sc;
+    const along = H ? w : h;
+    hts[n] = along; tops[n] = y;
     pageEls[n].style.width = w + 'px';
     pageEls[n].style.height = h + 'px';
-    y += h + GAP;
+    y += along + GAP;
   }
   setPad();
-  lastW = stage.clientWidth;
+  lastW = stage.clientWidth; lastH = stage.clientHeight;
 }
+/* reading axis: down for the waterfall, sideways for manga read left to right or right to left */
+const hz = () => !!(cur && cur.series && settings.manga.dir !== 'v');
+const rtl = () => !!(cur && cur.series && settings.manga.dir === 'rtl');
+function axPos(a) {
+  if (a === undefined) a = ANCHOR;
+  if (!hz()) return Math.max(0, stage.scrollTop - pagesEl.offsetTop + a);
+  if (!rtl()) return Math.max(0, stage.scrollLeft - pagesEl.offsetLeft + a);
+  return Math.max(0, pagesEl.offsetLeft + pagesEl.offsetWidth - (stage.scrollLeft + stage.clientWidth) + a);
+}
+function axSet(rc) {
+  rc += 1;   // survives the rounding of scroll positions, so the target page is the one detected afterwards
+  if (!hz()) { stage.scrollTop = Math.max(0, pagesEl.offsetTop + rc - ANCHOR); return; }
+  if (!rtl()) stage.scrollLeft = Math.max(0, pagesEl.offsetLeft + rc - ANCHOR);
+  else stage.scrollLeft = Math.max(0, pagesEl.offsetLeft + pagesEl.offsetWidth - stage.clientWidth - (rc - ANCHOR));
+}
+const viewSize = () => hz() ? stage.clientWidth : stage.clientHeight;
+function scrollAdv(px) { if (hz()) stage.scrollBy({ left: rtl() ? -px : px }); else stage.scrollBy({ top: px }); }
 // extra room under the last page so that every page, including the last, can reach the top of the viewport
 function setPad() {
   if (!cur || !hts[cur.pages]) return;
-  pagesEl.style.paddingBottom = Math.max(40, stage.clientHeight - hts[cur.pages] - 8) + 'px';
+  pagesEl.style.paddingBottom = pagesEl.style.paddingLeft = pagesEl.style.paddingRight = '';
+  if (!hz()) { pagesEl.style.paddingBottom = Math.max(40, stage.clientHeight - hts[cur.pages] - 8) + 'px'; return; }
+  pagesEl.style[rtl() ? 'paddingLeft' : 'paddingRight'] = Math.max(40, stage.clientWidth - hts[cur.pages] - 24) + 'px';
 }
 function pageAt(y) {
   let lo = 1, hi = cur.pages;
@@ -1431,7 +1740,7 @@ function pageAt(y) {
   return lo;
 }
 function computePos() {
-  const yA = Math.max(0, stage.scrollTop - pagesEl.offsetTop + ANCHOR);
+  const yA = axPos();
   const p = pageAt(yA);
   const f = clamp((yA - tops[p]) / hts[p], 0, 1);
   cur.pos = { p, f };
@@ -1439,7 +1748,7 @@ function computePos() {
 }
 function scrollToPos(p, f) {
   p = clamp(Math.round(p) || 1, 1, cur.pages);
-  stage.scrollTop = Math.max(0, pagesEl.offsetTop + tops[p] + (f || 0) * hts[p] - ANCHOR);
+  axSet(tops[p] + (f || 0) * hts[p]);
 }
 function onScroll() {
   if (!cur || !pdfDoc || !tops.length) return;
@@ -1463,9 +1772,9 @@ stage.addEventListener('scroll', () => {
 
 function updateVisible() {
   if (!cur || !tops.length) return;
-  const top = stage.scrollTop - pagesEl.offsetTop;
-  const bot = top + stage.clientHeight;
-  const m = stage.clientHeight * 1.5;
+  const top = axPos(0);
+  const bot = top + viewSize();
+  const m = viewSize() * 1.5;
   const first = pageAt(Math.max(0, top - m)), last = pageAt(Math.max(0, bot + m));
   const keepA = pageAt(Math.max(0, top - m * 2.5)), keepB = pageAt(Math.max(0, bot + m * 2.5));
   for (const n of [...loaded]) { if (n < keepA || n > keepB) unloadPage(n); }
@@ -1503,7 +1812,7 @@ async function renderOne(n, gen) {
   try {
     const page = await pdfDoc.getPage(n);
     if (gen !== layoutGen || !loaded.has(n)) return;
-    const vp = page.getViewport({ scale });
+    const vp = page.getViewport({ scale: pscale[n] || scale });
     let dpr = window.devicePixelRatio || 1;
     while (vp.width * vp.height * dpr * dpr > 16e6 && dpr > 1) dpr = Math.max(1, dpr - 0.25);
     const cvs = document.createElement('canvas');
@@ -1561,6 +1870,15 @@ stage.addEventListener('wheel', e => {
   if (epubOn) { eSizeStep(e.deltaY < 0 ? 1 : -1); return; }
   setZoom(cur.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
 }, { passive: false });
+// sideways manga: the wheel always moves forward when rolled down, to the right or to the left depending on the direction
+stage.addEventListener('wheel', e => {
+  if (e.ctrlKey || epubOn || !hz()) return;
+  e.preventDefault();
+  if (e.altKey) { stage.scrollTop += e.deltaY; return; }
+  let d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : (rtl() ? -e.deltaX : e.deltaX);
+  if (e.deltaMode === 1) d *= 32; else if (e.deltaMode === 2) d *= stage.clientWidth;
+  stage.scrollLeft += rtl() ? -d : d;
+}, { passive: false });
 let rsT = null;
 new ResizeObserver(() => {
   if (epubOn) { clearTimeout(rsT); rsT = setTimeout(() => { if (epubOn) eRestore(); }, 200); return; }
@@ -1568,7 +1886,7 @@ new ResizeObserver(() => {
   clearTimeout(rsT);
   rsT = setTimeout(() => {
     if (!pdfDoc || !cur) return;
-    if (stage.clientWidth !== lastW) relayout();
+    if (stage.clientWidth !== lastW || (hz() && stage.clientHeight !== lastH)) relayout();
     else { setPad(); updateVisible(); }
   }, 200);
 }).observe(stage);
@@ -1578,9 +1896,12 @@ async function openBook(b) {
   if (!hasPdf) { toast('Could not load PDF.js (offline?)'); return; }
   cur = b;
   showView('reader');
-  $('#rtitle').textContent = b.title;
-  $('#rtitle').title = b.title;
-  const wk = workOf(b), nl = $('#notionLink');
+  setMangaMode(!!b.series);
+  const ser = b.series ? seriesOf(b) : null;
+  const ttl = ser ? ser.title + ' · ' + b.title : b.title;
+  $('#rtitle').textContent = ttl;
+  $('#rtitle').title = ttl;
+  const wk = workOf(b) || (ser && workOf(ser)), nl = $('#notionLink');
   nl.hidden = !(wk && wk.url);
   if (wk && wk.url) nl.href = wk.url;
   tops = []; hts = [];
@@ -1589,9 +1910,10 @@ async function openBook(b) {
   pagesEl.replaceChildren(el('div', { class: 'loading', text: 'Loading...' }));
   let doc;
   try {
-    const buf = await dbGet('files', b.id);
+    const buf = await dbGet('files', b.fileId || b.id);
     if (!buf) throw new Error('missing file');
     doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), cMapUrl: PDFJS + 'cmaps/', cMapPacked: true }).promise;
+    if (b.series) doc = rangeDoc(doc, b.from, b.to);
   } catch (e) {
     toast('Could not open the book');
     closeBook();
@@ -1602,7 +1924,9 @@ async function openBook(b) {
   searchQ = '';
   $('#q').value = ''; $('#results').replaceChildren(); $('#sstatus').textContent = '';
   b.pages = doc.numPages;
-  b.page = clamp(b.page || 1, 1, b.pages);
+  // a chapter nobody has read yet opens where the real content begins (the pages before are kept, only dimmed)
+  const fresh = !!b.series && !b.pos && (b.page || 1) <= 1 && b.startPage > 1;
+  b.page = clamp(fresh ? b.startPage : (b.page || 1), 1, b.pages);
   b.maxPage = Math.max(b.maxPage || 0, b.page);
   b.zoom = b.zoom || 1;
   b.bookmarks = b.bookmarks || [];
@@ -1614,13 +1938,14 @@ async function openBook(b) {
   const ok = await loadSizes(doc);
   if (!ok || pdfDoc !== doc || cur !== b) return;
   buildPages();
+  applyPre();
   layout();
   scrollToPos(start.p, start.f);
   onScroll();
   updateUI();
   updateVisible();
 }
-function closeBook() {
+function closeBook(keep) {
   save();
   searchTok++;
   layoutGen++;
@@ -1630,6 +1955,9 @@ function closeBook() {
   if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
   epubClose();
   cur = null;
+  setMangaMode(false);
+  $('#nextHint').hidden = true;
+  if (keep) return;
   showView('library');
   renderLibrary();
 }
@@ -1660,6 +1988,11 @@ function updateUI() {
   $('#zoomv').textContent = Math.round(cur.zoom * 100) + '%';
   $('#bmBtn').classList.toggle('on', isMarked());
   $('#themeBtn').textContent = theme;
+  if (cur.series) {
+    const nx = chapterAt(1), pv = chapterAt(-1);
+    $('#chNext').disabled = !nx; $('#chPrev').disabled = !pv;
+    $('#nextHint').hidden = !(nx && cur.page >= cur.pages);
+  }
 }
 
 /* ================= EPUB READER ================= */
@@ -1714,6 +2047,10 @@ function applyEpubStyle() {
 }
 function renderPop() {
   const s = settings.epub;
+  const mgOn = !!(cur && cur.series);
+  $('#pop').dataset.mode = mgOn ? 'manga' : 'epub';
+  document.querySelectorAll('#dirSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === settings.manga.dir));
+  if (mgOn) $('#cInfo').textContent = (cur.startPage > 1 ? 'Opens at page ' + cur.startPage + (cur.startManual ? ' (set by you)' : ' (detected)') + '; earlier pages are dimmed, not removed.' : 'Opens at page 1.');
   document.querySelectorAll('#pop [data-font]').forEach(b => b.classList.toggle('on', b.dataset.font === s.font));
   document.querySelectorAll('#pop .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === s.bg));
   document.querySelectorAll('#widthSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === (s.width || 'medium')));
@@ -2178,9 +2515,12 @@ function openSide(tab) {
   $('#side').hidden = false;
   $('#paneSearch').hidden = tab !== 'search';
   $('#paneMarks').hidden = tab !== 'marks';
+  $('#paneChaps').hidden = tab !== 'chaps';
   $('#tabSearch').classList.toggle('on', tab === 'search');
   $('#tabMarks').classList.toggle('on', tab === 'marks');
-  if (tab === 'search') { $('#q').focus(); $('#q').select(); } else $('#bmNote').focus();
+  $('#tabChaps').classList.toggle('on', tab === 'chaps');
+  if (tab === 'chaps') renderChaps();
+  else if (tab === 'search') { $('#q').focus(); $('#q').select(); } else $('#bmNote').focus();
 }
 
 /* ---------- edit dialog ---------- */
@@ -2222,6 +2562,13 @@ function refreshEdit() {
   $('#eConvert').textContent = isE ? 'convert again' : 'convert to epub';
   $('#eDownload').hidden = !isE;
   renderLangs();
+  const sr = !!ed.b.isSeries;
+  $('#eLangRow').hidden = sr; $('#eFmtRow').hidden = sr;
+  $('#eChapRow').hidden = !(sr && !ed.isNew);
+  $('#eHead').textContent = ed.isNew ? 'New series' : (sr ? 'Series options' : 'Options');
+  $('#eSave').textContent = ed.isNew ? 'Create' : 'Save';
+  $('#eCoverPage').hidden = sr;
+  if (sr && !ed.isNew) { const n = seriesChapters(ed.b).length; $('#eChapInfo').textContent = n + (n === 1 ? ' chapter' : ' chapters'); }
   $('#eCoverAuto').classList.toggle('on', ed.coverSrc === 'auto' || (ed.coverSrc === 'custom' && !ed.coverCustom));
   $('#eCoverPage').classList.toggle('on', ed.coverSrc === 'page');
 }
@@ -2254,8 +2601,8 @@ function renderLangs() {
   const free = LANGS.find(([c]) => !used.has(c));
   if (free) sel.value = free[0];
 }
-function openEdit(b) {
-  ed = { b, workId: b.workId || null, coverSrc: b.coverSrc || 'auto', coverCustom: b.coverCustom || null, photo: undefined };
+function openEdit(b, isNew) {
+  ed = { b, isNew: !!isNew, workId: b.workId || null, coverSrc: b.coverSrc || 'auto', coverCustom: b.coverCustom || null, photo: undefined };
   $('#eTitle').value = b.title;
   $('#eAuthor').value = b.author || '';
   $('#eCoverUrl').value = ''; $('#ePhotoUrl').value = '';
@@ -2327,6 +2674,7 @@ async function wikiPhoto(name) {
 async function saveEdit() {
   if (!ed) return;
   const b = ed.b;
+  if (ed.isNew && !$('#eTitle').value.trim()) { toast('Give the series a name'); return; }
   b.title = $('#eTitle').value.trim() || b.title;
   b.author = $('#eAuthor').value.trim();
   b.workId = ed.workId;
@@ -2340,11 +2688,15 @@ async function saveEdit() {
       try { await dbPut('meta', authorPhotos, 'authorPhotos'); } catch (e) { toast('Could not save the photo'); }
     }
   }
+  for (const x of books.filter(k => k.series === b.id)) { x.workId = b.workId; try { await dbPut('books', x); } catch (e) {} }
+  const wasNew = ed.isNew;
+  if (wasNew) books.push(b);
   for (const x of books.filter(k => k.parent === b.id)) { x.title = b.title; x.author = b.author; x.workId = b.workId; try { await dbPut('books', x); } catch (e) {} }
   try { await dbPut('books', b); } catch (e) { toast('Could not save the changes'); }
   $('#edit').hidden = true;
   ed = null;
   renderLibrary();
+  if (wasNew) { toast('Series created. Add its chapters here'); openEdit(b); }
 }
 
 /* ---------- settings ---------- */
@@ -2368,7 +2720,7 @@ async function setSetting(k, v) {
 function exportData() {
   return JSON.stringify({
     version: 2,
-    books: books.map(b => ({ title: b.title, fileName: b.fileName, size: b.size, pages: b.pages, page: b.page, maxPage: b.maxPage,
+    books: books.filter(b => !b.isSeries).map(b => ({ from: b.from, title: b.title, fileName: b.fileName, size: b.size, pages: b.pages, page: b.page, maxPage: b.maxPage,
       zoom: b.zoom, pos: b.pos, timeRead: b.timeRead, pagesRead: b.pagesRead, bookmarks: b.bookmarks,
       author: b.author, workId: b.workId, coverSrc: b.coverSrc === 'custom' ? 'auto' : b.coverSrc,
       fmt: b.fmt, off: b.off, maxOff: b.maxOff, start: b.start, end: b.end, manual: b.manual })),
@@ -2379,7 +2731,8 @@ async function importData(txt) {
   const data = JSON.parse(txt);
   let n = 0;
   for (const x of data.books || []) {
-    const b = books.find(k => k.fileName === x.fileName && k.size === x.size);
+    if (!x.fileName) continue;
+    const b = books.find(k => k.fileName === x.fileName && k.size === x.size && (k.from || 0) === (x.from || 0));
     if (!b) continue;
     Object.assign(b, { title: x.title || b.title, page: x.page, maxPage: x.maxPage || x.page, zoom: x.zoom, pos: x.pos || null,
       timeRead: x.timeRead, pagesRead: x.pagesRead, bookmarks: x.bookmarks || [],
@@ -2405,7 +2758,34 @@ async function importData(txt) {
 }
 
 /* ---------- events ---------- */
-$('#addBtn').addEventListener('click', () => $('#fileIn').click());
+$('#addBtn').addEventListener('click', e => { e.stopPropagation(); $('#addMenu').hidden = !$('#addMenu').hidden; });
+document.addEventListener('click', () => { $('#addMenu').hidden = true; });
+$('#addUpload').addEventListener('click', () => $('#fileIn').click());
+$('#addSeries').addEventListener('click', () => openEdit(newSeriesDraft(), true));
+$('#eChapAdd').addEventListener('click', () => { if (ed && ed.b.isSeries && !ed.isNew) $('#chapIn').click(); });
+$('#chapIn').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  if (!fs.length || !ed || !ed.b.isSeries) return;
+  const sr = ed.b;
+  await addChapters(sr, fs, $('#eSplit').checked);
+  if (ed && ed.b === sr) refreshEdit();
+});
+$('#chPrev').addEventListener('click', () => chStep(-1));
+$('#chNext').addEventListener('click', () => chStep(1));
+$('#nextHint').addEventListener('click', () => chStep(1));
+$('#chList').addEventListener('click', () => openSide('chaps'));
+$('#tabChaps').addEventListener('click', () => openSide('chaps'));
+$('#chSplit').addEventListener('click', splitHere);
+document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('click', () => setDir(b.dataset.d)));
+$('#cStart').addEventListener('click', async () => {
+  if (!cur || !cur.series) return;
+  cur.startPage = cur.page; cur.startManual = true; applyPre(); renderPop(); scheduleSave(); toast('This chapter now opens at page ' + cur.page);
+});
+$('#cAuto').addEventListener('click', async () => {
+  if (!cur || !cur.series || !pdfDoc) return;
+  const d = await detectStart(pdfDoc);
+  cur.startPage = d.start; cur.startManual = false; applyPre(); renderPop(); scheduleSave(); toast(d.start > 1 ? 'Detected: starts at page ' + d.start : 'Detected: starts at page 1');
+});
 $('#fileIn').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
 $('#filter').addEventListener('input', renderLibrary);
 const lib = $('#library');
@@ -2513,7 +2893,7 @@ document.addEventListener('keydown', e => {
   $('#backup').hidden = true;
 });
 
-$('#backBtn').addEventListener('click', closeBook);
+$('#backBtn').addEventListener('click', () => closeBook());
 $('#prevBtn').addEventListener('click', () => goPage(cur.page - 1));
 $('#nextBtn').addEventListener('click', () => goPage(cur.page + 1));
 $('#pnum').addEventListener('change', e => goPage(+e.target.value));
@@ -2559,15 +2939,17 @@ document.addEventListener('keydown', e => {
   if (typing) return;
   const vh = stage.clientHeight;
   switch (e.key) {
-    case 'ArrowRight': e.preventDefault(); goPage(cur.page + 1); break;
-    case 'ArrowLeft': e.preventDefault(); goPage(cur.page - 1); break;
-    case 'PageDown': e.preventDefault(); stage.scrollBy({ top: vh * 0.9 }); break;
-    case 'PageUp': e.preventDefault(); stage.scrollBy({ top: -vh * 0.9 }); break;
-    case ' ': e.preventDefault(); stage.scrollBy({ top: (e.shiftKey ? -1 : 1) * vh * 0.9 }); break;
-    case 'ArrowDown': e.preventDefault(); stage.scrollBy({ top: 70 }); break;
-    case 'ArrowUp': e.preventDefault(); stage.scrollBy({ top: -70 }); break;
+    case 'ArrowRight': e.preventDefault(); goPage(cur.page + (rtl() ? -1 : 1)); break;
+    case 'ArrowLeft': e.preventDefault(); goPage(cur.page + (rtl() ? 1 : -1)); break;
+    case 'PageDown': e.preventDefault(); scrollAdv(viewSize() * 0.9); break;
+    case 'PageUp': e.preventDefault(); scrollAdv(-viewSize() * 0.9); break;
+    case ' ': e.preventDefault(); scrollAdv((e.shiftKey ? -1 : 1) * viewSize() * 0.9); break;
+    case 'ArrowDown': e.preventDefault(); scrollAdv(70); break;
+    case 'ArrowUp': e.preventDefault(); scrollAdv(-70); break;
     case 'Home': e.preventDefault(); goPage(1); break;
-    case 'End': e.preventDefault(); if (epubOn) goPage(cur.pages); else stage.scrollTop = stage.scrollHeight; break;
+    case 'End': e.preventDefault(); if (epubOn || hz()) goPage(cur.pages); else stage.scrollTop = stage.scrollHeight; break;
+    case '[': if (cur.series) chStep(-1); break;
+    case ']': if (cur.series) chStep(1); break;
     case '+': case '=': if (epubOn) eSizeStep(1); else setZoom(cur.zoom * 1.15); break;
     case '-': case '_': if (epubOn) eSizeStep(-1); else setZoom(cur.zoom / 1.15); break;
     case 'b': case 'B': toggleMark(); break;
@@ -2615,6 +2997,8 @@ document.addEventListener('keydown', e => {
     if (s && s.days) stats = s;
     const st = await dbGet('meta', 'settings');
     if (st) settings = Object.assign(settings, st);
+    settings.manga = Object.assign({ dir: 'v' }, settings.manga || {});
+    if (!['v', 'ltr', 'rtl'].includes(settings.manga.dir)) settings.manga.dir = 'v';
     settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true }, settings.epub || {});
     if (settings.epub.pgnos === true && settings.epub.pgmode === 'none') settings.epub.pgmode = 'num';
     if (!WIDTHS[settings.epub.width]) settings.epub.width = 'medium';

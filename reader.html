@@ -121,7 +121,7 @@ input:focus,textarea:focus{background:var(--card3)}
 .bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:var(--card)}
 .bar button{padding:5px 12px}
 .bar .t{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;margin:0 4px}
-.bar input[type=number]{width:64px;text-align:center;padding:5px 8px}
+.bar input[type=number]{-moz-appearance:textfield;appearance:textfield;width:64px;text-align:center;padding:5px 8px}
 .sep{width:1px;height:18px;background:#3a3a3a;margin:0 4px}
 #zoomv{min-width:56px;text-align:center;background:transparent;color:var(--muted)}
 #zoomv:hover{background:var(--card2)}
@@ -197,6 +197,7 @@ input:focus,textarea:focus{background:var(--card3)}
 .bar #panelBtn.on{background:var(--accent-hi);color:#191919}
 #reader.is-manga .ibtn.mgonly{display:inline-flex}
 #reader.is-epub #dispBtn,#reader.is-manga #dispBtn{display:inline-flex}
+.bar input[type=number]::-webkit-inner-spin-button,.bar input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
 .chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
 #reader.is-epub .epubonly{display:inline-block}
 #reader.is-epub .pdfonly{display:none}
@@ -237,7 +238,7 @@ input:focus,textarea:focus{background:var(--card3)}
 #epub ::selection{background:rgba(128,128,128,.35)}
 #epub .wmark{display:flex;align-items:center;gap:14px;margin:2.4em 0;font:500 11px/1 var(--font);text-transform:lowercase;opacity:.8}
 #epub .wmark::before,#epub .wmark::after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
-#pop{position:fixed;top:56px;right:14px;z-index:15;background:var(--card);border-radius:16px;padding:14px 16px;width:272px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 36px rgba(0,0,0,.55)}
+#pop{position:fixed;top:56px;left:14px;z-index:15;background:var(--card);border-radius:16px;padding:14px 16px;width:272px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 36px rgba(0,0,0,.55)}
 #pop .pg2{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:12px}
 #pop .seg{flex-wrap:wrap;align-items:center}
 #pop .seg button{padding:5px 12px}
@@ -338,6 +339,7 @@ input:focus,textarea:focus{background:var(--card3)}
   <section id="reader" hidden>
     <div class="bar">
       <button id="backBtn" class="iconbtn" title="Library" aria-label="Back to the library"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></button>
+      <button id="dispBtn" class="epubonly iconbtn" title="Display" aria-label="Display settings"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <span class="t" id="rtitle"></span>
       <span class="sep mgonly"></span>
       <button id="chPrev" class="mgonly ibtn" title="Previous chapter ([)" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="m12 6-6 6 6 6"/><path d="m19 6-6 6 6 6"/></svg></button>
@@ -353,7 +355,6 @@ input:focus,textarea:focus{background:var(--card3)}
       <button id="zoomv" class="pdfonly" title="Reset zoom">100%</button>
       <button id="zoomIn" class="pdfonly" title="Zoom in (+)">+</button>
       <button id="themeBtn" class="pdfonly" title="Change page theme">dark</button>
-      <button id="dispBtn" class="epubonly iconbtn" title="Display" aria-label="Display settings"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <span class="sep"></span>
       <span class="spacer"></span>
       <button id="searchBtn" class="iconbtn" title="Search in this book (Ctrl+F)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
@@ -382,6 +383,12 @@ input:focus,textarea:focus{background:var(--card3)}
       <aside id="side" hidden>
         <div class="pane" id="paneSearch">
           <input id="q" type="text" placeholder="type text and press Enter">
+          <div id="ocrBox" hidden>
+            <div class="row mid"><select id="ocrLang" title="Language of the text in the pages"></select><button id="ocrBtn" title="Reads the text of the pages (to search it) and sharpens the pages that have a low resolution. Pages are never removed or cut.">process</button></div>
+            <div class="row mid" style="gap:14px;margin-top:6px"><label class="chk"><input type="checkbox" id="pOcr" checked>read text</label><label class="chk"><input type="checkbox" id="pUp" checked title="Only pages whose picture is small are enlarged">sharpen low resolution</label></div>
+            <div class="muted" id="ostatus" style="margin-top:6px"></div>
+            <label class="chk" id="qAllL" hidden style="margin-top:6px"><input type="checkbox" id="qAll">search the whole series</label>
+          </div>
           <div class="muted" id="sstatus"></div>
           <div class="list" id="results"></div>
         </div>
@@ -1288,7 +1295,7 @@ function card(b) {
       setTimeout(() => { del.classList.remove('arm'); del.textContent = 'x'; }, 3000);
       return;
     }
-    for (const x of [...grp, ...kids]) { await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub'); }
+    for (const x of [...grp, ...kids]) { await purgeProc(x); await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub'); }
     for (const fid of new Set(kids.map(k => k.fileId || k.id))) await dbDel('files', fid);
     books = books.filter(x => !grp.includes(x) && !kids.includes(x));
     renderLibrary();
@@ -1406,8 +1413,27 @@ async function outlineRanges(doc) {
 }
 // fansub / platform pages come first: detect them by credit-like text or by a page shape unlike the rest. Nothing is removed.
 const AD_RE = /(scanlat|translat|traduc|fansub|discord|patreon|ko-?fi|https?:\/\/|www\.|\.com\b|\.net\b|\.org\b|join us|[uú]nete|support us|ap[oó]yanos|cleaner|typeset|redraw|proofread|credits|cr[eé]ditos|staff|read online|lee en|mangadex|mangaplus|webtoon|bato\.to)/i;
-async function detectStart(doc) {
+// first page that names the chapter number (needs a text layer; scanned pages made only of pictures have none)
+function numberRx(num) {
+  const n = esc(String(num));
+  return [new RegExp('(?:cap[ií]tulo|chapter|chapitre|kapitel|capitolo|chap|cap|ch|episode|ep|#)\\.?\\s*0*' + n + '(?![\\d.]\\d)', 'i'), new RegExp('(?:^|\\s)0*' + n + '(?:\\s|$)')];
+}
+async function findNumberPage(doc, num) {
+  const N = doc.numPages, lim = Math.min(N, 14);
+  const [strong, weak] = numberRx(num);
+  for (let i = 1; i <= lim; i++) {
+    try {
+      const tc = await (await doc.getPage(i)).getTextContent();
+      const t = tc.items.map(x => x.str || '').join(' ').replace(/\s+/g, ' ').trim();
+      if (!t) continue;
+      if (strong.test(t) || (t.length < 120 && weak.test(t) && !AD_RE.test(t))) return i;
+    } catch (e) {}
+  }
+  return 0;
+}
+async function detectStart(doc, num) {
   const N = doc.numPages;
+  if (num != null) { const pg = await findNumberPage(doc, num); if (pg) return { start: pg, how: 'number' }; }
   if (N < 4) return { start: 1, how: 'short' };
   const K = Math.min(N, 14), info = [];
   for (let i = 1; i <= K; i++) {
@@ -1467,7 +1493,7 @@ async function addChapters(sr, files, split) {
         for (let k = 0; k < ranges.length; k++) {
           const r = ranges[k], sub = rangeDoc(doc, r.from, r.to);
           const ti = whole ? fi : chapInfo(r.title || '', '');
-          const det = sr.defStart ? { start: Math.min(sr.defStart, r.to - r.from + 1), how: 'series' } : await detectStart(sub);
+          const det = sr.defStart ? { start: Math.min(sr.defStart, r.to - r.from + 1), how: 'series' } : await detectStart(sub, ti.num);
           const c = { id: uid(), series: sr.id, order: ++maxOrder, title: (whole ? fi.title : (ti.title || (fi.title + ' ' + (k + 1)))), num: ti.num, vol: fi.vol,
             key: ti.num != null ? ti.num : (whole && fi.vol != null ? fi.vol : null),
             fileName: f.name, size: f.size, fileId, from: r.from, to: r.to, pages: r.to - r.from + 1, page: 1, maxPage: 1, zoom: 1, pos: null,
@@ -1546,6 +1572,7 @@ function renderChaps() {
       e.stopPropagation();
       if (c === cur) { toast('Open another chapter first'); return; }
       if (!x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = 'sure?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = 'x'; }, 3000); return; }
+      await purgeProc(c);
       await dbDel('books', c.id);
       books = books.filter(k => k !== c);
       const fid = c.fileId || c.id;
@@ -1838,10 +1865,18 @@ async function renderOne(n, gen) {
     cvs.height = Math.floor(vp.height * dpr);
     cvs.style.width = vp.width + 'px';
     cvs.style.height = vp.height + 'px';
-    const task = page.render({ canvasContext: cvs.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
-    st.task = task;
-    try { await task.promise; } catch (e) { if (e && e.name === 'RenderingCancelledException') return; throw e; }
-    st.task = null;
+    let enh = null;
+    if (upData && upData.pages[n]) { try { const bl = await dbGet('meta', 'up:' + cur.id + ':' + n); if (bl) enh = await createImageBitmap(bl); } catch (e) {} }
+    if (enh) {
+      if (gen !== layoutGen || !loaded.has(n)) return;
+      cvs.getContext('2d').drawImage(enh, 0, 0, cvs.width, cvs.height);
+      if (enh.close) enh.close();
+    } else {
+      const task = page.render({ canvasContext: cvs.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+      st.task = task;
+      try { await task.promise; } catch (e) { if (e && e.name === 'RenderingCancelledException') return; throw e; }
+      st.task = null;
+    }
     if (gen !== layoutGen || !loaded.has(n)) return;
     const tl = el('div', { class: 'textLayer' });
     tl.style.width = vp.width + 'px';
@@ -1854,6 +1889,7 @@ async function renderOne(n, gen) {
       if (gen !== layoutGen || !loaded.has(n)) return;
       const tt = pdfjsLib.renderTextLayer({ textContentSource: content, container: tl, viewport: vp, textDivs: [] });
       await tt.promise;
+      if (ocrData && ocrData.pages[n] && !content.items.some(i => i.str && i.str.trim())) addOcrLayer(n, tl, vp.height);
       if (searchQ) applyHits(pageEls[n]);
     } catch (e) {}
   } catch (e) { /* a failed page stays blank; scrolling away and back retries it */
@@ -1936,6 +1972,10 @@ async function openBook(b) {
   }
   pdfDoc = doc;
   textCache = {};
+  ocrTok++; ocrData = null; upData = null;
+  try { ocrData = await dbGet('meta', 'ocr:' + b.id) || null; upData = await dbGet('meta', 'upl:' + b.id) || null; } catch (e) {}
+  $('#ocrBox').hidden = false; $('#qAllL').hidden = !b.series; $('#qAll').checked = false; $('#ostatus').textContent = (ocrData || upData) ? ((ocrData && ocrData.done ? 'Text read. ' : (ocrData ? 'Text partly read. ' : '')) + (upData ? Object.keys(upData.pages).length + ' pages sharpened.' : '')) : '';
+  $('#ocrLang').value = (ser && OCR_OF[ser.chapLang]) || settings.ocrLang || 'eng';
   searchQ = '';
   $('#q').value = ''; $('#results').replaceChildren(); $('#sstatus').textContent = '';
   b.pages = doc.numPages;
@@ -1969,7 +2009,8 @@ function closeBook(keep) {
   pagesEl.replaceChildren();
   if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
   epubClose();
-  cur = null;
+  cur = null; ocrTok++; ocrData = null; upData = null;
+  $('#ocrBox').hidden = true;
   setMangaMode(false);
   $('#nextHint').hidden = true;
   if (keep) return;
@@ -2484,15 +2525,211 @@ function toggleMark() {
   scheduleSave(); renderMarks(); updateUI();
 }
 
+/* ---------- OCR: reads the text of the pictures and keeps it next to the pages (the pages themselves are never changed) ---------- */
+const OCR_LANGS = [['eng', 'English'], ['spa', 'Spanish'], ['fra', 'French'], ['deu', 'German'], ['ita', 'Italian'], ['por', 'Portuguese'], ['jpn', 'Japanese'], ['chi_sim', 'Chinese']];
+const OCR_OF = { en: 'eng', es: 'spa', fr: 'fra', de: 'deu', it: 'ita', pt: 'por', ja: 'jpn', zh: 'chi_sim' };
+let upData = null, upscaler = null, ocrData = null, ocrTok = 0, ocrWorker = null, ocrWorkerLang = '', tessP = null;
+let tessLocal = false;
+const abs = u => new URL(u, location.href).href;
+function addScript(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { sc.remove(); rej(new Error('load')); }; document.head.append(sc); }); }
+// the OCR files are taken from the vendor/tesseract folder next to this page when it exists (works offline), otherwise from the CDN
+function loadTess() {
+  if (window.Tesseract) return Promise.resolve();
+  if (tessP) return tessP;
+  return (tessP = addScript('vendor/tesseract/tesseract.min.js').then(() => { tessLocal = true; }, () => addScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js')).catch(e => { tessP = null; throw e; }));
+}
+async function getOcrWorker(lang) {
+  await loadTess();
+  if (ocrWorker && ocrWorkerLang === lang) return ocrWorker;
+  if (ocrWorker) { try { await ocrWorker.terminate(); } catch (e) {} ocrWorker = null; }
+  const opts = tessLocal ? { workerPath: abs('vendor/tesseract/worker.min.js'), corePath: abs('vendor/tesseract/core'), langPath: abs('vendor/tesseract/lang') } : undefined;
+  let w;
+  try { w = await Tesseract.createWorker(lang, 1, opts); } catch (e) { if (!opts) throw e; w = await Tesseract.createWorker(lang); }   // a file missing in vendor/: use the CDN
+  try { await w.setParameters({ tessedit_pageseg_mode: '11' }); } catch (e) {}   // sparse text: bubbles are scattered
+  ocrWorker = w; ocrWorkerLang = lang;
+  return w;
+}
+function wordsOf(data) {
+  if (data.words && data.words.length) return data.words;
+  const out = [];
+  (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => (l.words || []).forEach(w => out.push(w)))));
+  return out;
+}
+// one page -> [[text, x0, y0, x1, y1]] with the box in thousandths of the page, so it fits any zoom
+async function ocrPage(doc, n, worker, ready) {
+  let cvs = ready;
+  if (!cvs) {
+    const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 });
+    const vp = pg.getViewport({ scale: clamp(1800 / v0.width, 0.5, 3) });
+    cvs = document.createElement('canvas');
+    cvs.width = Math.floor(vp.width); cvs.height = Math.floor(vp.height);
+    await pg.render({ canvasContext: cvs.getContext('2d'), viewport: vp }).promise;
+  }
+  const { data } = await worker.recognize(cvs);
+  const W = cvs.width, H = cvs.height;
+  return wordsOf(data).filter(w => w.text && w.text.trim() && (w.confidence == null || w.confidence >= 45) && w.bbox)
+    .map(w => [w.text.trim(), Math.round(w.bbox.x0 / W * 1000), Math.round(w.bbox.y0 / H * 1000), Math.round(w.bbox.x1 / W * 1000), Math.round(w.bbox.y1 / H * 1000)]);
+}
+/* sharpening: pages whose picture is small are enlarged 2x with a neural network (TensorFlow.js, loaded when needed) and kept next to the PDF */
+async function loadUpscaler() {
+  if (upscaler) return upscaler;
+  if (window.__upscaler) return (upscaler = window.__upscaler);
+  const U = (await import('https://cdn.jsdelivr.net/npm/upscaler@1.0.0-beta.19/+esm')).default;
+  const M = (await import('https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0-beta.12/2x/+esm')).default;
+  return (upscaler = new U({ model: M }));
+}
+async function srcWidth(pg) {   // width in pixels of the biggest picture on the page (0 = no picture / unknown)
+  try {
+    const ops = await pg.getOperatorList(), O = pdfjsLib.OPS;
+    let mx = 0;
+    for (let i = 0; i < ops.fnArray.length; i++) {
+      const f = ops.fnArray[i], a = ops.argsArray[i];
+      if (f === O.paintImageXObject || f === O.paintJpegXObject) mx = Math.max(mx, a[1] || 0);
+      else if (f === O.paintInlineImageXObject) mx = Math.max(mx, (a[0] && a[0].width) || 0);
+    }
+    return mx;
+  } catch (e) { return 0; }
+}
+const LOWRES = 1000;
+async function enhancePage(doc, n, up) {
+  const pg = await doc.getPage(n), w = await srcWidth(pg);
+  if (!w || w >= LOWRES) return null;
+  const v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: w / v0.width });
+  const c1 = document.createElement('canvas');
+  c1.width = Math.floor(vp.width); c1.height = Math.floor(vp.height);
+  await pg.render({ canvasContext: c1.getContext('2d'), viewport: vp }).promise;
+  const out = await up.upscale(c1, { patchSize: 64, padding: 4, output: 'base64' });
+  const img = new Image(); img.src = out; await img.decode();
+  const c2 = document.createElement('canvas');
+  c2.width = img.naturalWidth; c2.height = img.naturalHeight;
+  c2.getContext('2d').drawImage(img, 0, 0);
+  const blob = await new Promise(r => c2.toBlob(r, 'image/jpeg', 0.92));
+  return { cvs: c2, blob, w: c2.width, h: c2.height };
+}
+async function purgeProc(b) {
+  try { await dbDel('meta', 'ocr:' + b.id); await dbDel('meta', 'upl:' + b.id); for (let n = 1; n <= (b.pages || 0); n++) await dbDel('meta', 'up:' + b.id + ':' + n); } catch (e) {}
+}
+const ocrText = d => n => (d && d.pages[n] ? d.pages[n].map(w => w[0]).join(' ') : '');
+function refreshAfterOcr() {
+  textCache = {};
+  for (const n of [...loaded]) unloadPage(n);
+  updateVisible();
+  if (searchQ) refreshHits();
+}
+async function startOcr() {
+  if (!cur || epubOn || !pdfDoc) return;
+  if (ocrBusy) { ocrTok++; return; }
+  const b = cur, doc = pdfDoc, lang = $('#ocrLang').value, st = $('#ostatus'), btn = $('#ocrBtn');
+  const doOcr = $('#pOcr').checked; let doUp = $('#pUp').checked;
+  if (!doOcr && !doUp) { st.textContent = 'Tick at least one of the two options.'; return; }
+  settings.ocrLang = lang; try { dbPut('meta', settings, 'settings'); } catch (e) {}
+  const tok = ++ocrTok;
+  ocrBusy = true; btn.textContent = 'stop'; st.textContent = 'Loading the engines...';
+  try {
+    let w = null, up = null;
+    if (doOcr) { try { w = await getOcrWorker(lang); } catch (e) { st.textContent = 'Could not load the OCR engine (are you online?)'; return; } }
+    if (doUp) { try { up = await loadUpscaler(); } catch (e) { doUp = false; st.textContent = 'Could not load the sharpening engine, only the text will be read.'; if (!doOcr) return; } }
+    const data = ocrData && ocrData.lang === lang ? ocrData : { lang, pages: {}, done: false };
+    if (doOcr) ocrData = data;
+    const ud = upData || { pages: {}, checked: {} };
+    if (doUp) upData = ud;
+    let words = 0, sharp = 0, stopped = false;
+    for (let n = 1; n <= b.pages; n++) {
+      if (tok !== ocrTok || cur !== b) { st.textContent = 'Stopped at page ' + n + ' / ' + b.pages + '. What was done is kept.'; stopped = true; break; }
+      let ready = null;
+      if (doUp && up && !ud.checked[n]) {
+        st.textContent = 'Checking and sharpening... page ' + n + ' / ' + b.pages;
+        try {
+          const r = await enhancePage(doc, n, up);
+          if (r) { await dbPut('meta', r.blob, 'up:' + b.id + ':' + n); ud.pages[n] = { w: r.w, h: r.h }; ready = r.cvs; }
+        } catch (e) {}
+        ud.checked[n] = 1;
+      }
+      if (doOcr && !data.pages[n]) {
+        st.textContent = 'Reading text... page ' + n + ' / ' + b.pages;
+        try { data.pages[n] = await ocrPage(doc, n, w, ready); } catch (e) { data.pages[n] = []; }
+      }
+      if (n % 4 === 0) { try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {} }
+    }
+    for (let n = 1; n <= b.pages; n++) { if (data.pages[n]) words += data.pages[n].length; if (ud.pages[n]) sharp++; }
+    if (!stopped) {
+      if (doOcr) data.done = true;
+      st.textContent = 'Done.' + (doOcr ? ' ' + words + ' words found.' : '') + (doUp ? ' ' + sharp + ' pages sharpened.' : '');
+    }
+    try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {}
+    if (cur === b) refreshAfterOcr();
+  } finally { ocrBusy = false; btn.textContent = 'process'; }
+}
+let ocrBusy = false;
+// invisible words over the picture, in the same place: they can be searched, highlighted and selected
+function addOcrLayer(n, tl, pxH) {
+  const ws = ocrData && ocrData.pages[n];
+  if (!ws || !ws.length) return;
+  for (const [t, x0, y0, x1, y1] of ws) {
+    const sp = el('span', { text: t });
+    sp.style.cssText = 'left:' + x0 / 10 + '%;top:' + y0 / 10 + '%;width:' + (x1 - x0) / 10 + '%;height:' + (y1 - y0) / 10 + '%;font-size:' + Math.max(4, (y1 - y0) / 1000 * pxH) + 'px';
+    tl.append(sp);
+  }
+}
+async function ocrFindNumber(num) {
+  const doc = pdfDoc, b = cur, lang = $('#ocrLang').value, w = await getOcrWorker(lang);
+  if (!ocrData || ocrData.lang !== lang) ocrData = { lang, pages: {}, done: false };
+  const [strong, weak] = numberRx(num);
+  for (let n = 1; n <= Math.min(b.pages, 10); n++) {
+    if (!ocrData.pages[n]) ocrData.pages[n] = await ocrPage(doc, n, w);
+    const t = ocrText(ocrData)(n);
+    if (t && (strong.test(t) || (t.length < 120 && weak.test(t) && !AD_RE.test(t)))) { try { await dbPut('meta', ocrData, 'ocr:' + b.id); } catch (e) {} return n; }
+  }
+  try { await dbPut('meta', ocrData, 'ocr:' + b.id); } catch (e) {}
+  return 0;
+}
+async function runSearchSeries(q) {
+  const tok = ++searchTok, res = $('#results'), st = $('#sstatus');
+  res.replaceChildren();
+  q = q.trim();
+  searchQ = q.length >= 2 ? q : '';
+  refreshHits();
+  if (!searchQ) { st.textContent = ''; return; }
+  const sr = seriesOf(cur), ql = q.toLowerCase(), chs = seriesChapters(sr);
+  let found = 0, withText = 0;
+  for (const c of chs) {
+    if (tok !== searchTok) return;
+    const d = (c === cur && ocrData) ? ocrData : await dbGet('meta', 'ocr:' + c.id);
+    if (!d || !d.pages) continue;
+    withText++;
+    for (const n of Object.keys(d.pages).map(Number).sort((a, b) => a - b)) {
+      if (found >= 300) break;
+      const text = ocrText(d)(n), low = text.toLowerCase();
+      let i = low.indexOf(ql), k = 0;
+      while (i !== -1 && k < 3 && found < 300) {
+        const a = Math.max(0, i - 35), e = Math.min(text.length, i + q.length + 45);
+        const it = el('div', { class: 'item' },
+          el('span', { class: 'pg', text: chapLabel(c, sr).replace(/^\S+\s/, '#') + ' p' + n }),
+          el('span', {}, (a > 0 ? '…' : '') + text.slice(a, i), el('mark', { text: text.slice(i, i + q.length) }), text.slice(i + q.length, e) + (e < text.length ? '…' : '')));
+        it.addEventListener('click', () => { if (c === cur) goPage(n); else openChapter(c).then(() => goPage(n)); });
+        res.append(it);
+        found++; k++;
+        i = low.indexOf(ql, i + ql.length);
+      }
+    }
+  }
+  if (tok !== searchTok) return;
+  const miss = chs.length - withText;
+  st.textContent = (found ? found + ' results' + (found >= 300 ? ' (limit)' : '') : 'No results') + ' in ' + withText + ' chapters' + (miss ? '; ' + miss + ' not read with OCR yet' : '');
+}
+
 /* ---------- search ---------- */
 async function pageText(n) {
   if (textCache[n] !== undefined) return textCache[n];
   const p = await pdfDoc.getPage(n);
   const c = await p.getTextContent();
-  return (textCache[n] = c.items.map(i => i.str).join(' '));
+  let t = c.items.map(i => i.str).join(' ');
+  if (!t.trim() && ocrData) t = ocrText(ocrData)(n);
+  return (textCache[n] = t);
 }
 async function runSearch(q) {
   if (epubOn && E) { runSearchEpub(q); return; }
+  if (cur && cur.series && $('#qAll').checked) { runSearchSeries(q); return; }
   const tok = ++searchTok;
   const res = $('#results'), st = $('#sstatus');
   res.replaceChildren();
@@ -2798,6 +3035,9 @@ $('#cStart').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   cur.startPage = cur.page; cur.startManual = true; applyPre(); renderPop(); scheduleSave(); toast('This chapter now opens at page ' + cur.page);
 });
+$('#ocrBtn').addEventListener('click', startOcr);
+$('#qAll').addEventListener('change', () => { if ($('#q').value.trim()) runSearch($('#q').value); });
+$('#ocrLang').replaceChildren(...OCR_LANGS.map(([c, n]) => el('option', { value: c, text: n })));
 $('#cAll').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   const sr = seriesOf(cur), sp = cur.page;
@@ -2815,7 +3055,10 @@ $('#cAll').addEventListener('click', async () => {
 });
 $('#cAuto').addEventListener('click', async () => {
   if (!cur || !cur.series || !pdfDoc) return;
-  const d = await detectStart(pdfDoc);
+  let d = await detectStart(pdfDoc, cur.num);
+  if (d.how !== 'number' && cur.num != null && !ocrBusy) {
+    try { toast('Looking for the chapter number with OCR...'); const pg = await ocrFindNumber(cur.num); if (pg) d = { start: pg, how: 'ocr' }; } catch (e) {}
+  }
   cur.startPage = d.start; cur.startManual = false; applyPre(); renderPop(); scheduleSave(); toast(d.start > 1 ? 'Detected: starts at page ' + d.start : 'Detected: starts at page 1');
 });
 $('#fileIn').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });

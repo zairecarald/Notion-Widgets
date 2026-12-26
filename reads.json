@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-26",
  "source": "Notion Books database",
  "works": [
   {
@@ -539,27 +539,40 @@
    "status": "Completed"
   },
   {
-   "id": "4335cfe181fd8197b971c1465fe99aac",
-   "title": "Invisible Women",
+   "id": "4335cfe181fd8105a879c1f266d19f8d",
+   "title": "How to Be Yourself",
    "authors": [
-    "Caroline Criado Pérez"
+    "Ellen Hendriksen"
    ],
    "format": "Non-fiction",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd8197b971c1465fe99aac",
+   "url": "https://app.notion.com/p/4335cfe181fd8105a879c1f266d19f8d",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd81f8ae6bd2e16937bd1b",
-   "title": "Amerika",
+   "id": "4335cfe181fd812396d4cf5e621fe1ee",
+   "title": "A Knight of the Seven Kingdoms",
    "authors": [
-    "Franz Kafka"
+    "George R. R. Martin"
    ],
-   "format": "Novel",
+   "format": "Novella",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd81f8ae6bd2e16937bd1b",
+   "url": "https://app.notion.com/p/4335cfe181fd812396d4cf5e621fe1ee",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd813a92ddfd8d4351fdd5",
+   "title": "Pues no se te nota",
+   "authors": [
+    "Bea Sanchez"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd813a92ddfd8d4351fdd5",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
@@ -591,30 +604,56 @@
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd81f8aa12e469484bb449",
-   "title": "The Winds of Winter",
+   "id": "4335cfe181fd8197b971c1465fe99aac",
+   "title": "Invisible Women",
    "authors": [
-    "George R. R. Martin"
+    "Caroline Criado Pérez"
    ],
-   "format": "Novel",
+   "format": "Non-fiction",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd81f8aa12e469484bb449",
+   "url": "https://app.notion.com/p/4335cfe181fd8197b971c1465fe99aac",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd812396d4cf5e621fe1ee",
-   "title": "A Knight of the Seven Kingdoms",
+   "id": "4335cfe181fd81a0acc0e3fa540fadf6",
+   "title": "El arte de tener razón",
    "authors": [
-    "George R. R. Martin"
+    "Arthur Schopenhauer"
    ],
-   "format": "Novella",
+   "format": "Essay",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd812396d4cf5e621fe1ee",
+   "url": "https://app.notion.com/p/4335cfe181fd81a0acc0e3fa540fadf6",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81d38d32db605ffe46d7",
+   "title": "Taking Off the Mask",
+   "authors": [
+    "Hannah Belcher"
+   ],
+   "format": "Non-fiction",
+   "date": "",
+   "url": "https://app.notion.com/p/4335cfe181fd81d38d32db605ffe46d7",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4335cfe181fd81efa37cd79704f53816",
+   "title": "1984",
+   "authors": [
+    "George Orwell"
+   ],
+   "format": "Novel",
+   "date": "2026-12-26",
+   "url": "https://app.notion.com/p/4335cfe181fd81efa37cd79704f53816",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Completed"
   },
   {
    "id": "4335cfe181fd81f78b6ae88ffa80afbb",
@@ -630,66 +669,157 @@
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd81efa37cd79704f53816",
-   "title": "1984",
+   "id": "4335cfe181fd81f8aa12e469484bb449",
+   "title": "The Winds of Winter",
    "authors": [
-    "George Orwell"
+    "George R. R. Martin"
    ],
    "format": "Novel",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd81efa37cd79704f53816",
+   "url": "https://app.notion.com/p/4335cfe181fd81f8aa12e469484bb449",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd81a0acc0e3fa540fadf6",
-   "title": "The Art of Always Being Right",
+   "id": "4335cfe181fd81f8ae6bd2e16937bd1b",
+   "title": "Amerika",
    "authors": [
-    "Arthur Schopenhauer"
+    "Franz Kafka"
    ],
-   "format": "Essay",
+   "format": "Novel",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd81a0acc0e3fa540fadf6",
+   "url": "https://app.notion.com/p/4335cfe181fd81f8ae6bd2e16937bd1b",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd8105a879c1f266d19f8d",
-   "title": "How to Be Yourself",
+   "id": "4365cfe181fd81c489f9fafd6d5e5b7a",
+   "title": "Normal People",
    "authors": [
-    "Ellen Hendriksen"
+    "Sally Rooney"
    ],
-   "format": "Non-fiction",
+   "format": "Novel",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd8105a879c1f266d19f8d",
+   "url": "https://app.notion.com/p/4365cfe181fd81c489f9fafd6d5e5b7a",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd813a92ddfd8d4351fdd5",
-   "title": "Pues no se te nota",
+   "id": "4415cfe181fd81e7bdd9ceddd4a5806a",
+   "title": "El fin del mundo y un despiadado país de las maravillas",
    "authors": [
-    "Bea Sanchez"
+    "Haruki Murakami"
    ],
-   "format": "Non-fiction",
+   "format": "Novel",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd813a92ddfd8d4351fdd5",
+   "url": "https://app.notion.com/p/4415cfe181fd81e7bdd9ceddd4a5806a",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"
   },
   {
-   "id": "4335cfe181fd81d38d32db605ffe46d7",
-   "title": "Taking Off the Mask",
+   "id": "4425cfe181fd815aac96cc26fd138eea",
+   "title": "Tokio blues",
    "authors": [
-    "Hannah Belcher"
+    "Haruki Murakami"
    ],
-   "format": "Non-fiction",
+   "format": "Novel",
    "date": "",
-   "url": "https://app.notion.com/p/4335cfe181fd81d38d32db605ffe46d7",
+   "url": "https://app.notion.com/p/4425cfe181fd815aac96cc26fd138eea",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd81c4818ce3b17e4e5ce5",
+   "title": "Kafka en la orilla",
+   "authors": [
+    "Haruki Murakami"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd81c4818ce3b17e4e5ce5",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd814a8699e650b662b154",
+   "title": "Sputnik, mi amor",
+   "authors": [
+    "Haruki Murakami"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd814a8699e650b662b154",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd81a5ac79e1176b70daf5",
+   "title": "El ocaso",
+   "authors": [
+    "Osamu Dazai"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd81a5ac79e1176b70daf5",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd81e08d49faa00d71fdba",
+   "title": "Adiós",
+   "authors": [
+    "Osamu Dazai"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd81e08d49faa00d71fdba",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd8100af9df1899b4de5af",
+   "title": "Blanco",
+   "authors": [
+    "Han Kang"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd8100af9df1899b4de5af",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd810a8a91dd0c6749257f",
+   "title": "Actos humanos",
+   "authors": [
+    "Han Kang"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd810a8a91dd0c6749257f",
+   "cover": "",
+   "authorPhoto": "",
+   "status": "Plan to read"
+  },
+  {
+   "id": "4425cfe181fd81bf9f43d942b70379a9",
+   "title": "No digo adiós",
+   "authors": [
+    "Han Kang"
+   ],
+   "format": "Novel",
+   "date": "",
+   "url": "https://app.notion.com/p/4425cfe181fd81bf9f43d942b70379a9",
    "cover": "",
    "authorPhoto": "",
    "status": "Plan to read"

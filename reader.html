@@ -44,6 +44,9 @@ button.primary:hover{background:#fff}
 button.on{background:var(--accent-hi);color:#191919}
 input[type=text],input[type=number],input:not([type]),textarea{background:var(--card2);color:var(--text);border:0;border-radius:var(--r-btn);padding:6px 14px;outline:none}
 input:focus,textarea:focus{background:var(--card3)}
+select{-webkit-appearance:none;appearance:none;background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aaaaaa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--text);border:0;border-radius:var(--r-btn);padding:6px 34px 6px 14px;outline:none;cursor:pointer;font:inherit;max-width:100%;transition:background-color .15s}
+select:hover,select:focus{background-color:var(--card3)}
+option{background:#252525;color:#e8e8e8}
 ::placeholder{color:#707070}
 #app,section{height:100%}
 /* library */
@@ -304,9 +307,9 @@ input:focus,textarea:focus{background:var(--card3)}
             <button id="ePhotoReset">reset</button></div>
           <input id="ePhotoUrl" type="text" placeholder="or paste an image URL and press Enter">
         </div>
+        <div class="fl" id="eSerLangRow" hidden><span>Language</span><div class="row mid"><select id="eChapLang"></select></div></div>
         <div class="fl" id="eChapRow" hidden><span>Chapters</span>
           <div class="row mid"><span id="eChapInfo" style="color:var(--text)"></span><span class="spacer"></span>
-            <select id="eChapLang" title="Language of the chapter names"></select>
             <label class="chk" title="Volumes with bookmarks are cut into chapters"><input type="checkbox" id="eSplit" checked>split volumes by bookmarks</label>
             <button id="eChapAdd">add chapters</button></div>
         </div>
@@ -1226,7 +1229,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-d';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-e';
     }).catch(() => {});
   }
 }
@@ -2814,12 +2817,13 @@ function refreshEdit() {
   const sr = !!ed.b.isSeries;
   $('#eLangRow').hidden = sr; $('#eFmtRow').hidden = sr;
   $('#eChapRow').hidden = !(sr && !ed.isNew);
+  $('#eSerLangRow').hidden = !sr;
   $('#eHead').textContent = ed.isNew ? 'New series' : (sr ? 'Series options' : 'Options');
   $('#eSave').textContent = ed.isNew ? 'Create' : 'Save';
   $('#eCoverPage').hidden = sr;
   if (sr) {
     const cl = $('#eChapLang');
-    if (!cl.options.length) Object.keys(CHAP_WORD).forEach(k => cl.append(el('option', { value: k, text: CHAP_WORD[k].replace('%n', '1') + ' (' + langName(k).toLowerCase() + ')' })));
+    if (!cl.options.length) LANGS.forEach(([k, n]) => cl.append(el('option', { value: k, text: n })));
     cl.value = ed.chapLang || ed.b.chapLang || 'en';
   }
   if (sr && !ed.isNew) { const n = seriesChapters(ed.b).length; $('#eChapInfo').textContent = n + (n === 1 ? ' chapter' : ' chapters'); }

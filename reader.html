@@ -185,7 +185,7 @@ input:focus,textarea:focus{background:var(--card3)}
 #addMenu button:hover{background:var(--card2)}
 .chap{border-radius:12px;padding:7px 10px;background:var(--card2);display:flex;gap:8px;align-items:center;cursor:pointer;transition:background .15s}
 .chap:hover{background:var(--card3)}
-.chap.now{outline:1px solid var(--accent-hi)}
+.chap.now,.chap.now:hover{background:color-mix(in srgb,#fff 16%,var(--card2))}
 .chap .ct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chap .cs{color:var(--muted);font-size:11px;flex:none}
 .chap.rd .ct{opacity:.55}
@@ -380,10 +380,6 @@ input:focus,textarea:focus{background:var(--card3)}
     <div class="body">
       <div id="stage"><div id="pages"></div><article id="epub"></article></div>
       <aside id="side" hidden>
-        <div class="tabs">
-          <span class="spacer"></span>
-          <button id="closeSide">x</button>
-        </div>
         <div class="pane" id="paneSearch">
           <input id="q" type="text" placeholder="type text and press Enter">
           <div class="muted" id="sstatus"></div>
@@ -1448,7 +1444,7 @@ async function addChapters(sr, files, split) {
   seriesBusy = true;
   const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   const list = files.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf').sort((a, b) => coll.compare(a.name, b.name));
-  let added = 0, maxOrder = Math.max(0, ...seriesChapters(sr).map(c => c.order || 0));
+  let added = 0, dups = 0, dupNames = [], maxOrder = Math.max(0, ...seriesChapters(sr).map(c => c.order || 0));
   try {
     for (let i = 0; i < list.length; i++) {
       const f = list[i];
@@ -1461,6 +1457,12 @@ async function addChapters(sr, files, split) {
         let ranges = split ? await outlineRanges(doc) : null;
         const whole = !ranges;
         if (!ranges) ranges = [{ from: 1, to: doc.numPages, title: null }];
+        // a chapter number that is already in the series is not added again (delete the old one first to replace it)
+        const nOf = r => whole ? fi.num : chapInfo(r.title || '', '').num;
+        const skipped = [];
+        ranges = ranges.filter(r => { const n = nOf(r); if (n != null && books.some(b => b.series === sr.id && b.num === n && !(b.part > 1))) { skipped.push(n); return false; } return true; });
+        if (skipped.length) { dups += skipped.length; dupNames.push(...skipped); }
+        if (!ranges.length) { doc.destroy(); continue; }
         await dbPut('files', buf, fileId);
         for (let k = 0; k < ranges.length; k++) {
           const r = ranges[k], sub = rangeDoc(doc, r.from, r.to);
@@ -1483,7 +1485,7 @@ async function addChapters(sr, files, split) {
     for (const c of seriesChapters(sr)) await dbPut('books', c);
     await dbPut('books', sr);
   } finally { seriesBusy = false; }
-  toast(added ? 'Added ' + added + (added === 1 ? ' chapter' : ' chapters') : 'Nothing was added');
+  toast((added ? 'Added ' + added + (added === 1 ? ' chapter' : ' chapters') : 'Nothing was added') + (dups ? '. Skipped ' + dups + ' already in the series (' + dupNames.slice(0, 6).join(', ') + (dupNames.length > 6 ? '...' : '') + ')' : ''));
   renderLibrary();
 }
 function applyPre() {
@@ -2521,7 +2523,10 @@ async function runSearch(q) {
   if (tok !== searchTok) return;
   st.textContent = found ? found + ' results' + (found >= 300 ? ' (limit)' : '') : 'No results';
 }
+let sideTab = '';
+function toggleSide(tab) { if (!$('#side').hidden && sideTab === tab) $('#side').hidden = true; else openSide(tab); }
 function openSide(tab) {
+  sideTab = tab;
   $('#side').hidden = false;
   $('#paneSearch').hidden = tab !== 'search';
   $('#paneMarks').hidden = tab !== 'marks';
@@ -2786,7 +2791,7 @@ $('#chapIn').addEventListener('change', async e => {
 $('#chPrev').addEventListener('click', () => chStep(-1));
 $('#chNext').addEventListener('click', () => chStep(1));
 $('#nextHint').addEventListener('click', () => chStep(1));
-$('#chList').addEventListener('click', () => openSide('chaps'));
+$('#chList').addEventListener('click', () => toggleSide('chaps'));
 $('#chSplit').addEventListener('click', splitHere);
 document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('click', () => setDir(b.dataset.d)));
 $('#cStart').addEventListener('click', async () => {
@@ -2941,9 +2946,8 @@ $('#bmAdd').addEventListener('click', () => {
   if (isMarked()) { toast('Already bookmarked'); return; }
   toggleMark();
 });
-$('#searchBtn').addEventListener('click', () => openSide('search'));
-$('#panelBtn').addEventListener('click', () => openSide('marks'));
-$('#closeSide').addEventListener('click', () => { $('#side').hidden = true; });
+$('#searchBtn').addEventListener('click', () => toggleSide('search'));
+$('#panelBtn').addEventListener('click', () => toggleSide('marks'));
 $('#fsBtn').addEventListener('click', async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();

@@ -190,6 +190,12 @@ input:focus,textarea:focus{background:var(--card3)}
 .chap .cs{color:var(--muted);font-size:11px;flex:none}
 .chap.rd .ct{opacity:.55}
 .chap button{padding:2px 8px;font-size:11px;flex:none}
+.bar .ibtn{padding:5px 18px;display:inline-flex;align-items:center;justify-content:center}
+.bar .ibtn svg,.bar .iconbtn svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar .iconbtn{width:34px;height:34px;padding:0;color:var(--text)}
+.bar .ibtn:disabled{opacity:.35;cursor:default}
+.bar #panelBtn.on{background:var(--accent-hi);color:#191919}
+#reader.is-manga .ibtn.mgonly{display:inline-flex}
 .chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
 #reader.is-epub .epubonly{display:inline-block}
 #reader.is-epub .pdfonly{display:none}
@@ -298,6 +304,7 @@ input:focus,textarea:focus{background:var(--card3)}
         </div>
         <div class="fl" id="eChapRow" hidden><span>Chapters</span>
           <div class="row mid"><span id="eChapInfo" style="color:var(--text)"></span><span class="spacer"></span>
+            <select id="eChapLang" title="Language of the chapter names"></select>
             <label class="chk" title="Volumes with bookmarks are cut into chapters"><input type="checkbox" id="eSplit" checked>split volumes by bookmarks</label>
             <button id="eChapAdd">add chapters</button></div>
         </div>
@@ -333,9 +340,9 @@ input:focus,textarea:focus{background:var(--card3)}
       <span class="t" id="rtitle"></span>
       <a id="notionLink" class="btnlink" target="_blank" rel="noopener" title="Open this work in Notion" hidden>notion</a>
       <span class="sep mgonly"></span>
-      <button id="chPrev" class="mgonly" title="Previous chapter ([)">&lt; chapter</button>
-      <button id="chList" class="mgonly" title="Chapter list">chapters</button>
-      <button id="chNext" class="mgonly" title="Next chapter (])">chapter &gt;</button>
+      <button id="chPrev" class="mgonly ibtn" title="Previous chapter ([)" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="m12 6-6 6 6 6"/><path d="m19 6-6 6 6 6"/></svg></button>
+      <button id="chList" class="mgonly ibtn" title="Chapter list" aria-label="Chapter list"><svg viewBox="0 0 24 24"><path d="M4 7h.01M4 12h.01M4 17h.01"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button>
+      <button id="chNext" class="mgonly ibtn" title="Next chapter (])" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="m5 6 6 6-6 6"/><path d="m12 6 6 6-6 6"/></svg></button>
       <span class="sep"></span>
       <button id="prevBtn" title="Previous page (left arrow)">&lt;</button>
       <input type="number" id="pnum" min="1" value="1">
@@ -348,11 +355,10 @@ input:focus,textarea:focus{background:var(--card3)}
       <button id="themeBtn" class="pdfonly" title="Change page theme">dark</button>
       <button id="dispBtn" class="epubonly" title="Reading options">display</button>
       <span class="sep"></span>
-      <button id="bmBtn" title="Bookmark this page (b)">mark</button>
-      <button id="searchBtn" title="Search in this book (Ctrl+F)">search</button>
-      <button id="panelBtn" title="Show bookmarks">bookmarks</button>
-      <button id="fsBtn" title="Fullscreen">fullscreen</button>
       <span class="spacer"></span>
+      <button id="searchBtn" class="iconbtn" title="Search in this book (Ctrl+F)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+      <button id="panelBtn" class="iconbtn" title="Bookmarks (b bookmarks the page)" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+      <button id="fsBtn" class="iconbtn" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <span id="timer" title="Reading time this session">00:00</span>
     </div>
     <div class="seekwrap"><input type="range" id="seek" min="1" max="1" value="1"><i class="tick" id="tickS" title="start of the work"></i><i class="tick" id="tickE" title="end of the work"></i></div>
@@ -365,7 +371,7 @@ input:focus,textarea:focus{background:var(--card3)}
       <div class="pg2"><span>Page numbers</span><div class="seg" id="pgnoSeg"><button data-v="none">none</button><button data-v="num">number</button><button data-v="sheet">page</button></div></div>
       <div class="pg2"><span>Background</span><div class="swatches" id="swatches"></div></div>
       <div class="pg2 mr"><span>Where this chapter starts</span>
-        <div class="seg"><button id="cStart">start here</button><button id="cAuto">auto</button></div>
+        <div class="seg"><button id="cStart">start here</button><button id="cAll" title="Every chapter of this series opens at this page number">use for all chapters</button><button id="cAuto">auto</button></div>
         <div class="small" id="cInfo"></div></div>
       <div class="pg2 er"><span>Where the work starts and ends</span>
         <div class="seg"><button id="rngStart">start here</button><button id="rngEnd">end here</button><button id="rngAuto">auto</button></div>
@@ -1335,6 +1341,20 @@ function card(b) {
 const seriesOf = b => books.find(x => x.id === b.series);
 const seriesChapters = sr => books.filter(x => x.series === sr.id).sort((a, b) => (a.order || 0) - (b.order || 0));
 const chapDone = c => c.page >= c.pages;
+const CHAP_WORD = { es: 'Capítulo', en: 'Chapter', fr: 'Chapitre', de: 'Kapitel', it: 'Capitolo', pt: 'Capítulo', ja: '第%n話', zh: '第%n章' };
+const VOL_WORD = { es: 'Tomo', en: 'Volume', fr: 'Tome', de: 'Band', it: 'Volume', pt: 'Volume', ja: '第%n巻', zh: '第%n卷' };
+const defChapLang = () => (navigator.language || 'en').slice(0, 2).toLowerCase() in CHAP_WORD ? (navigator.language || 'en').slice(0, 2).toLowerCase() : 'en';
+// file names are irregular, so chapters are shown by their number in the series language: Chapter 1, Capítulo 23.5
+function chapLabel(c, sr) {
+  if (c.custom) return c.title;
+  sr = sr || seriesOf(c);
+  const lg = (sr && sr.chapLang) || 'en';
+  const fmt = (w, n) => w.includes('%n') ? w.replace('%n', n) : w + ' ' + n;
+  const part = c.part > 1 ? ' (' + c.part + ')' : '';
+  if (c.num != null) return fmt(CHAP_WORD[lg] || CHAP_WORD.en, String(c.num)) + part;
+  if (c.vol != null && c.key === c.vol) return fmt(VOL_WORD[lg] || VOL_WORD.en, String(c.vol)) + part;
+  return fmt(CHAP_WORD[lg] || CHAP_WORD.en, String(Math.round(c.order || 1))) + part;
+}
 function chapterAt(d) { if (!cur || !cur.series) return null; const l = seriesChapters(seriesOf(cur)); const i = l.indexOf(cur); return i < 0 ? null : (l[i + d] || null); }
 function seriesResume(sr) {
   const l = seriesChapters(sr);
@@ -1346,7 +1366,7 @@ function seriesResume(sr) {
 }
 function newSeriesDraft() {
   return { id: uid(), isSeries: true, title: '', author: '', workId: null, coverSrc: 'auto', coverCustom: null, cover: '', linkTried: true,
-    pages: 1, page: 1, maxPage: 1, zoom: 1, pos: null, added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [] };
+    pages: 1, page: 1, maxPage: 1, zoom: 1, pos: null, added: Date.now(), lastRead: 0, timeRead: 0, pagesRead: 0, bookmarks: [], chapLang: defChapLang() };
 }
 // a chapter (or part of a volume) is a page range of a stored PDF
 function rangeDoc(doc, from, to) {
@@ -1448,7 +1468,7 @@ async function addChapters(sr, files, split) {
         for (let k = 0; k < ranges.length; k++) {
           const r = ranges[k], sub = rangeDoc(doc, r.from, r.to);
           const ti = whole ? fi : chapInfo(r.title || '', '');
-          const det = await detectStart(sub);
+          const det = sr.defStart ? { start: Math.min(sr.defStart, r.to - r.from + 1), how: 'series' } : await detectStart(sub);
           const c = { id: uid(), series: sr.id, order: ++maxOrder, title: (whole ? fi.title : (ti.title || (fi.title + ' ' + (k + 1)))), num: ti.num, vol: fi.vol,
             key: ti.num != null ? ti.num : (whole && fi.vol != null ? fi.vol : null),
             fileName: f.name, size: f.size, fileId, from: r.from, to: r.to, pages: r.to - r.from + 1, page: 1, maxPage: 1, zoom: 1, pos: null,
@@ -1506,7 +1526,7 @@ function renderChaps() {
   if (!cur || !cur.series) return;
   const sr = seriesOf(cur);
   seriesChapters(sr).forEach(c => {
-    const t = el('span', { class: 'ct', text: c.title, title: 'Double-click to rename' });
+    const t = el('span', { class: 'ct', text: chapLabel(c, sr), title: 'Double-click to rename' });
     const st = el('span', { class: 'cs', text: chapDone(c) ? 'read' : (c.lastRead || c.page > 1 ? c.page + '/' + c.pages : c.pages + 'p') });
     const rd = el('button', { text: chapDone(c) ? 'unread' : 'read', title: 'Mark as read or not read' });
     const x = el('button', { text: 'x', title: 'Delete this chapter' });
@@ -1514,7 +1534,7 @@ function renderChaps() {
     row.addEventListener('click', () => { if (c !== cur && !t.isContentEditable) openChapter(c); });
     t.addEventListener('dblclick', e => { e.stopPropagation(); t.contentEditable = 'true'; t.focus(); document.getSelection().selectAllChildren(t); });
     t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } e.stopPropagation(); });
-    t.addEventListener('blur', async () => { if (!t.isContentEditable) return; t.contentEditable = 'false'; const v = t.textContent.trim(); if (v) { c.title = v; await dbPut('books', c); if (c === cur) $('#rtitle').textContent = sr.title + ' · ' + v; } else t.textContent = c.title; });
+    t.addEventListener('blur', async () => { if (!t.isContentEditable) return; t.contentEditable = 'false'; const v = t.textContent.trim(); if (v) { c.title = v; c.custom = true; await dbPut('books', c); if (c === cur) $('#rtitle').textContent = sr.title + ' · ' + v; } else t.textContent = chapLabel(c, sr); });
     rd.addEventListener('click', async e => {
       e.stopPropagation();
       const on = !chapDone(c);
@@ -1547,16 +1567,15 @@ async function splitHere() {
   if (p <= 1 || p > c.pages) { toast('Go to the page where the new chapter begins'); return; }
   const sr = seriesOf(c);
   const nf = c.from + p - 1;
-  const nc = Object.assign({}, c, { id: uid(), title: c.title + ' (2)', num: null, key: null, from: nf, to: c.to, pages: c.to - nf + 1,
+  const nc = Object.assign({}, c, { id: uid(), title: c.title + ' (2)', custom: false, part: (c.part || 1) + 1, from: nf, to: c.to, pages: c.to - nf + 1,
     page: 1, maxPage: 1, pos: null, startPage: 1, bookmarks: [], lastRead: 0, order: (c.order || 0) + 0.5, timeRead: 0, pagesRead: 0 });
   c.to = nf - 1; c.pages = c.to - c.from + 1;
   c.bookmarks = (c.bookmarks || []).filter(m => m.page < p);
   c.page = c.pages; c.maxPage = Math.min(c.maxPage || 1, c.pages); c.pos = { p: c.pages, f: 0 };
-  c.key = null;
   books.push(nc);
   reorderSeries(sr);
   await dbPut('books', c); await dbPut('books', nc);
-  toast('Split. You are now in "' + nc.title + '"');
+  toast('Split. You are now in ' + chapLabel(nc, sr));
   openChapter(nc);
 }
 async function makeCover(doc, n) {
@@ -1898,7 +1917,7 @@ async function openBook(b) {
   showView('reader');
   setMangaMode(!!b.series);
   const ser = b.series ? seriesOf(b) : null;
-  const ttl = ser ? ser.title + ' · ' + b.title : b.title;
+  const ttl = ser ? ser.title + ' · ' + chapLabel(b, ser) : b.title;
   $('#rtitle').textContent = ttl;
   $('#rtitle').title = ttl;
   const wk = workOf(b) || (ser && workOf(ser)), nl = $('#notionLink');
@@ -1977,7 +1996,7 @@ function updateUI() {
     }
     const sk = $('#seek');
     sk.max = cur.total; sk.value = Math.round(cur.off || 0);
-    $('#bmBtn').classList.toggle('on', isMarked());
+    $('#panelBtn').classList.toggle('on', isMarked());
     return;
   }
   if (document.activeElement !== $('#pnum')) $('#pnum').value = cur.page;
@@ -1986,7 +2005,7 @@ function updateUI() {
   $('#seek').max = cur.pages;
   $('#seek').value = cur.page;
   $('#zoomv').textContent = Math.round(cur.zoom * 100) + '%';
-  $('#bmBtn').classList.toggle('on', isMarked());
+  $('#panelBtn').classList.toggle('on', isMarked());
   $('#themeBtn').textContent = theme;
   if (cur.series) {
     const nx = chapterAt(1), pv = chapterAt(-1);
@@ -2568,6 +2587,11 @@ function refreshEdit() {
   $('#eHead').textContent = ed.isNew ? 'New series' : (sr ? 'Series options' : 'Options');
   $('#eSave').textContent = ed.isNew ? 'Create' : 'Save';
   $('#eCoverPage').hidden = sr;
+  if (sr) {
+    const cl = $('#eChapLang');
+    if (!cl.options.length) Object.keys(CHAP_WORD).forEach(k => cl.append(el('option', { value: k, text: CHAP_WORD[k].replace('%n', '1') + ' (' + langName(k).toLowerCase() + ')' })));
+    cl.value = ed.chapLang || ed.b.chapLang || 'en';
+  }
   if (sr && !ed.isNew) { const n = seriesChapters(ed.b).length; $('#eChapInfo').textContent = n + (n === 1 ? ' chapter' : ' chapters'); }
   $('#eCoverAuto').classList.toggle('on', ed.coverSrc === 'auto' || (ed.coverSrc === 'custom' && !ed.coverCustom));
   $('#eCoverPage').classList.toggle('on', ed.coverSrc === 'page');
@@ -2681,6 +2705,7 @@ async function saveEdit() {
   b.coverSrc = ed.coverSrc;
   b.coverCustom = ed.coverCustom;
   b.linkTried = true;
+  if (b.isSeries) b.chapLang = $('#eChapLang').value || b.chapLang || 'en';
   if (ed.photo !== undefined) {
     const k = authorKey(b);
     if (k) {
@@ -2780,6 +2805,21 @@ document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('cli
 $('#cStart').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   cur.startPage = cur.page; cur.startManual = true; applyPre(); renderPop(); scheduleSave(); toast('This chapter now opens at page ' + cur.page);
+});
+$('#cAll').addEventListener('click', async () => {
+  if (!cur || !cur.series) return;
+  const sr = seriesOf(cur), sp = cur.page;
+  sr.defStart = sp;
+  let n = 0;
+  for (const c of seriesChapters(sr)) {
+    const old = c.startPage || 1;
+    c.startPage = Math.min(sp, c.pages); c.startManual = true; n++;
+    if (c !== cur && (c.maxPage || 1) <= old) { c.page = 1; c.maxPage = 1; c.pos = null; }   // not read yet: it will open at the new start
+    await dbPut('books', c);
+  }
+  await dbPut('books', sr);
+  cur.startPage = Math.min(sp, cur.pages);
+  applyPre(); renderPop(); toast('All ' + n + ' chapters (and the ones you add later) open at page ' + sp);
 });
 $('#cAuto').addEventListener('click', async () => {
   if (!cur || !cur.series || !pdfDoc) return;
@@ -2909,7 +2949,6 @@ $('#themeBtn').addEventListener('click', () => {
   pagesEl.className = theme;
   updateUI();
 });
-$('#bmBtn').addEventListener('click', toggleMark);
 $('#bmAdd').addEventListener('click', () => {
   if (!cur) return;
   if (isMarked()) { toast('Already bookmarked'); return; }

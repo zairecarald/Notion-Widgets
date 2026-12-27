@@ -1235,7 +1235,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-j';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-a';
     }).catch(() => {});
   }
 }
@@ -2571,7 +2571,52 @@ function wordsOf(data) {
 // one page -> [[text, x0, y0, x1, y1]] with the box in thousandths of the page, so it fits any zoom
 // text units of one page -> [[text, x0, y0, x1, y1]] with the box in thousandths of the page, so it fits any zoom.
 // A unit is a whole speech bubble when bubbles can be found (much more reliable than reading the page as a whole), else single words.
-const cleanTxt = t => t.replace(/[^\p{L}\p{N}¿?¡!.,:;…'"“”‘’()\-—\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+// Only what is really printed in a bubble stays: letters, digits and . , ! ? ¡ ¿ (an apostrophe only inside a word). Dashes, quotes, colons, brackets,
+// punctuation alone or at the start of a word, and lone letters/digits that cannot be a word are noise from the art around the text.
+const SINGLE_OK = { spa: 'aeouy', eng: 'ai' };
+function cleanTxt(t, lang) {
+  t = t.replace(/(\p{L})[-\u2010-\u2015]+(?=\p{L})/gu, '$1 ').replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/(?<!\p{L})'|'(?!\p{L})/gu, ' ').replace(/[^\p{L}\p{N}¿?¡!.,…'\s]/gu, ' ');
+  const ok = SINGLE_OK[lang], out = [];
+  for (let tok of t.split(/\s+/)) {
+    tok = tok.replace(/^[.,!?…]+/, '').replace(/[.,…]{2,}/g, m => (m.length >= 3 || m.includes('…')) ? '...' : m[0]);
+    const core = tok.replace(/[^\p{L}\p{N}]/gu, '');
+    if (!core) continue;
+    if (core.length === 1 && ok !== undefined && /^[A-Za-zÀ-ÿ0-9]$/.test(core) && !ok.includes(core.toLowerCase())) continue;
+    out.push(tok);
+  }
+  return out.join(' ');
+}
+/* Words stuck together ("PASEARENLA"): the reader knows where every letter sits, so a gap clearly wider than the usual space between letters splits the word */
+const symsOf = w => (w.symbols || []).filter(s => s.bbox && s.text);
+function gapLimit(ws) {   // how wide a gap between two letters of one word must be to count as a space
+  const gaps = [], hs = [], med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  for (const w of ws) {
+    const s = symsOf(w).filter(y => /^[\p{L}\p{N}]$/u.test(y.text));
+    s.forEach(y => hs.push(y.bbox.y1 - y.bbox.y0));
+    for (let i = 1; i < s.length; i++) gaps.push(Math.max(0, s[i].bbox.x0 - s[i - 1].bbox.x1));
+  }
+  if (hs.length < 5) return 0;
+  return Math.max(0.3 * med(hs), 2.5 * (gaps.length ? med(gaps) : 0));
+}
+function splitWord(w, th) {
+  const s = symsOf(w);
+  if (!th || s.length < 4 || s.map(y => y.text).join('') !== w.text.replace(/\s/g, '')) return w.text;
+  let out = s[0].text;
+  for (let i = 1; i < s.length; i++) {
+    if (s[i].bbox.x0 - s[i - 1].bbox.x1 > th && /[\p{L}\p{N}]$/u.test(s[i - 1].text) && /^[\p{L}\p{N}]/u.test(s[i].text)) out += ' ';
+    out += s[i].text;
+  }
+  return out;
+}
+// the text of one bubble from its words: letters-gaps become spaces, words the engine is unsure about (art, bubble edges) are dropped
+function bubbleText(data, lang) {
+  const ws = wordsOf(data).filter(w => w.text != null);
+  if (!ws.length) return cleanTxt(data.text || '', lang);
+  const th = gapLimit(ws);
+  return cleanTxt(ws.filter(w => w.confidence == null || (w.confidence >= 40 && (w.text.replace(/[^\p{L}\p{N}]/gu, '').length > 2 || w.confidence >= 65)))
+    .map(w => splitWord(w, th)).join(' '), lang);
+}
 function findBubbles(cvs) {
   const sc = Math.min(1, 700 / cvs.width), w = Math.round(cvs.width * sc), h = Math.round(cvs.height * sc);
   const t = document.createElement('canvas'); t.width = w; t.height = h;
@@ -2665,8 +2710,8 @@ async function ocrUnits(cvs, worker, outside) {
   if (bubbles.length) {
     await ocrMode_(worker, '6');
     for (const c of bubbles) {
-      const { data } = await worker.recognize(cropBubble(cvs, c, sc));
-      const text = cleanTxt(data.text != null ? data.text : wordsOf(data).map(w => w.text).join(' '));
+      const { data } = await worker.recognize(cropBubble(cvs, c, sc), {}, { text: true, blocks: true });
+      const text = bubbleText(data, ocrWorkerLang);
       if (!/[\p{L}\p{N}]{2}/u.test(text) || (data.confidence != null && data.confidence < 30)) continue;
       const bx = [c.x0 / sc, c.y0 / sc, (c.x1 + 1) / sc, (c.y1 + 1) / sc];
       boxes.push(bx);
@@ -2676,9 +2721,10 @@ async function ocrUnits(cvs, worker, outside) {
   // text that is not in a bubble (narration over the art, thoughts, signs): read the page and group the words into blocks
   if (outside || !units.length) {
     await ocrMode_(worker, '11');
-    const { data } = await worker.recognize(cvs);
-    const ws = wordsOf(data).filter(w => w.bbox && w.text && /[\p{L}\p{N}]{2}/u.test(w.text) && (w.confidence == null || w.confidence >= 55))
-      .map(w => ({ text: cleanTxt(w.text), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 }))
+    const { data } = await worker.recognize(cvs, {}, { text: true, blocks: true });
+    const all = wordsOf(data), th = gapLimit(all);
+    const ws = all.filter(w => w.bbox && w.text && /[\p{L}\p{N}]{2}/u.test(w.text) && (w.confidence == null || w.confidence >= 55))
+      .map(w => ({ text: cleanTxt(splitWord(w, th), ocrWorkerLang), x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 }))
       .filter(w => w.text && !boxes.some(b => { const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2; return cx >= b[0] - 8 && cx <= b[2] + 8 && cy >= b[1] - 8 && cy <= b[3] + 8; }));
     for (const g of groupWords(ws)) units.push([g.text, Math.round(g.x0 / W * 1000), Math.round(g.y0 / H * 1000), Math.round(g.x1 / W * 1000), Math.round(g.y1 / H * 1000)]);
   }
@@ -2789,15 +2835,48 @@ function fixToken(tok, lex) {
   for (const c of edits1(k)) { const e = lex.get(c); if (e && e.n >= 3 && (!best || e.n > best.n)) best = e; }
   return best ? keep(best.form) : tok;
 }
+/* words stuck together that the letter gaps did not reveal: split only when every piece is a known word (PORESO -> POR ESO) */
+const ONE_OK = 'aeouy';
+function segment(k, lex) {
+  const n = k.length, best = new Array(n + 1).fill(null);
+  best[0] = { cost: 0, prev: -1 };
+  for (let i = 1; i <= n; i++) for (let j = Math.max(0, i - 14); j < i; j++) {
+    if (!best[j]) continue;
+    const p = k.slice(j, i), e = lex.get(p);
+    if (!e || (p.length === 1 && !ONE_OK.includes(p))) continue;
+    const cost = best[j].cost + 10 - Math.min(5, Math.log10(e.n + 1) * 2);   // few pieces first, then common words
+    if (!best[i] || cost < best[i].cost) best[i] = { cost, prev: j };
+  }
+  if (!best[n]) return null;
+  const cuts = [];
+  for (let i = n; i > 0; i = best[i].prev) cuts.push(i);
+  return cuts.reverse();
+}
+function splitGlued(tok, lex) {
+  const m = tok.match(/^([^\p{L}]*)(\p{L}{6,})([^\p{L}]*)$/u);
+  if (!m) return tok;
+  const core = m[2], k = LEXFLAT(core);
+  if (k.length !== core.length || lex.has(k)) return tok;
+  const cuts = segment(k, lex);
+  if (!cuts || cuts.length < 2 || cuts.length > 4) return tok;
+  const parts = []; let a = 0;
+  for (const c of cuts) { parts.push(core.slice(a, c)); a = c; }
+  for (let i = 1; i < parts.length; i++) if (parts[i].length === 1 && parts[i - 1].length === 1) return tok;
+  return m[1] + parts.join(' ') + m[3];
+}
 function ocrFixText(text, lex) {
-  const t = text.split(/\s+/).filter(Boolean), out = [];
+  const t = text.split(/\s+/).filter(Boolean), out = [], bare = w => LEXFLAT(w.replace(/[^\p{L}]/gu, ''));
   for (let i = 0; i < t.length; i++) {
     let w = t[i];
     if (/\p{L}-$/u.test(w) && i + 1 < t.length) {   // word split over two lines: PELI- GROSO
       const joined = w.slice(0, -1) + t[i + 1];
       if (lex.has(LEXFLAT(joined.replace(/[^\p{L}]/gu, '')))) { out.push(fixToken(joined, lex)); i++; continue; }
     }
-    out.push(fixToken(w, lex));
+    if (i + 1 < t.length && /^\p{L}{2,}$/u.test(w) && /^\p{L}{2,}[.,!?]*$/u.test(t[i + 1])) {   // a word cut in two by a stray space: PELI GROSO
+      const a = bare(w), b = bare(t[i + 1]);
+      if (!lex.has(a) && !lex.has(b) && lex.has(a + b)) { out.push(fixToken(w + t[i + 1], lex)); i++; continue; }
+    }
+    for (const p of splitGlued(w, lex).split(' ')) out.push(fixToken(p, lex));
   }
   return out.join(' ');
 }
@@ -2923,7 +3002,7 @@ async function startProcess(target) {
   } finally { ocrBusy = false; btn.textContent = 'process'; }
 }
 let ocrBusy = false;
-if (window.__fake) window.__t = { findBubbles, cropBubble, groupWords, unitMatch, fixText: ocrFixText, buildLex };   // test hook, only present in the test harness
+if (window.__fake) window.__t = { findBubbles, cropBubble, groupWords, unitMatch, fixText: ocrFixText, buildLex, cleanTxt, splitWord, gapLimit, bubbleText };   // test hook, only present in the test harness
 // invisible words over the picture, in the same place: they can be searched, highlighted and selected
 function addOcrLayer(n, tl, pxH) {
   const ws = ocrData && ocrData.pages[n];

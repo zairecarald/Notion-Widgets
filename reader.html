@@ -1259,7 +1259,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-h';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-i';
     }).catch(() => {});
   }
 }
@@ -2157,9 +2157,10 @@ function placePop() {
   let ref = null;
   if (epubOn) ref = $('#epub').getBoundingClientRect();
   else if (cur) { const mid = sr.left + sr.width / 2, pg = [...pagesEl.children].find(x => x.getBoundingClientRect().right > mid); if (pg) ref = pg.getBoundingClientRect(); }
-  if (ref && ref.width) { w = clamp(Math.round(ref.left - 24 - l), 240, 380); big = true; }
+  if (ref && ref.width) { w = clamp(Math.round(ref.left - 2 * l), 240, 480); big = true; }   // same space on the left of the menu as between the menu and the page
   p.style.left = l + 'px'; p.style.width = w + 'px';
-  p.style.top = big ? Math.round(sr.top + 8) + 'px' : '56px'; p.style.height = big ? Math.round(sr.height - 16) + 'px' : '';
+  p.style.top = big ? Math.round(sr.top + 8) + 'px' : '56px'; p.style.height = '';
+  p.style.maxHeight = big ? Math.round(sr.height - 16) + 'px' : '';
   p.style.overflowY = big ? 'auto' : '';
 }
 new ResizeObserver(() => placePop()).observe(stage);

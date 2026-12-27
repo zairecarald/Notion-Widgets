@@ -218,7 +218,8 @@ option{background:#252525;color:#e8e8e8}
 .bar #panelBtn svg{transition:fill .5s ease}
 .bar #panelBtn.on{background:#3f3f3f;color:#fff}
 .bar #panelBtn.on svg{fill:currentColor}
-#reader.is-manga .ibtn.mgonly{display:inline-flex}
+.bar .ibtn.mgonly{display:none}
+#reader.is-manga .bar .ibtn.mgonly{display:inline-flex}
 #reader.is-epub #dispBtn,#reader.is-manga #dispBtn{display:inline-flex}
 .bar input[type=number]::-webkit-inner-spin-button,.bar input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
 .chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
@@ -231,8 +232,9 @@ option{background:#252525;color:#e8e8e8}
 #epub::after{content:"";display:block;height:70vh}
 #epub .loading{color:var(--efg);opacity:.6}
 #epub p{margin:0 0 .9em}
-#stage.al-justify #epub p,#stage.al-justify #epub li,#stage.al-justify #epub blockquote{text-align:justify}
-#stage.al-right #epub p,#stage.al-right #epub li,#stage.al-right #epub blockquote{text-align:right}
+#stage.al-justify #epub{text-align:justify}
+#stage.al-right #epub{text-align:right}
+#stage.al-justify #epub .sheetno,#stage.al-right #epub .sheetno,#stage #epub h1,#stage #epub h2,#stage #epub h3{text-align:center}
 #epub h1{font-size:1.6em;line-height:1.25;margin:1.8em 0 .8em;font-weight:600}
 #epub h2{font-size:1.3em;line-height:1.3;margin:1.5em 0 .6em;font-weight:600}
 #epub h3,#epub h4,#epub h5,#epub h6{font-size:1.1em;margin:1.3em 0 .5em;font-weight:600}
@@ -1254,7 +1256,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-d';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-f';
     }).catch(() => {});
   }
 }
@@ -2144,7 +2146,16 @@ function applyEpubStyle() {
   stage.style.setProperty('--eshadow', dark ? '0 1px 2px rgba(0,0,0,.55), 0 12px 34px rgba(0,0,0,.6)' : '0 1px 2px rgba(70,45,20,.18), 0 10px 30px rgba(70,45,20,.22)');
   renderPop();
 }
+// the display menu fills the free strip left of the page: its left edge lines up with the home button, its right edge stops just before the page
+function placePop() {
+  const p = $('#pop'), l = Math.round($('#backBtn').getBoundingClientRect().left);
+  let w = 262;
+  if (epubOn) { const e = $('#epub').getBoundingClientRect(); if (e.width) w = clamp(Math.round(e.left - 24 - l), 240, 380); }
+  p.style.left = l + 'px'; p.style.width = w + 'px';
+}
+new ResizeObserver(() => placePop()).observe(stage);
 function renderPop() {
+  placePop();
   const s = settings.epub;
   const mgOn = !!(cur && cur.series);
   $('#pop').dataset.mode = mgOn ? 'manga' : 'epub';

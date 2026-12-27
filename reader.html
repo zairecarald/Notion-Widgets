@@ -158,7 +158,7 @@ option{background:#252525;color:#e8e8e8}
 #side{width:290px;flex:none;background:var(--card);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;gap:6px;padding:10px}
 .pane{padding:4px 10px 10px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
-.pane input{width:100%}
+.pane input:not([type=checkbox]){width:100%}
 .list{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
 .item{border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--card2);display:flex;gap:8px;align-items:flex-start;transition:background .15s}
 .item:hover{background:var(--card3)}
@@ -183,6 +183,7 @@ option{background:#252525;color:#e8e8e8}
 #stage.manga #pages .page{background:#fff}
 #stage.manga .page::before{color:#888}
 #stage.manga .page.pre{opacity:.38}
+#stage.showocr .textLayer span.ocr{color:#fff;background:rgba(20,20,20,.85);outline:1px solid #6cf;overflow:hidden;white-space:normal;line-height:1.1;font-size:12px!important;z-index:6}
 #stage.manga.pgm-num .page::after,#stage.manga.pgm-sheet .page::after{content:attr(data-n);position:absolute;bottom:6px;right:8px;z-index:5;font:600 11px/1 var(--font);background:rgba(0,0,0,.6);color:#ddd;padding:3px 8px;border-radius:999px}
 #stage.hmode #pages{flex-direction:row;align-items:center;min-height:100%}
 #stage.hmode.rtl #pages{flex-direction:row-reverse}
@@ -383,6 +384,7 @@ option{background:#252525;color:#e8e8e8}
       <div class="pg2 er" id="fnRow" hidden><span>Notes</span><div class="seg" id="fnSeg"><button data-v="0">hide</button><button data-v="1">show</button></div></div>
       <div class="pg2"><span>Page numbers</span><div class="seg" id="pgnoSeg"><button data-v="none">none</button><button data-v="num">number</button><button data-v="sheet">page</button></div></div>
       <div class="pg2"><span>Background</span><div class="swatches" id="swatches"></div></div>
+      <div class="pg2 mr"><label class="chk" title="Shows the text found by the process, over each page, to check what was read"><input type="checkbox" id="showOcr">show the text that was read</label></div>
       <div class="pg2 mr"><span>Where this chapter starts</span>
         <div class="seg"><button id="cStart">start here</button><button id="cAll" title="Every chapter of this series opens at this page number">use for all chapters</button><button id="cAuto">auto</button></div>
         <div class="small" id="cInfo"></div></div>
@@ -1233,7 +1235,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-g';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.26-j';
     }).catch(() => {});
   }
 }
@@ -1531,6 +1533,8 @@ function setMangaMode(on) {
   stage.classList.toggle('manga', on);
   stage.classList.toggle('hmode', on && settings.manga.dir !== 'v');
   stage.classList.toggle('rtl', on && settings.manga.dir === 'rtl');
+  stage.classList.toggle('showocr', on && !!settings.manga.showOcr);
+  $('#showOcr').checked = !!settings.manga.showOcr;
   $('#seek').style.direction = on && settings.manga.dir === 'rtl' ? 'rtl' : '';
   if (on) applyEpubStyle();
 }
@@ -1545,7 +1549,7 @@ async function setDir(d) {
   try { await dbPut('meta', settings, 'settings'); } catch (e) {}
   if (cur && cur.series && pdfDoc && tops.length) {
     const was = cur.pos || { p: cur.page, f: 0 };
-    { const sr = seriesOf(cur); cur.zoom = sr[d !== 'v' ? 'zoomH' : 'zoom'] || (d !== 'v' ? 1 : 0.66); }
+    { const sr = seriesOf(cur); cur.zoom = sr[d !== 'v' ? 'zh' : 'zv'] || (d !== 'v' ? 1 : 0.66); }
     stage.classList.toggle('hmode', d !== 'v');
     stage.classList.toggle('rtl', d === 'rtl');
     $('#seek').style.direction = d === 'rtl' ? 'rtl' : '';
@@ -1897,7 +1901,8 @@ async function renderOne(n, gen) {
       if (gen !== layoutGen || !loaded.has(n)) return;
       const tt = pdfjsLib.renderTextLayer({ textContentSource: content, container: tl, viewport: vp, textDivs: [] });
       await tt.promise;
-      if (ocrData && ocrData.pages[n] && !content.items.some(i => i.str && i.str.trim())) addOcrLayer(n, tl, vp.height);
+      if (cur.series) { tl.replaceChildren(); if (ocrData && ocrData.pages[n]) addOcrLayer(n, tl, vp.height); }   // manga: the text of the PDF itself is ignored, only what OCR read counts
+      else if (ocrData && ocrData.pages[n] && content.items.reduce((a, i) => a + (i.str || '').trim().length, 0) < 40) addOcrLayer(n, tl, vp.height);
       if (searchQ) applyHits(pageEls[n]);
     } catch (e) {}
   } catch (e) { /* a failed page stays blank; scrolling away and back retries it */
@@ -1924,7 +1929,7 @@ function goPage(n) {
 function setZoom(z) {
   if (!cur) return;
   cur.zoom = clamp(z, 0.4, 4);
-  if (cur.series) { const sr = seriesOf(cur); sr[hz() ? 'zoomH' : 'zoom'] = cur.zoom; dbPut('books', sr); }   // one zoom for the whole series
+  if (cur.series) { const sr = seriesOf(cur); sr[hz() ? 'zh' : 'zv'] = cur.zoom; dbPut('books', sr); }   // one zoom for the whole series
   relayout();
 }
 stage.addEventListener('wheel', e => {
@@ -1992,7 +1997,7 @@ async function openBook(b) {
   b.page = clamp(fresh ? b.startPage : (b.page || 1), 1, b.pages);
   b.maxPage = Math.max(b.maxPage || 0, b.page);
   b.zoom = b.zoom || 1;
-  if (b.series) b.zoom = ser[hz() ? 'zoomH' : 'zoom'] || (hz() ? 1 : 0.66);   // manga opens at 66% when read down the page
+  if (b.series) b.zoom = ser[hz() ? 'zh' : 'zv'] || (hz() ? 1 : 0.66);   // manga opens at 66% when read down the page
   b.bookmarks = b.bookmarks || [];
   const start = b.pos || { p: b.page, f: 0 };
   sessionSec = 0;
@@ -2732,9 +2737,114 @@ async function purgeProc(b) {
   try { await dbDel('meta', 'ocr:' + b.id); await dbDel('meta', 'upl:' + b.id); for (let n = 1; n <= (b.pages || 0); n++) await dbDel('meta', 'up:' + b.id + ':' + n); } catch (e) {}
 }
 const flat = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* ---------- correcting what OCR read: confusions (0/O, 1/I, ...), small slips, split words; it learns the words that repeat in the series ---------- */
+const BASE_WORDS = {
+  es: 'de la que el en y a los se del las un por con no una su para es al lo como más pero sus le ya o este sí porque esta entre cuando muy sin sobre también me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante ellos e esto mí antes algunos qué unos yo otro otras otra él tanto esa estos mucho quienes nada muchos cual poco ella estar estas algunas algo nosotros mi mis tú te ti tu tus ellas así aquí ahora siempre nunca bien mal mejor peor cosas cosa casa tiempo vez veces hombre mujer día noche vida mundo nieve frío peligroso peligro cara negra toda ven problema vas voy va vamos vuelve gracias perdón siento favor quiero puedo puede tengo tiene hacer hace hecho dijo dice decir ver veo visto ir fui era eran eres soy somos son fue ser estoy está están estaba estado saber sé sabes sabe creo cree pensar piensa mira oye espera vete corre cuidado ayuda hermano hermana madre padre mamá papá familia amigo amigos cómo dónde cuándo cuánto cuál quién terminaron terminar terminado fin final nunca jamás nadie alguien algún alguna ninguno ninguna mismo misma otro tan más menos mucho poca grande pequeño pequeña nuevo nueva viejo viejos dentro fuera arriba abajo cerca lejos delante detrás después luego entonces mientras aunque sino además todavía quizá quizás tal vez seguro claro verdad mentira miedo fuerza poder vamos vayamos vamos oni demonio demonios espada cuerpo corazón sangre muerte matar muerto vivo vivir nombre nombres cabeza ojos manos mano voz palabras palabra tierra cielo agua fuego aire montaña bosque pueblo ciudad camino puerta lugar momento vez mañana tarde hoy ayer siempre',
+  en: 'the of and to a in is it you that he was for on are with as i his they be at one have this from or had by hot but some what there we can out other were all your when up use word how said an each she which do their time if will way about many then them would write like so these her long make thing see him two has look more day could go come did my sound no most number who over know water than call first people may down side been now find any new work part take get place made live where after back little only round man year came show every good me give our under name very through just form much great think say help low line before turn cause same mean differ move right boy old too does tell sentence set three want air well also play small end put home read hand port large spell add even land here must big high such follow act why ask men change went light kind off need house picture try us again animal point mother world near build self earth father head stand own page should country found answer school grow study still learn plant cover food sun four between state keep eye never last let thought city tree cross farm hard start might story saw far sea draw left late run while press close night real life few north open seem together next white children begin got walk example ease paper group always music those both mark often letter until mile river car feet care second book carry took science eat room friend began idea fish mountain stop once base hear horse cut sure watch color face wood main enough plain girl usual young ready above ever red list though feel talk bird soon body dog family direct pose leave song measure door product black short numeral class wind question happen complete ship area half rock order fire south problem piece told knew pass since top whole king space heard best hour better true during hundred five remember step early hold west ground interest reach fast verb sing listen six table travel less morning ten simple several vowel toward war lay against pattern slow center love person money serve appear road map rain rule govern pull cold notice voice unit power town fine certain fly fall lead cry dark machine note wait plan figure star box noun field rest correct able pound done beauty drive stood contain front teach week final gave green oh quick develop ocean warm free minute strong special mind behind clear tail produce fact street inch multiply nothing course stay wheel full force blue object decide surface deep moon island foot system busy test record boat common gold possible plane stead dry wonder laugh thousand ago ran check game shape equate hot miss brought heat snow tire bring yes distant fill east paint language among'
+};
+const LEXFLAT = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function buildLex(lang, texts) {
+  const lex = new Map();   // flat word -> { form, n }
+  const add = (w, n) => { const k = LEXFLAT(w); if (!k) return; const e = lex.get(k); if (e) e.n += n; else lex.set(k, { form: w, n }); };
+  (BASE_WORDS[lang] || '').split(/\s+/).filter(Boolean).forEach(w => add(w, 20));
+  const cnt = new Map();
+  for (const t of texts) for (const m of t.matchAll(/[\p{L}]{3,}/gu)) { const w = m[0].toLowerCase(); cnt.set(w, (cnt.get(w) || 0) + 1); }
+  for (const [w, n] of cnt) if (n >= 3) add(w, n);   // names and words that keep coming back are probably right
+  return lex;
+}
+const DIGIT_TO = { '0': 'o', '1': 'i', '5': 's', '8': 'b', '4': 'a', '6': 'g', '2': 'z', '|': 'i' };
+const ALPHA = 'abcdefghijklmnopqrstuvwxyzñ';
+function edits1(w) {
+  const out = new Set();
+  for (let i = 0; i < w.length; i++) {
+    out.add(w.slice(0, i) + w.slice(i + 1));
+    for (const c of ALPHA) { out.add(w.slice(0, i) + c + w.slice(i + 1)); out.add(w.slice(0, i) + c + w.slice(i)); }
+  }
+  for (const c of ALPHA) out.add(w + c);
+  if (w.includes('rn')) out.add(w.replace('rn', 'm'));
+  if (w.includes('vv')) out.add(w.replace('vv', 'w'));
+  return out;
+}
+function fixToken(tok, lex) {
+  const m = tok.match(/^([^\p{L}\p{N}|]*)([\p{L}\p{N}|]+)([^\p{L}\p{N}|]*)$/u);
+  if (!m) return tok;
+  let [, pre, core, post] = m;
+  const upper = core === core.toUpperCase() && /\p{L}/u.test(core);
+  const keep = w => { const f = lex.get(LEXFLAT(w)).form; return pre + (upper ? f.toUpperCase() : (core[0] === core[0].toUpperCase() && /\p{L}/u.test(core[0]) ? f[0].toUpperCase() + f.slice(1) : f)) + post; };
+  let w = core.toLowerCase();
+  if (/^\d+$/.test(w) || w.length < 3) return tok;
+  const mixed = /\p{L}/u.test(w) && /[\d|]/.test(w);
+  if (mixed) {   // digits inside a word are letters read wrong; only accepted when the result is a known word
+    const w2 = w.replace(/[\d|]/g, c => DIGIT_TO[c] || c);
+    if (!/^\p{L}+$/u.test(w2)) return tok;
+    if (lex.has(LEXFLAT(w2))) return keep(w2);
+    let best = null;
+    if (w2.length >= 5) for (const c of edits1(LEXFLAT(w2))) { const e = lex.get(c); if (e && e.n >= 3 && (!best || e.n > best.n)) best = e; }
+    return best ? keep(best.form) : tok;
+  }
+  const k = LEXFLAT(w), known = lex.get(k);
+  if (known) return tok;
+  if (w.length < 5) return tok;
+  let best = null;
+  for (const c of edits1(k)) { const e = lex.get(c); if (e && e.n >= 3 && (!best || e.n > best.n)) best = e; }
+  return best ? keep(best.form) : tok;
+}
+function ocrFixText(text, lex) {
+  const t = text.split(/\s+/).filter(Boolean), out = [];
+  for (let i = 0; i < t.length; i++) {
+    let w = t[i];
+    if (/\p{L}-$/u.test(w) && i + 1 < t.length) {   // word split over two lines: PELI- GROSO
+      const joined = w.slice(0, -1) + t[i + 1];
+      if (lex.has(LEXFLAT(joined.replace(/[^\p{L}]/gu, '')))) { out.push(fixToken(joined, lex)); i++; continue; }
+    }
+    out.push(fixToken(w, lex));
+  }
+  return out.join(' ');
+}
+function fixDatas(datas, lang) {
+  const texts = [];
+  for (const d of datas) for (const n in d.pages) for (const u of d.pages[n]) texts.push(u[0]);
+  const lex = buildLex(lang, texts);
+  let changed = 0;
+  for (const d of datas) for (const n in d.pages) for (const u of d.pages[n]) {
+    const raw = u[5] || u[0], t = ocrFixText(raw, lex);
+    if (t !== raw) { u[5] = raw; u[0] = t; changed++; } else if (u[5]) { u[0] = t; }
+  }
+  return changed;
+}
+const alnum = t => t.replace(/[^\p{L}\p{N}]/gu, '');
+function lev(a, b, lim) {   // edit distance, giving up above lim
+  if (Math.abs(a.length - b.length) > lim) return lim + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur2 = [i]; let mn = i;
+    for (let j = 1; j <= b.length; j++) { cur2[j] = Math.min(prev[j] + 1, cur2[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (cur2[j] < mn) mn = cur2[j]; }
+    if (mn > lim) return lim + 1;
+    prev = cur2;
+  }
+  return prev[b.length];
+}
+// OCR makes small mistakes (PELIGR0SO), so a word one or two letters off still counts as a match; returns the matched range of the text
+function unitMatch(text, q) {
+  const ft = flat(text), fq = flat(q).trim();
+  if (!fq) return null;
+  const i = ft.indexOf(fq);
+  if (i >= 0) return [i, i + fq.length];
+  const toks = []; const re = /\S+/g; let m;
+  while ((m = re.exec(ft))) toks.push([alnum(m[0]), m.index, m.index + m[0].length]);
+  const qt = fq.split(/\s+/).map(alnum).filter(Boolean);
+  if (!qt.length) return null;
+  for (let st = 0; st + qt.length <= toks.length; st++) {
+    let ok = true;
+    for (let k = 0; k < qt.length && ok; k++) { const lim = qt[k].length >= 8 ? 2 : qt[k].length >= 4 ? 1 : 0; if (lev(toks[st + k][0], qt[k], lim) > lim) ok = false; }
+    if (ok) return [toks[st][1], toks[st + qt.length - 1][2]];
+  }
+  return null;
+}
+const unitHit = (u, q) => unitMatch(u[0], q) || (u[5] && unitMatch(u[5], q));   // the corrected text or what was first read
 function unitItem(label, text, q, onClick) {
-  const i = flat(text).indexOf(flat(q)), shown = text.length > 220 ? text.slice(0, 220) + '…' : text;
-  const body = i >= 0 && i + q.length <= shown.length ? [shown.slice(0, i), el('mark', { text: shown.slice(i, i + q.length) }), shown.slice(i + q.length)] : [shown];
+  const r = unitMatch(text, q), cut = text.length > 220 ? text.slice(0, 220) + '…' : text;
+  const body = r && r[1] <= cut.length ? [cut.slice(0, r[0]), el('mark', { text: cut.slice(r[0], r[1]) }), cut.slice(r[1])] : [cut];
   const it = el('div', { class: 'item' }, el('span', { class: 'pg', text: label }), el('span', {}, ...body));
   it.addEventListener('click', onClick);
   return it;
@@ -2770,6 +2880,7 @@ async function startProcess(target) {
     if (doOcr) { try { w = await getOcrWorker(lang); } catch (e) { st.textContent = 'Could not load the OCR engine (are you online?)'; return; } }
     if (doUp) { try { up = await loadUpscaler(); } catch (e) { doUp = false; st.textContent = 'Could not load the sharpening engine, only the text will be read.'; if (!doOcr) return; } }
     let wordsAll = 0, sharpAll = 0, stopped = false;
+    const allData = [];
     for (let k = 0; k < list.length && !stopped; k++) {
       const b = list[k];
       const pre = list.length > 1 ? 'Chapter ' + (k + 1) + ' / ' + list.length + ' · ' : '';
@@ -2800,18 +2911,25 @@ async function startProcess(target) {
       try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {}
       for (let n = 1; n <= total; n++) { if (data.pages[n]) wordsAll += data.pages[n].length; if (ud.pages[n]) sharpAll++; }
       try { doc.destroy(); } catch (e) {}
+      if (doOcr) allData.push([b, data]);
     }
-    st.textContent = (stopped ? 'Stopped. What was done is kept.' : 'Done.') + (doOcr ? ' ' + wordsAll + ' text blocks found.' : '') + (doUp ? ' ' + sharpAll + ' pages sharpened.' : '');
+    let fixed = 0;
+    if (doOcr && allData.length) {
+      st.textContent = 'Correcting the text...';
+      fixed = fixDatas(allData.map(x => x[1]), lang.slice(0, 3) === 'spa' ? 'es' : lang.slice(0, 3) === 'eng' ? 'en' : '');
+      for (const [b, data] of allData) { try { await dbPut('meta', data, 'ocr:' + b.id); } catch (e) {} }
+    }
+    st.textContent = (stopped ? 'Stopped. What was done is kept.' : 'Done.') + (doOcr ? ' ' + wordsAll + ' text blocks found' + (fixed ? ', ' + fixed + ' corrected.' : '.') : '') + (doUp ? ' ' + sharpAll + ' pages sharpened.' : '');
   } finally { ocrBusy = false; btn.textContent = 'process'; }
 }
 let ocrBusy = false;
-if (window.__fake) window.__t = { findBubbles, cropBubble, groupWords };   // test hook, only present in the test harness
+if (window.__fake) window.__t = { findBubbles, cropBubble, groupWords, unitMatch, fixText: ocrFixText, buildLex };   // test hook, only present in the test harness
 // invisible words over the picture, in the same place: they can be searched, highlighted and selected
 function addOcrLayer(n, tl, pxH) {
   const ws = ocrData && ocrData.pages[n];
   if (!ws || !ws.length) return;
   for (const [t, x0, y0, x1, y1] of ws) {
-    const sp = el('span', { text: t });
+    const sp = el('span', { text: t, class: 'ocr' });
     sp.style.cssText = 'left:' + x0 / 10 + '%;top:' + y0 / 10 + '%;width:' + (x1 - x0) / 10 + '%;height:' + (y1 - y0) / 10 + '%;font-size:' + Math.max(4, (y1 - y0) / 1000 * pxH) + 'px';
     tl.append(sp);
   }
@@ -2846,7 +2964,7 @@ async function runSearchSeries(q) {
       if (found >= 300) break;
       for (const u of d.pages[n]) {
         if (found >= 300) break;
-        if (!flat(u[0]).includes(flat(q))) continue;
+        if (!unitHit(u, q)) continue;
         res.append(unitItem(chapLabel(c, sr).replace(/^\S+\s/, '#') + ' p' + n, u[0], q, () => { if (c === cur) goPage(n); else openChapter(c).then(() => goPage(n)); }));
         found++;
       }
@@ -2862,9 +2980,7 @@ async function pageText(n) {
   if (textCache[n] !== undefined) return textCache[n];
   const p = await pdfDoc.getPage(n);
   const c = await p.getTextContent();
-  let t = c.items.map(i => i.str).join(' ');
-  if (!t.trim() && ocrData) t = ocrText(ocrData)(n);
-  return (textCache[n] = t);
+  return (textCache[n] = c.items.map(i => i.str).join(' '));
 }
 async function runSearch(q) {
   if (epubOn && E) { runSearchEpub(q); return; }
@@ -2881,12 +2997,9 @@ async function runSearch(q) {
   const total = pdfDoc.numPages;
   for (let n = 1; n <= total && found < 300; n++) {
     if (tok !== searchTok || !pdfDoc) return;
-    const text = await pageText(n);
+    const text = cur.series ? '' : await pageText(n);
     const un = ocrData && ocrData.pages[n];
-    if (un && un.length && text === ocrText(ocrData)(n)) {   // a page read with OCR: each hit shows the whole bubble
-      for (const u of un) { if (found >= 300) break; if (flat(u[0]).includes(flat(q))) { res.append(unitItem(String(n), u[0], q, () => goPage(n))); found++; } }
-      continue;
-    }
+    if (un) for (const u of un) { if (found >= 300) break; if (unitHit(u, q)) { res.append(unitItem(String(n), u[0], q, () => goPage(n))); found++; } }
     const low = text.toLowerCase();
     let i = low.indexOf(ql), c = 0;
     while (i !== -1 && c < 3 && found < 300) {
@@ -3178,6 +3291,7 @@ $('#nextHint').addEventListener('click', () => chStep(1));
 $('#chList').addEventListener('click', () => toggleSide('chaps'));
 $('#chSplit').addEventListener('click', splitHere);
 document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('click', () => setDir(b.dataset.d)));
+$('#showOcr').addEventListener('change', async e => { settings.manga.showOcr = e.target.checked; stage.classList.toggle('showocr', e.target.checked); try { await dbPut('meta', settings, 'settings'); } catch (err) {} });
 $('#cStart').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   cur.startPage = cur.page; cur.startManual = true; applyPre(); renderPop(); scheduleSave(); toast('This chapter now opens at page ' + cur.page);

@@ -137,7 +137,8 @@ option{background:#252525;color:#e8e8e8}
 #seek{width:100%;margin:0;height:18px;accent-color:var(--accent);background:var(--card);display:block}
 .seekwrap{position:relative;background:var(--card)}
 .tick{position:absolute;top:0;width:2px;height:18px;margin-left:5px;background:var(--accent-hi);pointer-events:none;display:none}
-.body{flex:1;display:flex;min-height:0}
+.body{flex:1;display:flex;min-height:0;position:relative}
+#reader.is-epub #side{position:absolute;right:0;top:0;bottom:0;z-index:12;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 #stage{flex:1;overflow:auto;scrollbar-gutter:stable;padding:12px;background:var(--stage);position:relative}
 /* continuous (waterfall) layout: all pages stacked, rendered lazily */
 #pages{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:100%;width:max-content}
@@ -203,7 +204,20 @@ option{background:#252525;color:#e8e8e8}
 .bar .ibtn svg,.bar .iconbtn svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bar .iconbtn{width:34px;height:34px;padding:0;color:var(--text)}
 .bar .ibtn:disabled{opacity:.35;cursor:default}
-.bar #panelBtn.on{background:var(--accent-hi);color:#191919}
+#sbox{display:inline-flex;align-items:center;height:34px;border-radius:17px;overflow:hidden;transition:background .2s}
+#sbox.open{background:var(--card2)}
+#sbox #q{width:0;padding:0;opacity:0;background:transparent;border-radius:0;font:inherit;transition:width .24s ease,padding .24s ease,opacity .15s}
+#sbox.open #q{width:190px;padding:0 4px 0 14px;opacity:1}
+#sbox #qCount,#sbox .sarr{display:none}
+#sbox.open.has #qCount{display:inline;font-size:12px;padding:0 6px;white-space:nowrap}
+#sbox.open.has .sarr{display:inline-flex}
+.bar #sbox .sarr{width:26px;height:26px;background:transparent}
+.bar #sbox .sarr:hover,.bar #sbox.open #searchBtn:hover{background:var(--card3)}
+.bar #sbox.open #searchBtn{background:transparent}
+.bar #panelBtn{transition:background .5s ease,color .5s ease}
+.bar #panelBtn svg{transition:fill .5s ease}
+.bar #panelBtn.on{background:#3f3f3f;color:#fff}
+.bar #panelBtn.on svg{fill:currentColor}
 #reader.is-manga .ibtn.mgonly{display:inline-flex}
 #reader.is-epub #dispBtn,#reader.is-manga #dispBtn{display:inline-flex}
 .bar input[type=number]::-webkit-inner-spin-button,.bar input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
@@ -212,11 +226,13 @@ option{background:#252525;color:#e8e8e8}
 #reader.is-epub .pdfonly{display:none}
 #stage.epub{padding:0;background:var(--ebg);scrollbar-color:rgba(128,128,128,.5) transparent}
 #stage.epub #pages{display:none}
-#epub{display:none;max-width:var(--ewidth,900px);margin:0 auto;padding:40px 28px 0;font-family:var(--efont);font-size:var(--esize);line-height:1.7;color:var(--efg);overflow-wrap:break-word;hyphens:auto}
+#epub{display:none;max-width:min(var(--ewidth,900px),calc(100% - 2 * var(--gut,0px)));margin:0 auto;padding:40px 28px 0;font-family:var(--efont);font-size:var(--esize);line-height:1.7;color:var(--efg);overflow-wrap:break-word;hyphens:auto}
 #stage.epub #epub{display:block}
 #epub::after{content:"";display:block;height:70vh}
 #epub .loading{color:var(--efg);opacity:.6}
 #epub p{margin:0 0 .9em}
+#stage.al-justify #epub p,#stage.al-justify #epub li,#stage.al-justify #epub blockquote{text-align:justify}
+#stage.al-right #epub p,#stage.al-right #epub li,#stage.al-right #epub blockquote{text-align:right}
 #epub h1{font-size:1.6em;line-height:1.25;margin:1.8em 0 .8em;font-weight:600}
 #epub h2{font-size:1.3em;line-height:1.3;margin:1.5em 0 .6em;font-weight:600}
 #epub h3,#epub h4,#epub h5,#epub h6{font-size:1.1em;margin:1.3em 0 .5em;font-weight:600}
@@ -227,9 +243,9 @@ option{background:#252525;color:#e8e8e8}
 .pg2.nonotes{opacity:.45}.pg2.nonotes .seg{pointer-events:none}
 #epub sup.fnref{font-size:.68em;line-height:0;opacity:.75;margin-left:1px}
 #stage:not(.fn-on) #epub sup.fnref{display:none}
-#stage.has-fn.fn-on #epub{padding-right:278px}
-#stage.fn-on #epub aside.fn{display:block;float:right;clear:right;width:212px;margin:.2em -232px 12px 0;font-size:.72em;line-height:1.5;opacity:.8;text-align:left}
-#stage.fn-on.pgm-sheet #epub aside.fn{margin-right:-284px}
+#stage.fn-on #epub aside.fn{display:block;float:right;clear:right;width:250px;margin:.2em -274px 12px 0;font-size:.72em;line-height:1.5;opacity:.8;text-align:left}
+#stage.fn-on.pgm-sheet #epub aside.fn{margin-right:-326px}
+#stage.fn-on.fn-inline #epub aside.fn,#stage.fn-on.fn-inline.pgm-sheet #epub aside.fn{float:none;width:auto;margin:.2em 0 12px 1.2em}
 #epub aside.fn .fnk{font-weight:600;margin-right:.35em;opacity:.8}
 #epub blockquote{margin:1em 0 1em 1em;padding-left:1em;border-left:2px solid rgba(128,128,128,.45)}
 #epub img{max-width:100%;height:auto;display:block;margin:1em auto}
@@ -247,7 +263,7 @@ option{background:#252525;color:#e8e8e8}
 #epub ::selection{background:rgba(128,128,128,.35)}
 #epub .wmark{display:flex;align-items:center;gap:14px;margin:2.4em 0;font:500 11px/1 var(--font);text-transform:lowercase;opacity:.8}
 #epub .wmark::before,#epub .wmark::after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
-#pop{position:fixed;top:56px;left:14px;z-index:15;background:var(--card);border-radius:16px;padding:14px 16px;width:272px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 36px rgba(0,0,0,.55)}
+#pop{position:fixed;top:56px;left:14px;z-index:15;background:var(--card);border-radius:16px;padding:14px 16px;width:262px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 36px rgba(0,0,0,.55)}
 #pop .pg2{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:12px}
 #pop .seg{flex-wrap:wrap;align-items:center}
 #pop .seg button{padding:5px 12px}
@@ -370,7 +386,7 @@ option{background:#252525;color:#e8e8e8}
       <button id="themeBtn" class="pdfonly" title="Change page theme">dark</button>
       <span class="sep"></span>
       <span class="spacer"></span>
-      <button id="searchBtn" class="iconbtn" title="Search in this book (Ctrl+F)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+      <div id="sbox"><input id="q" type="text" placeholder="search" autocomplete="off" spellcheck="false"><span id="qCount" class="muted"></span><button id="qPrev" class="iconbtn sarr" title="Previous (Shift+Enter)" aria-label="Previous result"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button id="qNext" class="iconbtn sarr" title="Next (Enter)" aria-label="Next result"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="searchBtn" class="iconbtn" title="Search in this book (Ctrl+F)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button></div>
       <button id="panelBtn" class="iconbtn" title="Bookmarks (b bookmarks the page)" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
       <button id="fsBtn" class="iconbtn" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <span id="timer" title="Reading time this session">00:00</span>
@@ -381,6 +397,7 @@ option{background:#252525;color:#e8e8e8}
       <div class="pg2 er"><span>Font</span><div class="seg" id="fontSeg"></div></div>
       <div class="pg2 er"><span>Size</span><div class="seg"><button id="sizeDn" title="Smaller (-)">A-</button><span id="sizeV"></span><button id="sizeUp" title="Larger (+)">A+</button></div></div>
       <div class="pg2 er"><span>Margins</span><div class="seg" id="widthSeg"><button data-w="narrow">wide margins</button><button data-w="medium">medium</button><button data-w="wide">narrow margins</button></div></div>
+      <div class="pg2 er"><span>Alignment</span><div class="seg" id="alignSeg"><button data-a="left">left</button><button data-a="justify">justified</button><button data-a="right">right</button></div></div>
       <div class="pg2 er" id="fnRow" hidden><span>Notes</span><div class="seg" id="fnSeg"><button data-v="0">hide</button><button data-v="1">show</button></div></div>
       <div class="pg2"><span>Page numbers</span><div class="seg" id="pgnoSeg"><button data-v="none">none</button><button data-v="num">number</button><button data-v="sheet">page</button></div></div>
       <div class="pg2"><span>Background</span><div class="swatches" id="swatches"></div></div>
@@ -395,8 +412,7 @@ option{background:#252525;color:#e8e8e8}
     <div class="body">
       <div id="stage"><div id="pages"></div><article id="epub"></article></div>
       <aside id="side" hidden>
-        <div class="pane" id="paneSearch">
-          <input id="q" type="text" placeholder="type text and press Enter">
+        <div class="pane" id="paneSearch" hidden>
           <label class="chk" id="qAllL" hidden style="margin:8px 2px 0"><input type="checkbox" id="qAll">search the whole series</label>
           <div class="muted" id="sstatus"></div>
           <div class="list" id="results"></div>
@@ -473,7 +489,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 /* ---------- state ---------- */
 let books = [];
-let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true }, manga: { dir: 'v' } };
+let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true, align: 'left' }, manga: { dir: 'v' } };
 let stats = { days: {} };
 let cur = null;
 let pdfDoc = null;
@@ -1160,6 +1176,9 @@ async function buildSection(P, d, withImages) {
     if (url) { im.setAttribute('src', url); im.setAttribute('loading', 'lazy'); } else im.remove();
   }
   sec.querySelectorAll('script,style,link,meta,iframe,object,embed,form,input,button,select,textarea,audio,video,nav,svg,canvas,head,title').forEach(n => n.remove());
+  // dialogue dashes typed as two hyphens become a real em dash; an invisible joiner keeps the text length, so saved positions and bookmarks do not move
+  const tw = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+  for (let tn; (tn = tw.nextNode());) if (tn.nodeValue.includes('--')) tn.nodeValue = tn.nodeValue.replace(/(?<!-)--(?!-)/g, '\u2014\u2060');
   for (const n of [...sec.querySelectorAll('*')]) {
     for (const a of [...n.attributes]) {
       const nm = a.name.toLowerCase();
@@ -1235,7 +1254,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-b';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-d';
     }).catch(() => {});
   }
 }
@@ -1990,7 +2009,7 @@ async function openBook(b) {
   try { ocrData = await dbGet('meta', 'ocr:' + b.id) || null; upData = await dbGet('meta', 'upl:' + b.id) || null; } catch (e) {}
   $('#qAllL').hidden = !b.series; $('#qAll').checked = false;
   searchQ = '';
-  $('#q').value = ''; $('#results').replaceChildren(); $('#sstatus').textContent = '';
+  sbClose();
   b.pages = doc.numPages;
   // a chapter nobody has read yet opens where the real content begins (the pages before are kept, only dimmed)
   const fresh = !!b.series && !b.pos && (b.page || 1) <= 1 && b.startPage > 1;
@@ -2098,6 +2117,14 @@ function applyIndex(b, info) {
 }
 const outsideWork = b => b.fmt === 'epub' && (b.off < b.start || b.off >= b.end);
 
+// the page keeps a free strip on each side: the display menu sits in the left one and the notes in the right one
+function applyGut() {
+  const W = stage.clientWidth, g = Math.max(0, Math.min(290, (W - 1000) / 2));
+  const box = Math.min(parseInt(WIDTHS[settings.epub.width] || WIDTHS.medium), W - 2 * g);
+  stage.style.setProperty('--gut', g + 'px');
+  stage.classList.toggle('fn-inline', (W - box) / 2 < 250);   // no room beside the page: the notes go inside the text
+}
+new ResizeObserver(applyGut).observe(stage);
 function applyEpubStyle() {
   const s = settings.epub, bg = BGS[s.bg] || BGS.midnight, f = FONTS[s.font] || FONTS.literata;
   stage.style.setProperty('--ebg', bg[0]);
@@ -2106,6 +2133,9 @@ function applyEpubStyle() {
   stage.style.setProperty('--esize', s.size + 'px');
   stage.style.setProperty('--ewidth', WIDTHS[s.width] || WIDTHS.medium);
   stage.classList.toggle('fn-on', s.notes !== false);
+  stage.classList.toggle('al-justify', s.align === 'justify');
+  stage.classList.toggle('al-right', s.align === 'right');
+  applyGut();
   stage.classList.toggle('pgm-num', s.pgmode === 'num');
   stage.classList.toggle('pgm-sheet', s.pgmode === 'sheet');
   const h = bg[0].replace('#', ''), lum = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000;
@@ -2124,6 +2154,7 @@ function renderPop() {
   document.querySelectorAll('#pop .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === s.bg));
   document.querySelectorAll('#widthSeg button').forEach(b => b.classList.toggle('on', b.dataset.w === (s.width || 'medium')));
   document.querySelectorAll('#pgnoSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === (s.pgmode || 'none')));
+  document.querySelectorAll('#alignSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === (s.align || 'left')));
   document.querySelectorAll('#fnSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === (s.notes !== false)));
   $('#fnRow').hidden = !epubOn;
   const hasFn = !!(epubOn && E && E.hasNotes);
@@ -2295,7 +2326,7 @@ async function openEpub(b) {
   const root = $('#epub');
   root.replaceChildren(el('div', { class: 'loading', text: 'Loading...' }));
   searchQ = '';
-  $('#q').value = ''; $('#results').replaceChildren(); $('#sstatus').textContent = '';
+  sbClose();
   let P;
   try {
     const buf = await dbGet('files', b.id + ':epub');
@@ -3111,11 +3142,11 @@ function toggleSide(tab) { if (!$('#side').hidden && sideTab === tab) $('#side')
 function openSide(tab) {
   sideTab = tab;
   $('#side').hidden = false;
-  $('#paneSearch').hidden = tab !== 'search';
+  $('#paneSearch').hidden = true;
   $('#paneMarks').hidden = tab !== 'marks';
   $('#paneChaps').hidden = tab !== 'chaps';
   if (tab === 'chaps') renderChaps();
-  else if (tab === 'search') { $('#q').focus(); $('#q').select(); } else $('#bmNote').focus();
+  else $('#bmNote').focus();
 }
 
 /* ---------- edit dialog ---------- */
@@ -3538,7 +3569,42 @@ $('#bmAdd').addEventListener('click', () => {
   if (isMarked()) { toast('Already bookmarked'); return; }
   toggleMark();
 });
-$('#searchBtn').addEventListener('click', () => toggleSide('search'));
+/* search bar: the button widens to the left; results are only stepped through with the arrows (the list itself is never shown) */
+let qIdx = -1, qBusy = false, sbTok = 0, qT = null;
+const sItems = () => Array.from($('#results').children).filter(x => x.classList.contains('item'));
+function sbUpdate() {
+  const n = sItems().length, has = $('#q').value.trim().length >= 2;
+  $('#sbox').classList.toggle('has', has);
+  $('#qCount').textContent = !has ? '' : n ? (qIdx >= 0 ? (qIdx + 1) + '/' + n : String(n)) : (qBusy ? '...' : '0');
+}
+function sbGo(i) {
+  const it = sItems();
+  if (!it.length) return;
+  qIdx = ((i % it.length) + it.length) % it.length;
+  it[qIdx].click(); sbUpdate();
+}
+function sbStep(d) { const n = sItems().length; if (n) sbGo(qIdx < 0 ? (d > 0 ? 0 : n - 1) : qIdx + d); }
+async function sbRun() {
+  const my = ++sbTok;
+  qIdx = -1; qBusy = true; sbUpdate();
+  const tick = setInterval(sbUpdate, 250);
+  try { await runSearch($('#q').value); } catch (e) {}
+  clearInterval(tick);
+  if (my !== sbTok) return;
+  qBusy = false; sbUpdate();
+  if (sItems().length) sbGo(0);
+}
+function sbOpen() { $('#sbox').classList.add('open'); setTimeout(() => { $('#q').focus(); $('#q').select(); }, 30); }
+function sbClose(clearMarks) {
+  clearTimeout(qT); qT = null; sbTok++; qBusy = false; qIdx = -1;
+  $('#sbox').classList.remove('open', 'has');
+  $('#q').value = ''; $('#qCount').textContent = '';
+  $('#results').replaceChildren(); $('#sstatus').textContent = '';
+  if (clearMarks && cur) { try { runSearch(''); } catch (e) {} }
+}
+$('#searchBtn').addEventListener('click', () => { if ($('#sbox').classList.contains('open')) sbClose(true); else sbOpen(); });
+$('#qPrev').addEventListener('click', () => sbStep(-1));
+$('#qNext').addEventListener('click', () => sbStep(1));
 $('#panelBtn').addEventListener('click', () => toggleSide('marks'));
 $('#fsBtn').addEventListener('click', async () => {
   try {
@@ -3546,16 +3612,18 @@ $('#fsBtn').addEventListener('click', async () => {
     else await document.documentElement.requestFullscreen();
   } catch (e) { toast('Fullscreen is not available here'); }
 });
-let qT = null;
-$('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => runSearch(e.target.value), 400); });
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qT); runSearch(e.target.value); } });
+$('#q').addEventListener('input', () => { clearTimeout(qT); sbUpdate(); qT = setTimeout(() => { qT = null; sbRun(); }, 400); });
+$('#q').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); if (qT) { clearTimeout(qT); qT = null; sbRun(); } else sbStep(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') { e.stopPropagation(); sbClose(true); $('#q').blur(); }
+});
 
 document.addEventListener('keydown', e => {
   if ($('#reader').hidden || !cur) return;
   const tg = e.target;
   const typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable);
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); openSide('search'); return; }
-  if (e.key === 'Escape') { if (!$('#pop').hidden) { $('#pop').hidden = true; return; } if (!$('#side').hidden) $('#side').hidden = true; return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); sbOpen(); return; }
+  if (e.key === 'Escape') { if ($('#sbox').classList.contains('open')) { sbClose(true); return; } if (!$('#pop').hidden) { $('#pop').hidden = true; return; } if (!$('#side').hidden) $('#side').hidden = true; return; }
   if (typing) return;
   const vh = stage.clientHeight;
   switch (e.key) {
@@ -3585,6 +3653,7 @@ document.addEventListener('keydown', e => {
   Object.entries(BGS).forEach(([k, v]) => { const b = el('button', { class: 'sw', 'data-bg': k, title: v[2] }); b.style.background = v[0]; b.addEventListener('click', () => setEpubStyle({ bg: k })); sw.append(b); });
   document.querySelectorAll('#widthSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ width: b.dataset.w })));
   document.querySelectorAll('#pgnoSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ pgmode: b.dataset.v })));
+  document.querySelectorAll('#alignSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ align: b.dataset.a })));
   document.querySelectorAll('#fnSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ notes: b.dataset.v === '1' })));
   $('#sizeDn').addEventListener('click', () => eSizeStep(-1));
   $('#sizeUp').addEventListener('click', () => eSizeStep(1));
@@ -3619,7 +3688,8 @@ document.addEventListener('keydown', e => {
     if (st) settings = Object.assign(settings, st);
     settings.manga = Object.assign({ dir: 'v' }, settings.manga || {});
     if (!['v', 'ltr', 'rtl'].includes(settings.manga.dir)) settings.manga.dir = 'v';
-    settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true }, settings.epub || {});
+    settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true, align: 'left' }, settings.epub || {});
+    if (!['left', 'justify', 'right'].includes(settings.epub.align)) settings.epub.align = 'left';
     if (settings.epub.pgnos === true && settings.epub.pgmode === 'none') settings.epub.pgmode = 'num';
     if (!WIDTHS[settings.epub.width]) settings.epub.width = 'medium';
     if (!FONTS[settings.epub.font]) settings.epub.font = 'literata';

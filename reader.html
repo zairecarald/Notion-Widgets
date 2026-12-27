@@ -1235,7 +1235,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-a';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.27-b';
     }).catch(() => {});
   }
 }
@@ -2575,13 +2575,15 @@ function wordsOf(data) {
 // punctuation alone or at the start of a word, and lone letters/digits that cannot be a word are noise from the art around the text.
 const SINGLE_OK = { spa: 'aeouy', eng: 'ai' };
 function cleanTxt(t, lang) {
-  t = t.replace(/(\p{L})[-\u2010-\u2015]+(?=\p{L})/gu, '$1 ').replace(/[\u2018\u2019\u02BC]/g, "'")
+  t = t.replace(/(\p{L})[-\u2010-\u2015]+\s+(?=\p{L})/gu, '$1').replace(/(\p{L})[-\u2010-\u2015]+(?=\p{L})/gu, '$1 ').replace(/[\u2018\u2019\u02BC]/g, "'")
     .replace(/(?<!\p{L})'|'(?!\p{L})/gu, ' ').replace(/[^\p{L}\p{N}¿?¡!.,…'\s]/gu, ' ');
-  const ok = SINGLE_OK[lang], out = [];
+  const ok = SINGLE_OK[lang], out = [], up = (t.match(/\p{Lu}/gu) || []).length, lo = (t.match(/\p{Ll}/gu) || []).length;
+  const caps = up >= 6 && up >= lo * 4;   // manga lettering is all capitals: a short word in lower case inside it is a speck of the art read as letters
   for (let tok of t.split(/\s+/)) {
     tok = tok.replace(/^[.,!?…]+/, '').replace(/[.,…]{2,}/g, m => (m.length >= 3 || m.includes('…')) ? '...' : m[0]);
     const core = tok.replace(/[^\p{L}\p{N}]/gu, '');
     if (!core) continue;
+    if (caps && core.length <= 3 && /^\p{Ll}+$/u.test(core)) continue;
     if (core.length === 1 && ok !== undefined && /^[A-Za-zÀ-ÿ0-9]$/.test(core) && !ok.includes(core.toLowerCase())) continue;
     out.push(tok);
   }
@@ -2614,7 +2616,7 @@ function bubbleText(data, lang) {
   const ws = wordsOf(data).filter(w => w.text != null);
   if (!ws.length) return cleanTxt(data.text || '', lang);
   const th = gapLimit(ws);
-  return cleanTxt(ws.filter(w => w.confidence == null || (w.confidence >= 40 && (w.text.replace(/[^\p{L}\p{N}]/gu, '').length > 2 || w.confidence >= 65)))
+  return cleanTxt(ws.filter(w => w.confidence == null || w.confidence >= (n => n >= 4 ? 25 : n === 3 ? 40 : 65)(w.text.replace(/[^\p{L}\p{N}]/gu, '').length))
     .map(w => splitWord(w, th)).join(' '), lang);
 }
 function findBubbles(cvs) {
@@ -2913,6 +2915,14 @@ function unitMatch(text, q) {
   while ((m = re.exec(ft))) toks.push([alnum(m[0]), m.index, m.index + m[0].length]);
   const qt = fq.split(/\s+/).map(alnum).filter(Boolean);
   if (!qt.length) return null;
+  // words cut by a line break or glued together by the reader: compare without spaces
+  const sq = qt.join('');
+  if (sq.length >= 4) {
+    let acc = '', from = -1, to = -1; const map = [];
+    toks.forEach((t, ti) => { for (let c = 0; c < t[0].length; c++) map.push(ti); acc += t[0]; });
+    const p = acc.indexOf(sq);
+    if (p >= 0) return [toks[map[p]][1], toks[map[p + sq.length - 1]][2]];
+  }
   for (let st = 0; st + qt.length <= toks.length; st++) {
     let ok = true;
     for (let k = 0; k < qt.length && ok; k++) { const lim = qt[k].length >= 8 ? 2 : qt[k].length >= 4 ? 1 : 0; if (lev(toks[st + k][0], qt[k], lim) > lim) ok = false; }

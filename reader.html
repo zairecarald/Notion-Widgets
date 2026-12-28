@@ -86,7 +86,7 @@ option{background:#252525;color:#e8e8e8}
 .pbar{height:4px;background:var(--accent-lo);border-radius:3px;overflow:hidden}
 .pbar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .card.done .pbar>i{background:var(--accent-hi)}
-#eDel.arm{background:#4a4a4a;color:#fff}
+
 #again{position:fixed;right:16px;z-index:14;width:224px;background:var(--card);border-radius:16px;padding:12px 14px;opacity:0;transition:opacity .7s ease;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #again.show{opacity:1}
 #again .at{color:var(--muted);font-size:12px;margin-bottom:8px}
@@ -109,6 +109,38 @@ option{background:#252525;color:#e8e8e8}
 .fl>input,.fl .row{color:var(--text)}
 .fl input[type=text]{width:100%}
 .modal .box.wide{width:min(620px,94vw);max-height:92vh;overflow:auto}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:0 0 8px}
+.modal .mhead b{text-transform:none;font-size:14px}
+.osec{display:flex;flex-direction:column;gap:9px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.osec.first{border-top:0;padding-top:4px}
+.oh{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.oh select{max-width:200px}
+.half{display:flex;gap:8px}.half>button{flex:1 1 0;text-align:center;white-space:nowrap}
+.imgrow{display:flex;gap:12px;align-items:flex-start}
+.imgcol{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+button.sm{padding:3px 12px;font-size:11px}
+button.plus{width:28px;padding:3px 0;font-size:15px;line-height:1;text-align:center}
+.lchips{display:flex;gap:6px;flex-wrap:wrap}
+.lchips .lang{position:static;padding:4px 12px;font-size:11px;line-height:16px}
+.osec.foot{align-items:center;border-top:0;padding-bottom:2px}
+.osec.foot button.primary{min-width:150px}
+button:disabled{opacity:.4;cursor:default;pointer-events:none}
+button.primary:disabled{background:#3a3a3a;color:#8a8a8a;opacity:1}
+#eMark{min-width:112px}
+#eDel{min-width:78px}
+#eDel.arm{background:#8a2f2f;color:#fff}
+#procList{max-height:220px;overflow:auto;scrollbar-width:none}
+#procList::-webkit-scrollbar{display:none}
+#procList label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:8px;color:var(--text);font-size:12px;cursor:pointer}
+#procList label:hover{background:var(--card2)}
+.pbar{height:6px;border-radius:999px;background:#3a3a3a;overflow:hidden;flex:1}
+.pbar i{display:block;height:100%;width:0;background:#e8e8e8;border-radius:999px;transition:width .3s}
+#notch{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:999px;padding:8px 16px;width:min(300px,80vw);box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:11px;color:var(--muted);transition:opacity .6s}
+#notch[hidden]{display:none}
+#notch.fade{opacity:0}
+#notch .pbar{width:90px;flex:none}
+#notchTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hasnotch #toast{bottom:62px}
 .thumb{width:54px;height:72px;border-radius:10px;background:#1d1d1d;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none}
 .thumb.round{width:72px;height:72px;border-radius:50%}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -327,65 +359,83 @@ option{background:#252525;color:#e8e8e8}
       </div>
     </div>
     <div id="edit" class="modal" hidden>
-      <div class="box wide">
-        <b id="eHead">Options</b>
-        <label class="fl">Title<input id="eTitle" type="text"></label>
-        <label class="fl">Author<input id="eAuthor" type="text" list="authorList"></label>
-        <datalist id="authorList"></datalist>
-        <div class="fl"><span>Linked work</span>
-          <div class="row mid"><span id="eWork" style="color:var(--text)"></span><span class="spacer"></span>
-            <a id="eOpen" class="btnlink" target="_blank" rel="noopener" hidden>open in notion</a>
-            <button id="eWorkBtn">choose</button><button id="eUnlink">unlink</button></div>
-          <div id="pick" hidden><input id="pickQ" type="text" placeholder="search your Books database..."><div id="pickList" class="list"></div></div>
+      <div class="box wide opt">
+        <div class="mhead"><b id="eHead">Options</b><button class="px" id="eX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+        <div class="osec first">
+          <label class="fl">Title<input id="eTitle" type="text"></label>
+          <label class="fl">Author<input id="eAuthor" type="text" list="authorList"></label>
+          <datalist id="authorList"></datalist>
         </div>
-        <div class="fl"><span>Cover</span>
-          <div class="row mid"><div class="thumb" id="ePrevCover"></div>
-            <button id="eCoverUp">upload image</button>
-            <button id="eCoverAuto" title="Use the cover from your Books database, or the first page if it has none">auto</button>
-            <button id="eCoverPage" title="Always use the first page of the PDF">first page</button></div>
-          <input id="eCoverUrl" type="text" placeholder="or paste an image URL and press Enter">
+        <div class="osec">
+          <div class="fl"><span>Linked work</span>
+            <div class="row mid"><span id="eWork" style="color:var(--text)"></span><span class="spacer"></span>
+              <a id="eOpen" class="btnlink" target="_blank" rel="noopener" hidden>open in notion</a>
+              <button id="eWorkBtn">choose</button><button id="eUnlink">unlink</button></div>
+            <div id="pick" hidden><input id="pickQ" type="text" placeholder="search your Books database..."><div id="pickList" class="list"></div></div>
+          </div>
         </div>
-        <div class="fl"><span>Author photo <span id="eAuthName"></span></span>
-          <div class="row mid"><div class="thumb round" id="ePrevPhoto"></div>
-            <button id="ePhotoUp">upload photo</button>
-            <button id="ePhotoWiki">find on wikipedia</button>
-            <button id="ePhotoReset">reset</button></div>
-          <input id="ePhotoUrl" type="text" placeholder="or paste an image URL and press Enter">
+        <div class="osec">
+          <div class="oh"><span>Cover</span><button id="eCoverPage" class="sm" title="Always use the first page of the PDF">first page</button></div>
+          <div class="imgrow"><div class="thumb" id="ePrevCover"></div>
+            <div class="imgcol"><div class="half"><button id="eCoverUp">upload image</button><button id="eCoverAuto" title="Use the cover from your Books database, or the first page if it has none">auto</button></div>
+              <input id="eCoverUrl" type="text" placeholder="or paste an image URL and press Enter"></div></div>
         </div>
-        <div class="fl" id="eSerLangRow" hidden><span>Language</span><div class="row mid"><select id="eChapLang"></select></div></div>
-        <div class="fl" id="eChapRow" hidden><span>Chapters</span>
-          <div class="row mid"><span id="eChapInfo" style="color:var(--text)"></span><span class="spacer"></span>
-            <label class="chk" title="Volumes with bookmarks are cut into chapters"><input type="checkbox" id="eSplit" checked>split volumes by bookmarks</label>
-            <button id="eChapAdd">add chapters</button></div>
+        <div class="osec">
+          <div class="oh"><span>Author photo <span id="eAuthName"></span></span><button id="ePhotoReset" class="sm">reset</button></div>
+          <div class="imgrow"><div class="thumb round" id="ePrevPhoto"></div>
+            <div class="imgcol"><div class="half"><button id="ePhotoUp">upload photo</button><button id="ePhotoWiki">find on wikipedia</button></div>
+              <input id="ePhotoUrl" type="text" placeholder="or paste an image URL and press Enter"></div></div>
+        </div>
+        <div class="osec" id="eSerLangRow" hidden><div class="oh"><span>Language</span><select id="eChapLang"></select></div></div>
+        <div class="osec" id="eChapRow" hidden>
+          <div class="oh"><span>Chapters <span id="eChapInfo" class="muted"></span></span></div>
+          <div class="half"><button id="eChapAdd">add chapters</button><button id="eProcOpen">process chapters</button></div>
         </div>
         <input type="file" id="chapIn" accept=".pdf,application/pdf" multiple hidden>
-        <div class="fl" id="eProcRow" hidden><span>Process</span>
-          <div class="row mid" style="gap:16px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="pOcr" checked>read text</label><label class="chk" title="Narration over the art, thoughts and signs. Takes longer."><input type="checkbox" id="pOut" checked>text outside bubbles</label><label class="chk" title="Only pages whose picture is small are enlarged"><input type="checkbox" id="pUp" checked>sharpen low resolution</label><span class="spacer"></span><button id="ocrBtn" title="Reads the text of the pages (to search it) and sharpens the pages with a low resolution. Pages are never removed or cut.">process</button></div>
-          <div class="muted" id="ostatus"></div>
+        <div class="osec" id="eProcRow" hidden>
+          <div class="oh"><span>Process</span><button id="eProcBook" class="sm">process</button></div>
         </div>
-        <div class="fl" id="eLangRow"><span>Languages</span>
-          <div id="eLangs"></div>
-          <div class="row mid"><select id="eLangSel"></select><button id="eLangAdd" title="Add a PDF or EPUB of this work in another language">add a version</button></div>
+        <div class="osec" id="eLangRow">
+          <div class="oh"><span>Languages</span><button id="eLangPlus" class="sm plus" title="Add a version in another language" aria-label="Add a language">+</button></div>
+          <div id="eLangs" class="lchips"></div>
+          <div id="eLangDetail" class="row mid" hidden></div>
+          <div id="eLangNew" class="row mid" hidden><select id="eLangSel"></select><span class="spacer"></span><button id="eLangAdd" title="Add a PDF or EPUB of this work in another language">choose file</button></div>
         </div>
         <input type="file" id="verIn" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
-        <div class="fl" id="eFmtRow"><span>Format</span>
+        <div class="osec" id="eFmtRow"><div class="fl"><span>Format</span>
           <div class="row mid"><span id="eFmtInfo" style="color:var(--text)"></span><span class="spacer"></span>
-            <button id="eConvert" hidden>convert to epub</button><button id="eDownload" hidden>download epub</button></div>
+            <button id="eConvert" hidden>convert to epub</button><button id="eDownload" hidden>download epub</button></div></div>
         </div>
-        <div class="fl" id="eManage" hidden><span>Book</span><div class="seg"><button id="eMark">mark as read</button><button id="eDel">delete</button></div></div>
-        <div class="row"><button id="eSave" class="primary">Save</button><button id="eCancel">Cancel</button></div>
+        <div class="osec" id="eManage" hidden><div class="oh"><span>Book</span><div class="seg"><button id="eMark">mark as read</button><button id="eDel">delete</button></div></div></div>
+        <div class="osec foot"><button id="eSave" class="primary" disabled>Save</button></div>
       </div>
     </div>
+    <div id="proc" class="modal" hidden>
+      <div class="box">
+        <div class="mhead"><b>Process</b><button class="px" id="procX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+        <div id="procSet">
+          <div class="osec first" id="procChapSec"><div class="oh"><span>Chapters</span><label class="chk"><input type="checkbox" id="procAll" checked>all</label></div>
+            <div id="procList" class="list"></div></div>
+          <div class="osec first" id="procBookSec" hidden><div class="oh"><span id="procBookName"></span></div></div>
+          <div class="osec"><div class="oh"><span>Read text</span><input type="checkbox" id="pOcr" checked></div></div>
+          <div class="osec"><div class="oh"><span title="Enlarges low resolution pages with a neural network. Takes longer.">Sharp resolution</span><input type="checkbox" id="pUp" checked></div></div>
+          <div class="osec foot"><button id="procGo" class="primary">Start</button></div>
+        </div>
+        <div id="procRun" hidden>
+          <div class="osec first"><div class="pbar"><i id="procFill"></i></div><div class="muted" id="ostatus"></div></div>
+          <div class="osec foot"><button id="procExit" title="The process won't stop">exit</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="notch" hidden><div class="pbar"><i id="notchFill"></i></div><span id="notchTxt"></span></div>
     <div id="again" hidden><div class="at">Back again?</div><div class="ab"><button id="agBrowse">Just browsing</button><button id="agReread">Re-read</button></div></div>
     <input type="file" id="imgIn" accept="image/*" hidden>
     <div id="settings" class="modal" hidden>
-      <div class="box">
-        <b>Settings</b>
-        <div class="sline"><span>Library view</span><div class="seg"><button id="viewCover">cover</button><button id="viewAuthor">author</button></div></div>
-        <div class="sline"><span>Group by author</span><div class="seg"><button id="groupOff">off</button><button id="groupOn">on</button></div></div>
-        <div class="sline"><span>Convert PDFs to EPUB when added</span><div class="seg"><button id="convOff">off</button><button id="convOn">on</button></div></div>
-        <div class="sline"><span>Works list</span><span id="worksStatus" class="muted"></span></div>
-        <div class="row"><button id="worksReload">reload reads.json</button><button id="relinkBtn">link unlinked books</button><span class="spacer"></span><button id="setClose">Close</button></div>
+      <div class="box opt">
+        <div class="mhead"><b>Settings</b><button class="px" id="setX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+        <div class="osec first"><div class="oh"><span>Group by</span><div class="seg" id="groupSeg"><button data-g="none">None</button><button data-g="author">Author</button><button data-g="format">Format</button><button data-g="genre">Genre</button></div></div></div>
+        <div class="osec"><div class="oh"><span>Convert PDFs to EPUB when added</span><input type="checkbox" id="convChk"></div></div>
+        <div class="osec foot"><button id="setSave" class="primary" disabled>Save</button></div>
       </div>
     </div>
   </section>
@@ -400,16 +450,13 @@ option{background:#252525;color:#e8e8e8}
       <button id="chList" class="mgonly ibtn" title="Chapter list" aria-label="Chapter list"><svg viewBox="0 0 24 24"><path d="M4 7h.01M4 12h.01M4 17h.01"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button>
       <button id="chNext" class="mgonly ibtn" title="Next chapter (])" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="m5 6 6 6-6 6"/><path d="m12 6 6 6-6 6"/></svg></button>
       <span class="sep"></span>
-      <button id="prevBtn" title="Previous page (left arrow)">&lt;</button>
       <input type="number" id="pnum" min="1" value="1">
       <span class="muted" id="ptot"></span>
-      <button id="nextBtn" title="Next page (right arrow)">&gt;</button>
       <span class="sep pdfonly"></span>
       <button id="zoomOut" class="pdfonly" title="Zoom out (-)">-</button>
       <button id="zoomv" class="pdfonly" title="Reset zoom">100%</button>
       <button id="zoomIn" class="pdfonly" title="Zoom in (+)">+</button>
       <button id="themeBtn" class="pdfonly" title="Change page theme">dark</button>
-      <span class="sep"></span>
       <span class="spacer"></span>
       <div id="sbox"><input id="q" type="text" placeholder="search" autocomplete="off" spellcheck="false"><span id="qCount" class="muted"></span><button id="qPrev" class="iconbtn sarr" title="Previous (Shift+Enter)" aria-label="Previous result"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button id="qNext" class="iconbtn sarr" title="Next (Enter)" aria-label="Next result"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button id="searchBtn" class="iconbtn" title="Search in this book (Ctrl+F)" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button></div>
       <button id="panelBtn" class="iconbtn" title="Bookmarks (b bookmarks the page)" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
@@ -519,7 +566,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
 /* ---------- state ---------- */
 let books = [];
-let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: false, convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true, align: 'left' }, manga: { dir: 'v' } };
+let works = [], worksMeta = '', jsonPhotos = {}, authorPhotos = {}, settings = { view: 'cover', group: 'none', convert: true, epub: { font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true, align: 'left' }, manga: { dir: 'v' } };
 let stats = { days: {} };
 let cur = null;
 let pdfDoc = null;
@@ -1268,11 +1315,16 @@ function renderLibrary() {
   grid.replaceChildren();
   const list = books.filter(b => !b.parent && !b.series && matches(b, q))
     .sort((a, b) => (b.lastRead || b.added) - (a.lastRead || a.added));
-  if (settings.group) {
+  if (settings.group && settings.group !== 'none') {
     grid.className = 'groups';
-    const map = new Map();
-    list.forEach(b => { const k = authorKey(b) || 'unknown author'; if (!map.has(k)) map.set(k, []); map.get(k).push(b); });
-    [...map.keys()].sort((a, b) => ((a === 'unknown author') - (b === 'unknown author')) || a.localeCompare(b)).forEach(k => {
+    const map = new Map(), gm = settings.group, none = gm === 'author' ? 'unknown author' : gm === 'format' ? 'no format' : 'no genre';
+    const keyOf2 = b => {
+      if (gm === 'author') return authorKey(b);
+      const w = workOf(b);
+      return gm === 'format' ? (w && w.format) : (w && (Array.isArray(w.genre) ? w.genre.join(', ') : w.genre));
+    };
+    list.forEach(b => { const k = keyOf2(b) || none; if (!map.has(k)) map.set(k, []); map.get(k).push(b); });
+    [...map.keys()].sort((a, b) => ((a === none) - (b === none)) || a.localeCompare(b)).forEach(k => {
       grid.append(el('div', { class: 'ghead', text: k }));
       const g = el('div', { class: 'grid' });
       map.get(k).forEach(b => g.append(card(b)));
@@ -1287,7 +1339,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.28-g';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.28-h';
     }).catch(() => {});
   }
 }
@@ -2871,12 +2923,17 @@ async function ocrPage(doc, n, worker, ready, outside) {
   return ocrUnits(cvs, worker, outside);
 }
 /* sharpening: pages whose picture is small are enlarged 2x with a neural network (TensorFlow.js, loaded when needed) and kept next to the PDF */
-async function loadUpscaler() {
-  if (upscaler) return upscaler;
-  if (window.__upscaler) return (upscaler = window.__upscaler);
+const upscalers = {};
+async function loadUpscaler(scale) {
+  if (window.__upscaler) return { up: window.__upscaler, scale: scale || 2 };
   const U = (await import('https://cdn.jsdelivr.net/npm/upscaler@1.0.0-beta.19/+esm')).default;
-  const M = (await import('https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0-beta.12/2x/+esm')).default;
-  return (upscaler = new U({ model: M }));
+  for (const sc of scale > 2 ? [scale, 2] : [2]) {
+    if (upscalers[sc]) return { up: upscalers[sc], scale: sc };
+    try {
+      const M = (await import('https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@1.0.0-beta.12/' + sc + 'x/+esm')).default;
+      return { up: (upscalers[sc] = new U({ model: M })), scale: sc };
+    } catch (e) { if (sc === 2) throw e; }   // that size is not available: fall back to 2x
+  }
 }
 async function srcWidth(pg) {   // width in pixels of the biggest picture on the page (0 = no picture / unknown)
   try {
@@ -2890,19 +2947,20 @@ async function srcWidth(pg) {   // width in pixels of the biggest picture on the
     return mx;
   } catch (e) { return 0; }
 }
-const LOWRES = 1000;
-async function enhancePage(doc, n, up) {
+const LOWRES = 1500, UP_TARGET = 2000, UP_MAX = 2600;   // pictures narrower than LOWRES are enlarged 2x-4x, aiming at UP_TARGET pixels wide
+async function enhancePage(doc, n, getUp) {
   const pg = await doc.getPage(n), w = await srcWidth(pg);
   if (!w || w >= LOWRES) return null;
+  const { up, scale } = await getUp(clamp(Math.ceil(UP_TARGET / w), 2, 4));
   const v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: w / v0.width });
   const c1 = document.createElement('canvas');
   c1.width = Math.floor(vp.width); c1.height = Math.floor(vp.height);
   await pg.render({ canvasContext: c1.getContext('2d'), viewport: vp }).promise;
   const out = await up.upscale(c1, { patchSize: 64, padding: 4, output: 'base64' });
   const img = new Image(); img.src = out; await img.decode();
-  const c2 = document.createElement('canvas');
-  c2.width = img.naturalWidth; c2.height = img.naturalHeight;
-  c2.getContext('2d').drawImage(img, 0, 0);
+  const c2 = document.createElement('canvas'), k = Math.min(1, UP_MAX / img.naturalWidth);
+  c2.width = Math.round(img.naturalWidth * k); c2.height = Math.round(img.naturalHeight * k);
+  c2.getContext('2d').drawImage(img, 0, 0, c2.width, c2.height);
   const blob = await new Promise(r => c2.toBlob(r, 'image/jpeg', 0.92));
   return { cvs: c2, blob, w: c2.width, h: c2.height };
 }
@@ -3078,64 +3136,126 @@ async function loadDocOf(b) {
   return doc;
 }
 const ocrLangOf = b => { const sr = b.series ? seriesOf(b) : b; return (sr && (OCR_OF[sr.chapLang] || OCR_OF[sr.lang])) || 'eng'; };
-// processes one book, or every chapter of a series, from the options dialog
-async function startProcess(target) {
-  if (ocrBusy) { ocrTok++; return; }
-  const st = $('#ostatus'), btn = $('#ocrBtn');
-  const doOcr = $('#pOcr').checked, doOut = $('#pOut').checked; let doUp = $('#pUp').checked;
-  if (!doOcr && !doUp) { st.textContent = 'Switch on at least one of the two options.'; return; }
-  const list = target.isSeries ? seriesChapters(target) : [target];
-  if (!list.length) { st.textContent = 'There are no chapters to process.'; return; }
-  const tok = ++ocrTok;
-  ocrBusy = true; btn.textContent = 'stop'; st.textContent = 'Loading the engines...';
+// processes the chosen chapters (or one book); runs in the background while the person keeps reading
+function setProg(f, txt) {
+  const w = Math.round(clamp(f, 0, 1) * 100) + '%';
+  $('#procFill').style.width = w; $('#notchFill').style.width = w;
+  $('#ostatus').textContent = txt; $('#notchTxt').textContent = txt;
+}
+let notchT = null;
+async function startProcess(list, doOcr, doUp) {
+  if (ocrBusy || !list.length) return;
+  const doOut = true;
+  clearTimeout(notchT);
+  const nt = $('#notch');
+  nt.classList.remove('fade'); nt.hidden = false; document.body.classList.add('hasnotch');
+  ocrBusy = true; setProg(0, 'Loading the engines...');
+  let summary = '';
   try {
     const lang = ocrLangOf(list[0]);
-    let w = null, up = null;
-    if (doOcr) { try { w = await getOcrWorker(lang); } catch (e) { st.textContent = 'Could not load the OCR engine (are you online?)'; return; } }
-    if (doUp) { try { up = await loadUpscaler(); } catch (e) { doUp = false; st.textContent = 'Could not load the sharpening engine, only the text will be read.'; if (!doOcr) return; } }
-    let wordsAll = 0, sharpAll = 0, stopped = false;
+    let w = null, getUp = null;
+    if (doOcr) { try { w = await getOcrWorker(lang); } catch (e) { summary = 'Could not load the OCR engine (are you online?)'; return; } }
+    if (doUp) {
+      try { await loadUpscaler(2); getUp = sc => loadUpscaler(sc); }
+      catch (e) { doUp = false; summary = 'Could not load the sharpening engine, only the text was read. '; if (!doOcr) return; }
+    }
+    let total = 0;
+    for (const b of list) total += b.pages || 1;
+    let wordsAll = 0, sharpAll = 0, base = 0;
     const allData = [];
-    for (let k = 0; k < list.length && !stopped; k++) {
+    for (let k = 0; k < list.length; k++) {
       const b = list[k];
       const pre = list.length > 1 ? 'Chapter ' + (k + 1) + ' / ' + list.length + ' · ' : '';
       let doc;
-      try { doc = await loadDocOf(b); } catch (e) { continue; }
+      try { doc = await loadDocOf(b); } catch (e) { base += b.pages || 1; continue; }
       const old = await dbGet('meta', 'ocr:' + b.id).catch(() => null);
       const data = old && old.lang === lang ? old : { lang, pages: {}, done: false };
       const ud = (await dbGet('meta', 'upl:' + b.id).catch(() => null)) || { pages: {}, checked: {} };
-      const total = doc.numPages;
-      for (let n = 1; n <= total; n++) {
-        if (tok !== ocrTok) { stopped = true; break; }
+      const n0 = doc.numPages;
+      for (let n = 1; n <= n0; n++) {
+        const fr = (base + n - 1) / Math.max(1, total);
         let ready = null;
-        if (doUp && up && !ud.checked[n]) {
-          st.textContent = pre + 'sharpening, page ' + n + ' / ' + total;
+        if (doUp && getUp && !ud.checked[n]) {
+          setProg(fr, pre + 'sharpening, page ' + n + ' / ' + n0);
           try {
-            const r = await enhancePage(doc, n, up);
+            const r = await enhancePage(doc, n, getUp);
             if (r) { await dbPut('meta', r.blob, 'up:' + b.id + ':' + n); ud.pages[n] = { w: r.w, h: r.h }; ready = r.cvs; }
           } catch (e) {}
           ud.checked[n] = 1;
         }
         if (doOcr && !data.pages[n]) {
-          st.textContent = pre + 'reading text, page ' + n + ' / ' + total;
+          setProg(fr, pre + 'reading text, page ' + n + ' / ' + n0);
           try { data.pages[n] = await ocrPage(doc, n, w, ready, doOut); } catch (e) { data.pages[n] = []; }
         }
         if (n % 4 === 0) { try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {} }
       }
-      if (!stopped && doOcr) data.done = true;
+      if (doOcr) data.done = true;
       try { if (doOcr) await dbPut('meta', data, 'ocr:' + b.id); if (doUp) await dbPut('meta', ud, 'upl:' + b.id); } catch (e) {}
-      for (let n = 1; n <= total; n++) { if (data.pages[n]) wordsAll += data.pages[n].length; if (ud.pages[n]) sharpAll++; }
+      for (let n = 1; n <= n0; n++) { if (data.pages[n]) wordsAll += data.pages[n].length; if (ud.pages[n]) sharpAll++; }
       try { doc.destroy(); } catch (e) {}
+      base += n0;
       if (doOcr) allData.push([b, data]);
     }
     let fixed = 0;
     if (doOcr && allData.length) {
-      st.textContent = 'Correcting the text...';
+      setProg(0.99, 'Correcting the text...');
       fixed = fixDatas(allData.map(x => x[1]), lang.slice(0, 3) === 'spa' ? 'es' : lang.slice(0, 3) === 'eng' ? 'en' : '');
       for (const [b, data] of allData) { try { await dbPut('meta', data, 'ocr:' + b.id); } catch (e) {} }
     }
-    st.textContent = (stopped ? 'Stopped. What was done is kept.' : 'Done.') + (doOcr ? ' ' + wordsAll + ' text blocks found' + (fixed ? ', ' + fixed + ' corrected.' : '.') : '') + (doUp ? ' ' + sharpAll + ' pages sharpened.' : '');
-  } finally { ocrBusy = false; btn.textContent = 'process'; }
+    summary += 'Done.' + (doOcr ? ' ' + wordsAll + ' text blocks found' + (fixed ? ', ' + fixed + ' corrected.' : '.') : '') + (doUp ? ' ' + sharpAll + ' pages sharpened.' : '');
+    setProg(1, summary);
+    if (cur && list.some(b => b.id === cur.id)) { try { refreshAfterOcr(); } catch (e) {} }
+  } finally {
+    ocrBusy = false;
+    if (summary) { $('#ostatus').textContent = summary; $('#notchTxt').textContent = summary.startsWith('Done') ? 'Done' : summary; }
+    procState();
+    notchT = setTimeout(() => { nt.classList.add('fade'); setTimeout(() => { if (!ocrBusy) { nt.hidden = true; document.body.classList.remove('hasnotch'); } }, 650); }, 6000);
+  }
 }
+function procState() {
+  $('#procSet').hidden = ocrBusy || procShowRun;
+  $('#procRun').hidden = !(ocrBusy || procShowRun);
+  $('#procExit').textContent = ocrBusy ? 'exit' : 'close';
+  $('#procExit').title = ocrBusy ? "The process won't stop" : '';
+}
+let procShowRun = false, procTarget = null;
+function openProc(b) {
+  procTarget = b; procShowRun = false;
+  const sr = !!b.isSeries, box = $('#procList');
+  $('#procChapSec').hidden = !sr; $('#procBookSec').hidden = sr;
+  $('#procBookName').textContent = b.title || '';
+  box.replaceChildren();
+  if (sr) {
+    seriesChapters(b).forEach(c => {
+      const cb = el('input', { type: 'checkbox' }); cb.checked = true; cb.dataset.id = c.id;
+      cb.addEventListener('change', () => { $('#procAll').checked = [...box.querySelectorAll('input')].every(x => x.checked); });
+      box.append(el('label', {}, el('span', { text: chapLabel(c, b) }), cb));
+    });
+    $('#procAll').checked = true;
+  }
+  procState();
+  $('#proc').hidden = false;
+}
+function procClose() { $('#proc').hidden = true; }
+$('#procAll').addEventListener('change', e => { document.querySelectorAll('#procList input').forEach(x => { x.checked = e.target.checked; }); });
+$('#procGo').addEventListener('click', () => {
+  const b = procTarget; if (!b) return;
+  const doOcr = $('#pOcr').checked, doUp = $('#pUp').checked;
+  if (!doOcr && !doUp) { toast('Switch on at least one option'); return; }
+  let list = [b];
+  if (b.isSeries) {
+    const ids = new Set([...document.querySelectorAll('#procList input')].filter(x => x.checked).map(x => x.dataset.id));
+    list = seriesChapters(b).filter(c => ids.has(c.id));
+    if (!list.length) { toast('Pick at least one chapter'); return; }
+  }
+  procShowRun = true; procState();
+  startProcess(list, doOcr, doUp);
+});
+function procLeave() { procClose(); $('#edit').hidden = true; ed = null; }
+$('#procExit').addEventListener('click', procLeave);
+$('#procX').addEventListener('click', () => { if (ocrBusy) procLeave(); else procClose(); });
+$('#eProcOpen').addEventListener('click', () => { if (ed && ed.b.isSeries) openProc(ed.b); });
+$('#eProcBook').addEventListener('click', () => { if (ed && !ed.b.isSeries) openProc(ed.b); });
 let ocrBusy = false;
 if (window.__fake) window.__t = { findBubbles, cropBubble, groupWords, unitMatch, fixText: ocrFixText, buildLex, cleanTxt, splitWord, gapLimit, bubbleText };   // test hook, only present in the test harness
 // invisible words over the picture, in the same place: they can be searched, highlighted and selected
@@ -3290,10 +3410,9 @@ function refreshEdit() {
   $('#eLangRow').hidden = sr; $('#eFmtRow').hidden = sr;
   $('#eChapRow').hidden = !(sr && !ed.isNew);
   $('#eSerLangRow').hidden = !sr;
-  $('#eProcRow').hidden = !((sr && !ed.isNew) || (!sr && ed.b.fmt !== 'epub' && !ed.b.parent));
-  if (!ocrBusy) $('#ostatus').textContent = '';
-  $('#eHead').textContent = ed.isNew ? 'New series' : (sr ? 'Series options' : 'Options');
-  $('#eSave').textContent = ed.isNew ? 'Create' : 'Save';
+  $('#eProcRow').hidden = sr || ed.b.fmt === 'epub' || !!ed.b.parent || ed.isNew;
+  $('#eHead').textContent = 'Options';
+  $('#eSave').textContent = 'Save';
   $('#eCoverPage').hidden = sr;
   if (sr) {
     const cl = $('#eChapLang');
@@ -3303,38 +3422,64 @@ function refreshEdit() {
   if (sr && !ed.isNew) { const n = seriesChapters(ed.b).length; $('#eChapInfo').textContent = n + (n === 1 ? ' chapter' : ' chapters'); }
   $('#eCoverAuto').classList.toggle('on', ed.coverSrc === 'auto' || (ed.coverSrc === 'custom' && !ed.coverCustom));
   $('#eCoverPage').classList.toggle('on', ed.coverSrc === 'page');
+  updSave();
 }
+function edDirty() {
+  if (!ed) return false;
+  const s0 = ed.snap, b = ed.b;
+  if ($('#eTitle').value.trim() !== s0.t || $('#eAuthor').value.trim() !== s0.a) return true;
+  if (ed.workId !== s0.w || ed.coverSrc !== s0.cs || ed.coverCustom !== s0.cc || ed.photo !== undefined) return true;
+  if (b.isSeries && ($('#eChapLang').value || 'en') !== s0.cl) return true;
+  return false;
+}
+function updSave() {
+  if (!ed) return;
+  $('#eSave').disabled = ed.isNew ? !$('#eTitle').value.trim() : !edDirty();
+}
+let langOpen = null;   // 'new' | version id whose details are shown under the chips
 function renderLangs() {
   if (!ed) return;
-  const p = ed.b, box = $('#eLangs');
+  const p = ed.b, box = $('#eLangs'), det = $('#eLangDetail');
   box.replaceChildren();
   const grp = [p, ...books.filter(x => x.parent === p.id)];
+  if (langOpen && langOpen !== 'new' && !grp.some(x => x.id === langOpen)) langOpen = null;
   grp.forEach(x => {
+    const ch = el('button', { class: 'lang' + (langOpen === x.id ? ' on' : ''), text: (x.lang && x.lang !== '--' ? x.lang : '??').toUpperCase(), title: langName(x.lang) });
+    ch.addEventListener('click', () => { langOpen = langOpen === x.id ? null : x.id; renderLangs(); });
+    box.append(ch);
+  });
+  det.replaceChildren();
+  const x = grp.find(k => k.id === langOpen);
+  det.hidden = !x;
+  if (x) {
     const sel = el('select', {}, ...LANGS.map(([c, n]) => { const o = el('option', { value: c, text: n }); if ((x.lang || '') === c) o.selected = true; return o; }));
     if (!x.lang) sel.prepend(el('option', { value: '', text: 'language?', selected: true }));
-    sel.addEventListener('change', async () => { x.lang = sel.value; try { await dbPut('books', x); } catch (e) {} renderLibrary(); });
-    const row = el('div', { class: 'row mid', style: 'margin:4px 0' }, sel,
-      el('span', { class: 'muted', style: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: (x.fmt === 'epub' ? 'EPUB' : 'PDF') + ' · ' + (x.fileName || '') }));
+    sel.addEventListener('change', async () => { x.lang = sel.value; try { await dbPut('books', x); } catch (e) {} renderLangs(); renderLibrary(); });
+    det.append(sel, el('span', { class: 'muted', style: 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: (x.fmt === 'epub' ? 'EPUB' : 'PDF') + ' · ' + (x.fileName || '') }));
     if (x !== p) {
-      const rm = el('button', { text: 'remove' });
+      const rm = el('button', { text: 'remove', style: 'min-width:74px' });
       rm.addEventListener('click', async () => {
         if (!rm.classList.contains('arm')) { rm.classList.add('arm'); rm.textContent = 'sure?'; setTimeout(() => { rm.classList.remove('arm'); rm.textContent = 'remove'; }, 3000); return; }
         await dbDel('books', x.id); await dbDel('files', x.id); await dbDel('files', x.id + ':epub');
         books = books.filter(k => k !== x);
+        langOpen = null;
         renderLangs(); renderLibrary();
       });
-      row.append(rm);
+      det.append(rm);
     }
-    box.append(row);
-  });
-  const used = new Set(grp.map(x => x.lang));
-  const sel = $('#eLangSel');
-  sel.replaceChildren(...LANGS.map(([c, n]) => el('option', { value: c, text: n })));
+  }
+  $('#eLangNew').hidden = langOpen !== 'new';
+  $('#eLangPlus').classList.toggle('on', langOpen === 'new');
+  const used = new Set(grp.map(k => k.lang));
+  const ns = $('#eLangSel');
+  ns.replaceChildren(...LANGS.map(([c, n]) => el('option', { value: c, text: n })));
   const free = LANGS.find(([c]) => !used.has(c));
-  if (free) sel.value = free[0];
+  if (free) ns.value = free[0];
 }
 function openEdit(b, isNew) {
   ed = { b, isNew: !!isNew, workId: b.workId || null, coverSrc: b.coverSrc || 'auto', coverCustom: b.coverCustom || null, photo: undefined };
+  ed.snap = { t: b.title.trim(), a: (b.author || '').trim(), w: ed.workId, cs: ed.coverSrc, cc: ed.coverCustom, cl: b.chapLang || 'en' };
+  langOpen = null;
   $('#eTitle').value = b.title;
   $('#eAuthor').value = b.author || '';
   $('#eCoverUrl').value = ''; $('#ePhotoUrl').value = '';
@@ -3433,20 +3578,26 @@ async function saveEdit() {
 }
 
 /* ---------- settings ---------- */
+let sdraft = null;
 function renderSettings() {
-  $('#viewCover').classList.toggle('on', settings.view === 'cover');
-  $('#viewAuthor').classList.toggle('on', settings.view === 'author');
-  $('#groupOff').classList.toggle('on', !settings.group);
-  $('#groupOn').classList.toggle('on', !!settings.group);
-  $('#convOn').classList.toggle('on', !!settings.convert);
-  $('#convOff').classList.toggle('on', !settings.convert);
-  $('#worksStatus').textContent = works.length ? works.length + ' works' + (worksMeta ? ' · ' + worksMeta : '') : 'reads.json not found';
+  if (!sdraft) return;
+  document.querySelectorAll('#groupSeg button').forEach(x => x.classList.toggle('on', x.dataset.g === sdraft.group));
+  $('#convChk').checked = !!sdraft.convert;
+  $('#setSave').disabled = sdraft.group === settings.group && !!sdraft.convert === !!settings.convert;
 }
-async function setSetting(k, v) {
-  settings[k] = v;
-  renderSettings();
+function openSettings() { sdraft = { group: settings.group, convert: !!settings.convert }; renderSettings(); $('#settings').hidden = false; }
+function closeSettings() { $('#settings').hidden = true; sdraft = null; }
+async function saveSettings() {
+  if (!sdraft) return;
+  settings.group = sdraft.group; settings.convert = sdraft.convert; settings.view = 'cover';
+  closeSettings();
   renderLibrary();
   try { await dbPut('meta', settings, 'settings'); } catch (e) {}
+}
+function normSettings() {
+  settings.view = 'cover';
+  if (settings.group === true) settings.group = 'author';
+  if (!['author', 'format', 'genre'].includes(settings.group)) settings.group = 'none';
 }
 
 /* ---------- backup ---------- */
@@ -3500,7 +3651,7 @@ $('#chapIn').addEventListener('change', async e => {
   const fs = [...e.target.files]; e.target.value = '';
   if (!fs.length || !ed || !ed.b.isSeries) return;
   const sr = ed.b;
-  await addChapters(sr, fs, $('#eSplit').checked);
+  await addChapters(sr, fs, true);
   if (ed && ed.b === sr) refreshEdit();
 });
 $('#chPrev').addEventListener('click', () => chStep(-1));
@@ -3514,7 +3665,6 @@ $('#cStart').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
   cur.startPage = cur.page; cur.startManual = true; applyPre(); renderPop(); scheduleSave(); toast('This chapter now opens at page ' + cur.page);
 });
-$('#ocrBtn').addEventListener('click', () => { if (ed) startProcess(ed.b); });
 $('#qAll').addEventListener('change', () => { if ($('#q').value.trim()) runSearch($('#q').value); });
 $('#cAll').addEventListener('click', async () => {
   if (!cur || !cur.series) return;
@@ -3557,26 +3707,11 @@ $('#bkImport').addEventListener('click', async () => {
   catch (e) { toast('That text is not a valid backup'); }
 });
 
-$('#settingsBtn').addEventListener('click', () => { renderSettings(); $('#settings').hidden = false; });
-$('#setClose').addEventListener('click', () => { $('#settings').hidden = true; });
-$('#viewCover').addEventListener('click', () => setSetting('view', 'cover'));
-$('#viewAuthor').addEventListener('click', () => setSetting('view', 'author'));
-$('#groupOff').addEventListener('click', () => setSetting('group', false));
-$('#groupOn').addEventListener('click', () => setSetting('group', true));
-$('#convOn').addEventListener('click', () => setSetting('convert', true));
-$('#convOff').addEventListener('click', () => setSetting('convert', false));
-$('#worksReload').addEventListener('click', async () => {
-  await loadWorks();
-  const n = await autoLinkAll(false);
-  renderSettings(); renderLibrary();
-  toast(works.length ? works.length + ' works loaded' + (n ? ', ' + n + ' newly linked' : '') : 'reads.json not found next to this page');
-});
-$('#relinkBtn').addEventListener('click', async () => {
-  const n = await autoLinkAll(true);
-  renderLibrary();
-  toast(n ? n + (n === 1 ? ' book linked' : ' books linked') : 'No new matches found');
-});
-
+$('#settingsBtn').addEventListener('click', openSettings);
+$('#setX').addEventListener('click', closeSettings);
+$('#setSave').addEventListener('click', saveSettings);
+$('#convChk').addEventListener('change', e => { sdraft.convert = e.target.checked; renderSettings(); });
+document.querySelectorAll('#groupSeg button').forEach(x => x.addEventListener('click', () => { sdraft.group = x.dataset.g; renderSettings(); }));
 $('#eAuthor').addEventListener('input', () => { if (ed) refreshEdit(); });
 $('#eWorkBtn').addEventListener('click', () => {
   const p = $('#pick');
@@ -3638,7 +3773,10 @@ $('#eConvert').addEventListener('click', async () => {
   await convertExisting(b);
 });
 $('#eDownload').addEventListener('click', () => { if (ed) downloadEpub(ed.b); });
-$('#eCancel').addEventListener('click', () => { $('#edit').hidden = true; ed = null; });
+$('#eX').addEventListener('click', () => { $('#edit').hidden = true; ed = null; });
+$('#eLangPlus').addEventListener('click', () => { langOpen = langOpen === 'new' ? null : 'new'; renderLangs(); });
+$('#eTitle').addEventListener('input', updSave);
+$('#eChapLang').addEventListener('change', updSave);
 $('#eMark').addEventListener('click', async () => { await markRead(ed.b, !workDone(ed.b)); refreshEdit(); });
 $('#eDel').addEventListener('click', async () => {
   const bt = $('#eDel');
@@ -3657,13 +3795,12 @@ $('#agReread').addEventListener('click', rereadCur);
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('#edit').hidden) { $('#edit').hidden = true; ed = null; }
-  $('#settings').hidden = true;
+  closeSettings();
+  if (!$('#proc').hidden) procClose();
   $('#backup').hidden = true;
 });
 
 $('#backBtn').addEventListener('click', () => closeBook());
-$('#prevBtn').addEventListener('click', () => goPage(cur.page - 1));
-$('#nextBtn').addEventListener('click', () => goPage(cur.page + 1));
 $('#pnum').addEventListener('change', e => goPage(+e.target.value));
 $('#pnum').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#seek').addEventListener('input', e => { $('#pnum').value = epubOn ? (sheetsOn() ? (sheetNoOf(+e.target.value) || wpOf(cur, +e.target.value)) : wpOf(cur, +e.target.value)) : e.target.value; });
@@ -3808,6 +3945,7 @@ document.addEventListener('keydown', e => {
     if (s && s.days) stats = s;
     const st = await dbGet('meta', 'settings');
     if (st) settings = Object.assign(settings, st);
+    normSettings();
     settings.manga = Object.assign({ dir: 'v' }, settings.manga || {});
     if (!['v', 'ltr', 'rtl'].includes(settings.manga.dir)) settings.manga.dir = 'v';
     settings.epub = Object.assign({ font: 'literata', size: 18, bg: 'midnight', width: 'medium', pgmode: 'none', notes: true, align: 'left' }, settings.epub || {});

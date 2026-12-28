@@ -6,7 +6,7 @@
 <title>Reader</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 /* ============ PALETTE: every color lives in this block ============ */
 :root{
@@ -141,7 +141,6 @@ option{background:#252525;color:#e8e8e8}
 .seekwrap{position:relative;background:var(--card)}
 .tick{position:absolute;top:0;width:2px;height:18px;margin-left:5px;background:var(--accent-hi);pointer-events:none;display:none}
 .body{flex:1;display:flex;min-height:0;position:relative}
-#reader.is-epub #side{position:absolute;right:0;top:0;bottom:0;z-index:12;box-shadow:-10px 0 30px rgba(0,0,0,.4)}
 #stage{flex:1;overflow:auto;scrollbar-gutter:stable;padding:12px;background:var(--stage);position:relative}
 /* continuous (waterfall) layout: all pages stacked, rendered lazily */
 #pages{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:100%;width:max-content}
@@ -159,9 +158,13 @@ option{background:#252525;color:#e8e8e8}
 .textLayer span.markedContent{position:static;display:contents}
 .textLayer ::selection{background:rgba(255,255,255,.25)}
 .textLayer span.hit{background:rgba(255,255,255,.3);border-radius:2px}
-#side{width:290px;flex:none;background:var(--card);display:flex;flex-direction:column;min-height:0}
+#side{position:fixed;right:14px;top:56px;z-index:15;width:262px;background:var(--card);border-radius:16px;padding:2px 16px 12px;display:flex;flex-direction:column;overflow-y:auto;box-shadow:0 10px 36px rgba(0,0,0,.55)}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:12px 0 10px;font-size:13px;font-weight:600;color:var(--text);border-bottom:1px solid rgba(255,255,255,.08)}
+.px{width:26px;height:26px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.px svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#side .phead{margin-bottom:6px}
 .tabs{display:flex;gap:6px;padding:10px}
-.pane{padding:4px 10px 10px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.pane{padding:4px 0 6px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
 .pane input:not([type=checkbox]){width:100%}
 .list{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
 .item{border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--card2);display:flex;gap:8px;align-items:flex-start;transition:background .15s}
@@ -247,7 +250,7 @@ option{background:#252525;color:#e8e8e8}
 #epub p.small{font-size:.86em}
 #epub h1,#epub h2,#epub h3{text-align:center}
 #epub aside.fn{display:none}
-.pg2.nonotes{opacity:.45}.pg2.nonotes .seg,.pg2.nonotes input{pointer-events:none}
+.pg2.nonotes>*{opacity:.45}.pg2.nonotes .seg,.pg2.nonotes input{pointer-events:none}
 #epub sup.fnref{font-size:.68em;line-height:0;opacity:.75;margin-left:1px}
 #stage:not(.fn-on) #epub sup.fnref{display:none}
 #stage.fn-on #epub aside.fn{display:block;float:right;clear:right;width:250px;margin:.2em -274px 12px 0;font-size:.72em;line-height:1.5;opacity:.8;text-align:left}
@@ -279,12 +282,14 @@ option{background:#252525;color:#e8e8e8}
 #pop .seg.fill{flex-wrap:nowrap}
 #pop .seg.fill button{flex:1 1 0;padding:5px 4px;text-align:center;white-space:nowrap}
 #pop .seg.grid3{display:grid;grid-template-columns:repeat(3,1fr)}
-#pop .seg.grid3 button{padding:5px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop .seg.grid3 button{font-size:12px;padding:5px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pop .seg button.ic{width:34px;padding:5px 0;display:inline-flex;align-items:center;justify-content:center}
 #pop .seg button.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .cps{display:flex;flex-direction:column;gap:6px}
-.cp{display:block;width:100%;text-align:left;padding:9px 14px;border-radius:10px;border:0;font-size:14px;line-height:1.4;text-transform:capitalize;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4);transition:box-shadow .2s}
-.cp.on{box-shadow:inset 0 0 0 2px var(--accent-hi)}
+.cp{display:flex;align-items:stretch;width:100%;height:50px;text-align:left;padding:0 26px;overflow:hidden;border-radius:10px;border:0;font-size:14px;line-height:1.4;text-transform:capitalize;background:var(--b);color:var(--f);outline:1px solid rgba(128,128,128,.4);outline-offset:-1px;transition:outline-color .2s}
+.cp .pgp{flex:1;display:flex;align-items:center;padding:0 14px;background:var(--sh);box-shadow:var(--shd)}
+.cp.on{outline:2px solid var(--accent-hi);outline-offset:-2px}
+#pop .cp,#pop .cp.on{background:var(--b);color:var(--f)}
 #sizeV{min-width:30px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .small{font-size:11px}
@@ -411,6 +416,7 @@ option{background:#252525;color:#e8e8e8}
     </div>
     <div class="seekwrap"><input type="range" id="seek" min="1" max="1" value="1"><i class="tick" id="tickS" title="start of the work"></i><i class="tick" id="tickE" title="end of the work"></i></div>
     <div id="pop" hidden>
+      <div class="phead"><span>Display</span><button class="px" id="popX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
       <div class="pg2 mr"><span>Direction</span><div class="seg fill" id="dirSeg"><button data-d="v">vertical</button><button data-d="ltr">left to right</button><button data-d="rtl">right to left</button></div></div>
       <div class="pg2 er"><span>Font</span><div class="seg grid3" id="fontSeg"></div></div>
       <div class="pg2 er inl"><span>Size</span><div class="seg"><button id="sizeDn" title="Smaller (-)">A-</button><span id="sizeV"></span><button id="sizeUp" title="Larger (+)">A+</button></div></div>
@@ -433,6 +439,7 @@ option{background:#252525;color:#e8e8e8}
     <div class="body">
       <div id="stage"><div id="pages"></div><article id="epub"></article></div>
       <aside id="side" hidden>
+        <div class="phead"><span id="sideTitle">Bookmarks</span><button class="px" id="sideX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
         <div class="pane" id="paneSearch" hidden>
           <label class="chk" id="qAllL" hidden style="margin:8px 2px 0"><input type="checkbox" id="qAll">search the whole series</label>
           <div class="muted" id="sstatus"></div>
@@ -1278,7 +1285,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.28-b';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.28-f';
     }).catch(() => {});
   }
 }
@@ -2150,7 +2157,7 @@ const FONTS = {
   atkinson: ["'Atkinson Hyperlegible', 'Segoe UI', Verdana, sans-serif", 'Atkinson'],
   lora: ["'Lora', Georgia, 'Times New Roman', serif", 'Lora'],
   crimson: ["'Crimson Pro', Georgia, 'Times New Roman', serif", 'Crimson'],
-  merriweather: ["'Merriweather', Georgia, 'Times New Roman', serif", 'Merriweather']
+  spectral: ["'Spectral', Georgia, 'Times New Roman', serif", 'Spectral']
 };
 const BGS = {   // key: [background, text, label]
   white: ['#ffffff', '#1b1b1b', 'white'],
@@ -2220,6 +2227,9 @@ function placePop() {
   p.style.top = big ? Math.round(sr.top + 8) + 'px' : '56px'; p.style.height = '';
   p.style.maxHeight = big ? Math.round(sr.height - 16) + 'px' : '';
   p.style.overflowY = big ? 'auto' : '';
+  // the bookmarks / chapters panel is the mirror image of this one
+  const sd = $('#side');
+  sd.style.width = w + 'px'; sd.style.right = l + 'px'; sd.style.top = p.style.top; sd.style.maxHeight = p.style.maxHeight;
 }
 new ResizeObserver(() => placePop()).observe(stage);
 function renderPop() {
@@ -3223,6 +3233,8 @@ let sideTab = '';
 function toggleSide(tab) { if (!$('#side').hidden && sideTab === tab) $('#side').hidden = true; else openSide(tab); }
 function openSide(tab) {
   sideTab = tab;
+  $('#sideTitle').textContent = tab === 'chaps' ? 'Chapters' : 'Bookmarks';
+  placePop();
   $('#side').hidden = false;
   $('#paneSearch').hidden = true;
   $('#paneMarks').hidden = tab !== 'marks';
@@ -3749,7 +3761,15 @@ document.addEventListener('keydown', e => {
   const fs = $('#fontSeg');
   Object.entries(FONTS).forEach(([k, v]) => { const b = el('button', { text: v[1], 'data-font': k }); b.style.fontFamily = v[0]; b.addEventListener('click', () => setEpubStyle({ font: k })); fs.append(b); });
   const sw = $('#swatches');
-  Object.entries(BGS).forEach(([k, v]) => { const b = el('button', { class: 'cp', 'data-bg': k, text: v[2], title: v[2] }); b.style.background = v[0]; b.style.color = v[1]; b.addEventListener('click', () => setEpubStyle({ bg: k })); sw.append(b); });
+  // each colour is shown the way the book is read in page mode: the background on both sides, the page in the middle with its soft shadow
+  Object.entries(BGS).forEach(([k, v]) => {
+    const h = v[0].replace('#', ''), dark = (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000 < 110;
+    const b = el('button', { class: 'cp', 'data-bg': k, title: v[2] }, el('span', { class: 'pgp', text: v[2] }));
+    b.style.setProperty('--b', v[0]); b.style.setProperty('--f', v[1]);
+    b.style.setProperty('--sh', dark ? `color-mix(in srgb, ${v[1]} 5%, ${v[0]})` : `color-mix(in srgb, #000 7%, ${v[0]})`);
+    b.style.setProperty('--shd', dark ? '0 0 16px rgba(0,0,0,.65)' : '0 0 16px rgba(70,45,20,.3)');
+    b.addEventListener('click', () => setEpubStyle({ bg: k })); sw.append(b);
+  });
   document.querySelectorAll('#widthSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ width: b.dataset.w })));
   document.querySelectorAll('#pgnoSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ pgmode: b.dataset.v })));
   document.querySelectorAll('#alignSeg button').forEach(b => b.addEventListener('click', () => setEpubStyle({ align: b.dataset.a })));
@@ -3757,7 +3777,8 @@ document.addEventListener('keydown', e => {
   $('#sizeDn').addEventListener('click', () => eSizeStep(-1));
   $('#sizeUp').addEventListener('click', () => eSizeStep(1));
   $('#dispBtn').addEventListener('click', e => { e.stopPropagation(); const p = $('#pop'); p.hidden = !p.hidden; if (!p.hidden) renderPop(); });
-  document.addEventListener('click', e => { const p = $('#pop'); if (!p.hidden && !p.contains(e.target) && e.target !== $('#dispBtn')) p.hidden = true; });
+  $('#popX').addEventListener('click', () => { $('#pop').hidden = true; });
+  $('#sideX').addEventListener('click', () => { $('#side').hidden = true; });
   const blockStart = () => E.blocks[eIdxByOff(eCurOff())].o;
   $('#rngStart').addEventListener('click', () => {
     if (!E || !E.ready) return;

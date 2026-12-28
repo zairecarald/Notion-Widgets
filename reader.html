@@ -159,6 +159,8 @@ option{background:#252525;color:#e8e8e8}
 .textLayer ::selection{background:rgba(255,255,255,.25)}
 .textLayer span.hit{background:rgba(255,255,255,.3);border-radius:2px}
 #side{position:fixed;right:14px;top:56px;z-index:15;width:262px;background:var(--card);border-radius:16px;padding:2px 16px 12px;display:flex;flex-direction:column;overflow-y:auto;box-shadow:0 10px 36px rgba(0,0,0,.55)}
+#pop,#side{scrollbar-width:none}
+#pop::-webkit-scrollbar,#side::-webkit-scrollbar{display:none}
 .phead{display:flex;align-items:center;justify-content:space-between;padding:12px 0 10px;font-size:13px;font-weight:600;color:var(--text);border-bottom:1px solid rgba(255,255,255,.08)}
 .px{width:26px;height:26px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 .px svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -1285,7 +1287,7 @@ function renderLibrary() {
   if (navigator.storage && navigator.storage.estimate) {
     navigator.storage.estimate().then(e => {
       const nb = books.filter(b => !b.series).length;
-      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.28-f';
+      $('#lfoot').textContent = nb + (nb === 1 ? ' book' : ' books') + ' · ' + (e.usage / 1048576).toFixed(0) + ' MB used in this browser · v26.12.28-g';
     }).catch(() => {});
   }
 }

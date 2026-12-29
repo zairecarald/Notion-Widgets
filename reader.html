@@ -345,17 +345,24 @@ body.hasnotch #toast{bottom:62px}
     <div id="empty" class="empty" hidden>Drop your PDFs or EPUBs here or press the + button.<br>PDFs are converted to EPUB automatically. Everything is stored in this browser and never leaves your computer.</div>
     <div id="lfoot"></div>
     <div id="backup" class="modal" hidden>
-      <div class="box">
-        <b>Progress backup</b>
-        <p>Saves your pages, bookmarks, links to works and stats (not the PDFs or custom images). Press Export, copy the text and keep it somewhere safe. To restore, paste it here and press Import; books are matched by file name and size.</p>
-        <textarea id="bkText" spellcheck="false"></textarea>
-        <div class="row">
-          <button id="bkExport" class="primary">Export</button>
-          <button id="bkCopy">Copy</button>
-          <button id="bkImport">Import</button>
-          <span class="spacer"></span>
-          <button id="bkClose">Close</button>
+      <div class="box opt">
+        <div class="mhead"><b>Backup</b><button class="px" id="bkX" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+        <div class="osec first">
+          <div class="oh"><span>Export a package</span><button id="bkExport" class="sm">export</button></div>
+          <div class="oh"><span>Files (PDFs, EPUBs, sharpened pages)</span><input type="checkbox" id="bkExpFiles" checked></div>
+          <div class="oh"><span>Progress (pages, bookmarks, stats, settings, read text)</span><input type="checkbox" id="bkExpProg" checked></div>
         </div>
+        <div class="osec">
+          <div class="oh"><span>Import a package</span><button id="bkPick" class="sm">choose file</button></div>
+          <input type="file" id="bkFile" accept=".grace,.zip,application/zip" hidden>
+          <div id="bkInfo" class="muted" hidden></div>
+          <div id="bkImpOpts" hidden>
+            <div class="oh" style="margin-bottom:9px"><span>Files</span><input type="checkbox" id="bkImpFiles" checked></div>
+            <div class="oh" style="margin-bottom:9px"><span>Progress</span><input type="checkbox" id="bkImpProg" checked></div>
+            <div class="osec foot" style="padding:6px 0 0"><button id="bkImport" class="primary">Import</button></div>
+          </div>
+        </div>
+        <div class="osec" id="bkStatusSec" hidden><div class="pbar"><i id="bkFill"></i></div><div class="muted" id="bkStatus"></div></div>
       </div>
     </div>
     <div id="edit" class="modal" hidden>
@@ -3601,46 +3608,6 @@ function normSettings() {
 }
 
 /* ---------- backup ---------- */
-function exportData() {
-  return JSON.stringify({
-    version: 2,
-    books: books.filter(b => !b.isSeries).map(b => ({ from: b.from, title: b.title, fileName: b.fileName, size: b.size, pages: b.pages, page: b.page, maxPage: b.maxPage,
-      zoom: b.zoom, pos: b.pos, timeRead: b.timeRead, pagesRead: b.pagesRead, bookmarks: b.bookmarks,
-      author: b.author, workId: b.workId, coverSrc: b.coverSrc === 'custom' ? 'auto' : b.coverSrc,
-      fmt: b.fmt, off: b.off, maxOff: b.maxOff, start: b.start, end: b.end, manual: b.manual })),
-    stats
-  });
-}
-async function importData(txt) {
-  const data = JSON.parse(txt);
-  let n = 0;
-  for (const x of data.books || []) {
-    if (!x.fileName) continue;
-    const b = books.find(k => k.fileName === x.fileName && k.size === x.size && (k.from || 0) === (x.from || 0));
-    if (!b) continue;
-    Object.assign(b, { title: x.title || b.title, page: x.page, maxPage: x.maxPage || x.page, zoom: x.zoom, pos: x.pos || null,
-      timeRead: x.timeRead, pagesRead: x.pagesRead, bookmarks: x.bookmarks || [],
-      author: x.author || '', workId: x.workId || null, coverSrc: x.coverSrc || 'auto', linkTried: true });
-    if (x.fmt === 'epub' && b.fmt === 'epub') {
-      Object.assign(b, { off: x.off, maxOff: x.maxOff });
-      if (x.manual) Object.assign(b, { start: x.start, end: x.end, manual: true });
-      recalcBook(b);
-    }
-    await dbPut('books', b);
-    n++;
-  }
-  if (data.stats && data.stats.days) {
-    for (const [k, v] of Object.entries(data.stats.days)) {
-      const m = stats.days[k] || (stats.days[k] = { sec: 0, pages: 0 });
-      m.sec = Math.max(m.sec, v.sec || 0);
-      m.pages = Math.max(m.pages, v.pages || 0);
-    }
-    await dbPut('meta', stats, 'stats');
-  }
-  renderLibrary();
-  return n;
-}
-
 /* ---------- events ---------- */
 $('#addBtn').addEventListener('click', e => { e.stopPropagation(); $('#addMenu').hidden = !$('#addMenu').hidden; });
 document.addEventListener('click', () => { $('#addMenu').hidden = true; });
@@ -3695,16 +3662,161 @@ const lib = $('#library');
 ['dragenter', 'dragover'].forEach(ev => lib.addEventListener(ev, e => { e.preventDefault(); lib.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(ev => lib.addEventListener(ev, e => { e.preventDefault(); lib.classList.remove('drag'); }));
 lib.addEventListener('drop', e => addFiles([...(e.dataTransfer.files || [])]));
+/* ---------- backup package: one file with the library, and optionally the files and the progress ---------- */
+const PROG_FIELDS = ['page', 'maxPage', 'zoom', 'pos', 'timeRead', 'pagesRead', 'bookmarks', 'off', 'maxOff', 'lastRead', 'srcPage'];
+const dbKeys = s => req(s, 'readonly', o => o.getAllKeys());
+const dbHas = (s, k) => req(s, 'readonly', o => o.getKey(k)).then(v => v !== undefined);
+const isPkgMeta = k => k === 'settings' || k === 'stats' || k === 'authorPhotos' || /^(ocr|upl):/.test(k);
+function stripProgress(b) {
+  if (b.isSeries) return;
+  resetProgress(b, false);
+  b.bookmarks = []; b.timeRead = 0; b.pagesRead = 0; b.lastRead = 0;
+}
+function bkProg(f, txt) {
+  $('#bkStatusSec').hidden = false;
+  $('#bkFill').style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
+  $('#bkStatus').textContent = txt || '';
+}
+let bkBusy = false;
+async function exportPackage(withFiles, withProgress) {
+  const recs = (await dbAll('books')).map(b => { const c = JSON.parse(JSON.stringify(b)); delete c._ts; return c; });
+  if (!withProgress) recs.forEach(stripProgress);
+  const files = [];   // everything binary: [{name, data}]
+  const index = [];
+  const add = (store, key, buf) => {
+    const name = 'files/' + files.length;
+    files.push({ name, data: buf instanceof Uint8Array ? buf : new Uint8Array(buf) });
+    index.push({ store, key, name });
+  };
+  const meta = {};
+  if (withProgress) {
+    for (const k of await dbKeys('meta')) if (isPkgMeta(k)) { const v = await dbGet('meta', k); if (v) { if (typeof v === 'object') delete v._ts; meta[k] = v; } }
+  }
+  if (withFiles) {
+    const fk = new Set();
+    for (const b of recs) { if (b.isSeries) continue; fk.add(b.fileId || b.id); fk.add(b.id + ':epub'); }
+    let i = 0;
+    for (const k of fk) {
+      bkProg(i++ / Math.max(1, fk.size), 'Packing files ' + i + ' / ' + fk.size);
+      const v = await dbGet('files', k);
+      if (v) add('files', k, v);
+    }
+    const ups = await dbKeys('meta');
+    const upk = ups.filter(k => /^up:/.test(k));
+    for (const k of upk) { const v = await dbGet('meta', k); if (v) add('meta', k, await v.arrayBuffer()); }
+  }
+  bkProg(0.97, 'Building the package...');
+  const man = { format: 'grace-package', v: 1, created: new Date().toISOString(), files: !!withFiles, progress: !!withProgress, books: recs.filter(b => !b.isSeries).length };
+  const enc2 = s => new TextEncoder().encode(JSON.stringify(s));
+  const all = [{ name: 'manifest.json', data: enc2(man) }, { name: 'library.json', data: enc2({ books: recs }) }, { name: 'files.json', data: enc2(index) }];
+  if (withProgress) all.push({ name: 'meta.json', data: enc2(meta) });
+  const blob = zipStore(all.concat(files));
+  return new Blob([blob], { type: 'application/zip' });
+}
+async function readPackage(file) {
+  const z = await unzip(await file.arrayBuffer());
+  const man = JSON.parse((await z.text('manifest.json')) || 'null');
+  if (!man || man.format !== 'grace-package') throw new Error('not a package');
+  return { z, man, lib: JSON.parse(await z.text('library.json')), index: JSON.parse((await z.text('files.json')) || '[]'), meta: man.progress ? JSON.parse((await z.text('meta.json')) || '{}') : {} };
+}
+async function importPackage(pk, wantFiles, wantProgress) {
+  const out = { books: 0, files: 0, progress: 0 };
+  const have = new Map(books.map(b => [b.id, b]));
+  const keep = new Set();   // records whose files may be written
+  const recs = pk.lib.books || [];
+  let i = 0;
+  for (const rec of recs) {
+    bkProg(0.3 * (i++ / Math.max(1, recs.length)), 'Library ' + i + ' / ' + recs.length);
+    const local = have.get(rec.id);
+    if (!local) {
+      if (!wantFiles) continue;   // a book without its file would be an empty card
+      const nb = JSON.parse(JSON.stringify(rec));
+      if (!wantProgress || !pk.man.progress) stripProgress(nb);
+      books.push(nb); await dbPut('books', nb); keep.add(nb.id); out.books++;
+    } else {
+      keep.add(local.id);
+      if (wantProgress && pk.man.progress && !local.isSeries && (rec.lastRead || 0) > (local.lastRead || 0)) {
+        for (const f of PROG_FIELDS) if (f !== 'bookmarks' && rec[f] !== undefined) local[f] = rec[f];
+        const seen = new Set((local.bookmarks || []).map(m => JSON.stringify(m)));
+        local.bookmarks = (local.bookmarks || []).concat((rec.bookmarks || []).filter(m => !seen.has(JSON.stringify(m))));
+        if (local.fmt === 'epub') recalcBook(local);
+        await dbPut('books', local); out.progress++;
+      }
+    }
+  }
+  if (wantFiles) {
+    let n = 0;
+    for (const e of pk.index) {
+      bkProg(0.3 + 0.6 * (n++ / Math.max(1, pk.index.length)), 'Files ' + n + ' / ' + pk.index.length);
+      const owner = e.store === 'files' ? String(e.key).replace(/:epub$/, '') : String(e.key).split(':')[1];
+      const own = books.find(b => (b.fileId || b.id) === owner || b.id === owner);
+      if (!own || !keep.has(own.id)) continue;
+      if (await dbHas(e.store, e.key)) continue;
+      const data = await pk.z.read(e.name);
+      if (!data) continue;
+      const copy = data.slice();
+      await dbPut(e.store, e.store === 'files' ? copy.buffer : new Blob([copy], { type: 'image/jpeg' }), e.key);
+      out.files++;
+    }
+  }
+  if (wantProgress && pk.man.progress) {
+    for (const [k, v] of Object.entries(pk.meta)) {
+      if (k === 'stats') {
+        for (const [d, x] of Object.entries(v.days || {})) {
+          const m = stats.days[d] || (stats.days[d] = { sec: 0, pages: 0 });
+          m.sec = Math.max(m.sec, x.sec || 0); m.pages = Math.max(m.pages, x.pages || 0);
+        }
+        await dbPut('meta', stats, 'stats');
+      } else if (k === 'authorPhotos') { Object.assign(authorPhotos, v, authorPhotos); await dbPut('meta', authorPhotos, 'authorPhotos'); }
+      else if (k === 'settings') { Object.assign(settings, v); normSettings(); await dbPut('meta', settings, 'settings'); }
+      else if (!(await dbHas('meta', k))) await dbPut('meta', v, k);
+    }
+  }
+  books = await dbAll('books');
+  renderLibrary();
+  return out;
+}
+let bkPkg = null;
 $('#backupBtn').addEventListener('click', () => { $('#backup').hidden = false; });
-$('#bkClose').addEventListener('click', () => { $('#backup').hidden = true; });
-$('#bkExport').addEventListener('click', () => { $('#bkText').value = exportData(); });
-$('#bkCopy').addEventListener('click', async () => {
-  const t = $('#bkText'); t.select();
-  try { await navigator.clipboard.writeText(t.value); toast('Copied'); } catch (e) { document.execCommand && document.execCommand('copy'); toast('Copied (or press Ctrl+C)'); }
+$('#bkX').addEventListener('click', () => { if (!bkBusy) $('#backup').hidden = true; });
+$('#bkExport').addEventListener('click', async () => {
+  if (bkBusy) return;
+  const wf = $('#bkExpFiles').checked, wp = $('#bkExpProg').checked;
+  bkBusy = true; $('#bkExport').disabled = true; bkProg(0, 'Preparing...');
+  try {
+    const blob = await exportPackage(wf, wp);
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'grace-package-' + new Date().toISOString().slice(0, 10) + '.grace' });
+    document.body.append(a); a.click(); a.remove();
+    bkProg(1, 'Done. ' + (blob.size / 1048576).toFixed(1) + ' MB' + (wf ? '' : ' (no files)') + (wp ? '' : ' (no progress)'));
+  } catch (e) { bkProg(0, 'Could not build the package: ' + ((e && e.message) || e)); }
+  bkBusy = false; $('#bkExport').disabled = false;
+});
+$('#bkPick').addEventListener('click', () => $('#bkFile').click());
+$('#bkFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    bkProg(0, 'Reading the package...');
+    bkPkg = await readPackage(f);
+    const m = bkPkg.man;
+    $('#bkInfo').hidden = false;
+    $('#bkInfo').textContent = 'Package of ' + (m.created || '').slice(0, 10) + ': ' + m.books + ' books' + (m.files ? ', with files' : ', no files') + (m.progress ? ', with progress' : ', no progress');
+    $('#bkImpFiles').checked = !!m.files; $('#bkImpFiles').disabled = !m.files;
+    $('#bkImpProg').checked = !!m.progress; $('#bkImpProg').disabled = !m.progress;
+    $('#bkImpOpts').hidden = false; $('#bkStatusSec').hidden = true;
+  } catch (err) { bkPkg = null; $('#bkImpOpts').hidden = true; $('#bkInfo').hidden = true; bkProg(0, 'That file is not a Grace package'); }
 });
 $('#bkImport').addEventListener('click', async () => {
-  try { const n = await importData($('#bkText').value); toast('Progress restored for ' + n + (n === 1 ? ' book' : ' books')); }
-  catch (e) { toast('That text is not a valid backup'); }
+  if (bkBusy || !bkPkg) return;
+  const wf = $('#bkImpFiles').checked, wp = $('#bkImpProg').checked;
+  if (!wf && !wp) { bkProg(0, 'Switch on files, progress or both'); return; }
+  bkBusy = true; $('#bkImport').disabled = true;
+  try {
+    const r = await importPackage(bkPkg, wf, wp);
+    bkProg(1, 'Imported: ' + r.books + ' new books, ' + r.files + ' files, progress updated on ' + r.progress);
+    toast('Package imported');
+  } catch (e) { bkProg(0, 'Could not import: ' + ((e && e.message) || e)); }
+  bkBusy = false; $('#bkImport').disabled = false;
 });
 
 $('#settingsBtn').addEventListener('click', openSettings);
@@ -3797,7 +3909,7 @@ document.addEventListener('keydown', e => {
   if (!$('#edit').hidden) { $('#edit').hidden = true; ed = null; }
   closeSettings();
   if (!$('#proc').hidden) procClose();
-  $('#backup').hidden = true;
+  if (!bkBusy) $('#backup').hidden = true;
 });
 
 $('#backBtn').addEventListener('click', () => closeBook());

@@ -119,6 +119,12 @@ option{background:#252525;color:#e8e8e8}
 .imgrow{display:flex;gap:12px;align-items:flex-start}
 .imgcol{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 button.sm{padding:3px 12px;font-size:11px}
+#backup .osec{padding:14px 0}
+#backup .osec.first{padding-top:4px}
+#backup .oh{min-height:24px}
+#backup button.sm{height:20px;padding:0 12px;line-height:20px;background:#3a3a3a;color:#e8e8e8;display:inline-flex;align-items:center}
+#backup button.sm:hover:not(:disabled){background:#4a4a4a}
+#backup button.sm:disabled{opacity:.5}
 button.plus{width:28px;padding:3px 0;font-size:15px;line-height:1;text-align:center}
 .lchips{display:flex;gap:6px;flex-wrap:wrap}
 .lchips .lang{position:static;padding:4px 12px;font-size:11px;line-height:16px}
@@ -3778,9 +3784,15 @@ async function importPackage(pk, wantFiles, wantProgress) {
 }
 let bkPkg = null;
 $('#backupBtn').addEventListener('click', () => { $('#backup').hidden = false; });
+if (location.hash === '#backup') $('#backup').hidden = false;
 $('#bkX').addEventListener('click', () => { if (!bkBusy) $('#backup').hidden = true; });
 $('#bkExport').addEventListener('click', async () => {
   if (bkBusy) return;
+  if (window.top !== window.self) {   // embedded (Notion): downloads and save dialogs are blocked in the frame
+    $('#bkStatusSec').hidden = false; bkProg(0, 'Downloads are blocked inside Notion. Open this page in its own tab to export.');
+    const l = $('#bkLink'); l.removeAttribute('download'); l.href = location.href.split('#')[0] + '#backup'; l.target = '_blank'; l.rel = 'noopener';
+    l.textContent = 'open in a new tab'; l.hidden = false; return;
+  }
   const wf = $('#bkExpFiles').checked, wp = $('#bkExpProg').checked;
   const name = 'grace-package-' + new Date().toISOString().slice(0, 10) + '.grace';
   let handle = null;   // where to save: asked first, while the click still counts (a long build would lose it)
@@ -3795,7 +3807,7 @@ $('#bkExport').addEventListener('click', async () => {
     let saved = false;
     if (handle) { try { const w = await handle.createWritable(); await w.write(blob); await w.close(); saved = true; } catch (e) {} }
     if (!saved) { const a = el('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); }
-    const l = $('#bkLink'); l.href = url; l.download = name; l.hidden = false;
+    const l = $('#bkLink'); l.href = url; l.download = name; l.removeAttribute('target'); l.hidden = false;
     l.textContent = 'download again (' + (blob.size / 1048576).toFixed(1) + ' MB)';
     bkProg(1, (saved ? 'Saved. ' : 'Ready. If nothing was downloaded, use the link. ') + (wf ? '' : 'No files. ') + (wp ? '' : 'No progress.'));
   } catch (e) { bkProg(0, 'Could not build the package: ' + ((e && e.message) || e)); }

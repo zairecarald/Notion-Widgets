@@ -362,7 +362,7 @@ body.hasnotch #toast{bottom:62px}
             <div class="osec foot" style="padding:6px 0 0"><button id="bkImport" class="primary">Import</button></div>
           </div>
         </div>
-        <div class="osec" id="bkStatusSec" hidden><div class="pbar"><i id="bkFill"></i></div><div class="muted" id="bkStatus"></div></div>
+        <div class="osec" id="bkStatusSec" hidden><div class="pbar"><i id="bkFill"></i></div><div class="muted" id="bkStatus"></div><a id="bkLink" class="btnlink" hidden>download</a></div>
       </div>
     </div>
     <div id="edit" class="modal" hidden>
@@ -3782,12 +3782,22 @@ $('#bkX').addEventListener('click', () => { if (!bkBusy) $('#backup').hidden = t
 $('#bkExport').addEventListener('click', async () => {
   if (bkBusy) return;
   const wf = $('#bkExpFiles').checked, wp = $('#bkExpProg').checked;
-  bkBusy = true; $('#bkExport').disabled = true; bkProg(0, 'Preparing...');
+  const name = 'grace-package-' + new Date().toISOString().slice(0, 10) + '.grace';
+  let handle = null;   // where to save: asked first, while the click still counts (a long build would lose it)
+  if (window.showSaveFilePicker && window.top === window.self) {
+    try { handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Grace package', accept: { 'application/zip': ['.grace'] } }] }); }
+    catch (e) { if (e && e.name === 'AbortError') return; handle = null; }
+  }
+  bkBusy = true; $('#bkExport').disabled = true; $('#bkLink').hidden = true; bkProg(0, 'Preparing...');
   try {
     const blob = await exportPackage(wf, wp);
-    const a = el('a', { href: URL.createObjectURL(blob), download: 'grace-package-' + new Date().toISOString().slice(0, 10) + '.grace' });
-    document.body.append(a); a.click(); a.remove();
-    bkProg(1, 'Done. ' + (blob.size / 1048576).toFixed(1) + ' MB' + (wf ? '' : ' (no files)') + (wp ? '' : ' (no progress)'));
+    const url = URL.createObjectURL(blob);
+    let saved = false;
+    if (handle) { try { const w = await handle.createWritable(); await w.write(blob); await w.close(); saved = true; } catch (e) {} }
+    if (!saved) { const a = el('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); }
+    const l = $('#bkLink'); l.href = url; l.download = name; l.hidden = false;
+    l.textContent = 'download again (' + (blob.size / 1048576).toFixed(1) + ' MB)';
+    bkProg(1, (saved ? 'Saved. ' : 'Ready. If nothing was downloaded, use the link. ') + (wf ? '' : 'No files. ') + (wp ? '' : 'No progress.'));
   } catch (e) { bkProg(0, 'Could not build the package: ' + ((e && e.message) || e)); }
   bkBusy = false; $('#bkExport').disabled = false;
 });
